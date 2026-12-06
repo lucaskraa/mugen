@@ -23,14 +23,17 @@ hi.src=window.SELECT_ART.src;
 const visible=ordered.map((id,n)=>{
  let b=id<0?document.createElement('button'):buttons[id];
  if(id<0){b.textContent='EM BREVE';b.title='Mikihisa Asakura — em desenvolvimento';b.disabled=true;b.className='locked';list.append(b)}
- else{b.title=data[id].name;b.setAttribute('aria-label',data[id].name);b.addEventListener('focus',()=>preview(n));b.addEventListener('mouseenter',()=>preview(n));b.addEventListener('click',()=>{if(!document.querySelector('#menu').hidden)preview(n)})}
+ else{b.title=data[id].name;b.setAttribute('aria-label',data[id].name);b.addEventListener('focus',()=>preview(n));b.addEventListener('mouseenter',()=>preview(n));b.addEventListener('click',()=>{if(!document.querySelector('#menu').hidden){preview(n);syncSelection()}})}
  return b;
 });
 buttons.forEach((b,i)=>{if(!ordered.includes(i))b.hidden=true});
 function position(){visible.forEach((b,n)=>{let outer=n<12,angle=(n-(outer?0:12))*2*Math.PI/(outer?12:8)-Math.PI/2+rotation;let radius=outer?41:23;b.style.left=(50+radius*Math.cos(angle))+'%';b.style.top=(50+radius*Math.sin(angle))+'%'})}
-function preview(n){let id=ordered[n];if(id<0)return;cur=n;visible.forEach((b,k)=>{b.classList.toggle('cursor',k===n);b.classList.toggle('chosen1',slot===1&&ordered[k]===pick[0]);b.classList.toggle('chosen2',false)});let box=document.querySelector('#p'+(slot+1));box.querySelector('strong').textContent=data[id].name;portrait(box.querySelector('canvas'),id,slot?-1:1)}
+function preview(n){let id=ordered[n];if(id<0)return;cur=n;visible.forEach((b,k)=>{b.classList.toggle('cursor',k===n);b.classList.toggle('chosen1',slot===1&&ordered[k]===pick[0]);b.classList.toggle('chosen2',false);b.setAttribute('aria-current',k===n?'true':'false')});let box=document.querySelector('#p'+(slot+1));box.querySelector('strong').textContent=data[id].name;portrait(box.querySelector('canvas'),id,slot?-1:1)}
 list.addEventListener('wheel',e=>{e.preventDefault();rotation+=Math.sign(e.deltaY)*Math.PI/12;position()},{passive:false});
-window.addEventListener('keydown',e=>{if(document.querySelector('#menu').hidden)return;if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Enter'].includes(e.key)||e.target.tagName==='SELECT')return;e.preventDefault();if(e.key==='Enter'){visible[cur].click();return}let step=['ArrowLeft','ArrowUp'].includes(e.key)?-1:1;do{cur=(cur+step+20)%20}while(ordered[cur]<0);rotation-=step*Math.PI/12;position();visible[cur].focus({preventScroll:true})});
+window.addEventListener('keydown',e=>{if(document.querySelector('#menu').hidden)return;if(e.key==='Escape'){e.preventDefault();document.querySelector('#homeBack').click();return}if(e.target.closest('.options'))return;if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Enter'].includes(e.key)||e.target.tagName==='SELECT')return;e.preventDefault();if(e.key==='Enter'){visible[cur].click();return}let step=['ArrowLeft','ArrowUp'].includes(e.key)?-1:1;do{cur=(cur+step+20)%20}while(ordered[cur]<0);rotation-=step*Math.PI/12;position();visible[cur].focus({preventScroll:true})});
 let help=document.createElement('p');help.className='orbit-help';help.textContent='19 disponíveis • 1 em desenvolvimento · Setas ou mouse para escolher · Roda do mouse para girar · Enter confirma';document.querySelector('#menu').append(help);
-position();preview(0);
+const menu=document.querySelector('#menu');
+function syncSelection(){menu.dataset.slot=String(slot+1);document.querySelectorAll('.pick').forEach((p,i)=>p.classList.toggle('active-pick',i===slot))}
+new MutationObserver(()=>{if(!menu.hidden){syncSelection();preview(cur)}}).observe(menu,{attributes:true,attributeFilter:['hidden']});
+position();preview(0);syncSelection();
 })();
