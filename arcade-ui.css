@@ -85,3 +85,8 @@
 .pick.right{border-color:#d5a078}
 @media(max-width:650px){.select-layout{grid-template-columns:1fr 1fr;gap:8px}.roster-wrap{max-width:min(91vw,435px);grid-column:1/-1;grid-row:2;aspect-ratio:1 / 1.1}.pick,.pick.right{height:174px}.orbit-dock{font-size:9px}.roster-count{font-size:8px}}
 @media(prefers-reduced-motion:reduce){#roster button{transition:none}}
+
+/* See the reverse hemisphere as subdued silhouettes, but never select it through the front. */
+#roster button.orb-backside{visibility:visible;opacity:.17;filter:saturate(.35) brightness(.7);pointer-events:none;outline:none;box-shadow:none}
+#roster button.orb-backside.cursor{outline:none}
+@media(min-width:651px){.roster-wrap{max-width:min(100%,66dvh)}}
