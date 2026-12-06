@@ -59,3 +59,29 @@
 .image-credit{font-size:10px;color:#b8d4eb;text-decoration:underline;margin:3px 0}
 @media(max-width:650px){#home{justify-content:flex-end;align-items:stretch;padding:43dvh 14px 38px;background:linear-gradient(0deg,#08245fee 0 46%,transparent 77%),url('cover-v9.webp') 25% top/auto 58% no-repeat,#0a2d78}#home .logo{width:100%;font-size:68px}#home .subtitle{width:100%;margin:5px 0 9px}.home-actions{width:100%;padding:6px 0;gap:5px}.home-actions button{font-size:15px;padding:10px 12px}#home .intro{width:100%;max-width:none;text-align:center}.edition-tag{top:9px;right:9px;font-size:9px}.build-tag{right:12px;bottom:10px}.select-layout{grid-template-columns:1fr 1fr;gap:8px}.roster-wrap{grid-column:1/-1;grid-row:2;max-width:min(92vw,480px)}.pick,.pick.right{height:190px}.pick canvas,.pick .canon-full{height:calc(100% - 62px)}.pick div{padding:6px 3px}.pick strong{font-size:15px}.pick small,.spirit-name{font-size:9px}.orbit-dock{font-size:9px}.roster-count{font-size:8px}.image-credit{font-size:9px}}
 @media(prefers-reduced-motion:reduce){#roster button,.home-actions button{transition:none}.pick .canon-full{animation:none}}
+
+/* SPIRIT SPHERE — 3D projected original spiritual globe. */
+#menu{background:radial-gradient(ellipse at 50% 40%,#234e77 0%,#102e50 42%,#080e23 78%);padding:clamp(10px,2vw,24px)}
+#menu:before{background:repeating-linear-gradient(115deg,transparent 0 55px,#7ee8f90c 56px 57px),radial-gradient(ellipse at 50% 50%,transparent 18%,#0004)}
+#menu:after{opacity:.55}
+#menu h2{font-size:clamp(24px,3.5vw,54px);letter-spacing:.01em;margin:4px 0 10px}
+.select-layout{grid-template-columns:minmax(0,1fr) minmax(0,1.76fr) minmax(0,1fr);gap:clamp(4px,1vw,16px)}
+.roster-wrap{width:100%;max-width:min(100%,70dvh);aspect-ratio:1 / 1.11;max-height:none}
+#roster{inset:0 0 10%;width:100%;height:auto;touch-action:pan-y;cursor:grab;overflow:visible;isolation:isolate}
+#roster.dragging{cursor:grabbing}
+#roster:before,#roster:after{display:none}
+.spirit-globe{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1;overflow:visible;filter:drop-shadow(0 9px 14px #010819a0)}
+#roster button,#roster button[data-ring="inner"]{width:14%;height:14%;border:2px solid #91cad8;background:#113a60;box-shadow:0 4px 8px #020a16b0;border-radius:10%;overflow:hidden;transform:translate(-50%,-50%) scale(calc(var(--scale,1)*var(--hscale,1)),var(--scale,1));transition:left .23s ease,top .23s ease,transform .23s ease,opacity .18s;opacity:1}
+#roster button .canon-thumb,#roster button canvas{border-radius:6%;object-position:100% center}
+#roster button.orb-backside{visibility:hidden;opacity:0;pointer-events:none}
+#roster button.cursor{outline:2px solid #ffe58b;outline-offset:3px;border-color:#ffefa8;box-shadow:0 0 18px #ffcd64,0 5px 13px #000a;transform:translate(-50%,-50%) scale(calc(var(--scale,1)*var(--hscale,1)*1.12),calc(var(--scale,1)*1.12))}
+#roster button.chosen1{border-color:#8df4ff;box-shadow:0 0 16px #58d8ee}
+#roster button.locked{font-size:clamp(12px,2vw,26px);background:#28456a;opacity:.75}
+#roster.dragging button{transition:none}
+.orbit-dock{bottom:3%;font-size:11px;letter-spacing:.17em}
+.orbit-dock button{padding:3px 20px;background:#0c263e;border-color:#a4d8ea;box-shadow:0 2px 0 #020c19}
+.roster-count{bottom:0%;font-size:10px}
+.pick,.pick.right{height:clamp(220px,56dvh,545px);border-color:#77b4ce}
+.pick.right{border-color:#d5a078}
+@media(max-width:650px){.select-layout{grid-template-columns:1fr 1fr;gap:8px}.roster-wrap{max-width:min(91vw,435px);grid-column:1/-1;grid-row:2;aspect-ratio:1 / 1.1}.pick,.pick.right{height:174px}.orbit-dock{font-size:9px}.roster-count{font-size:8px}}
+@media(prefers-reduced-motion:reduce){#roster button{transition:none}}
