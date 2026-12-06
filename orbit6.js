@@ -7,17 +7,17 @@ const style=document.createElement('style');style.textContent="#menu{isolation:i
 const oldPortrait=portrait, hi=new Image();
 let ready=false;
 function renderPortrait(c,i,flip=1){
- if(i===0&&yoh4.portraitReady&&c.width>120){oldPortrait(c,i,flip);return}
+ 
  if(!ready){oldPortrait(c,i,flip);return}
  const q=c.getContext('2d'),[x,y,w,h]=window.SELECT_ART.cells[i];
- const small=c.width<=120, sh=h*(small?.48:.76), sw=Math.min(w,sh*(small?1.05:.86)), sx=x+(w-sw)/2;
+ const small=c.width<=120, sh=h*(small?.60:1), sw=Math.min(w,sh*(small?1.0:.86)), sx=x+(w-sw)/2;
  q.clearRect(0,0,c.width,c.height);q.imageSmoothingEnabled=true;q.save();
  if(flip<0){q.translate(c.width,0);q.scale(-1,1)}
- const scale=Math.max(c.width/sw,c.height/sh),dw=sw*scale,dh=sh*scale;
- q.drawImage(hi,sx,y,sw,sh,(c.width-dw)/2,0,dw,dh);q.restore()
+ const scale=small?Math.max(c.width/sw,c.height/sh):Math.min(c.width/sw,c.height/sh),dw=sw*scale,dh=sh*scale;
+ q.drawImage(hi,sx,y,sw,sh,(c.width-dw)/2,small?0:(c.height-dh)/2,dw,dh);q.restore()
 }
 portrait=renderPortrait;
-hi.onload=()=>{ready=true;refreshArt();preview(cur)};
+hi.onload=()=>{ready=true;refreshArt();preview(cur);drawCast()};
 hi.src=window.SELECT_ART.src;
 
 const visible=ordered.map((id,n)=>{
@@ -27,7 +27,7 @@ const visible=ordered.map((id,n)=>{
  return b;
 });
 buttons.forEach((b,i)=>{if(!ordered.includes(i))b.hidden=true});
-function position(){visible.forEach((b,n)=>{let outer=n<12,angle=(n-(outer?0:12))*2*Math.PI/(outer?12:8)-Math.PI/2+rotation;let radius=outer?41:23;b.style.left=(50+radius*Math.cos(angle))+'%';b.style.top=(50+radius*Math.sin(angle))+'%'})}
+function position(){visible.forEach((b,n)=>{const outer=n<12,angle=(n-(outer?0:12))*2*Math.PI/(outer?12:8)-Math.PI/2+rotation;const radius=outer?42:23,depth=Math.sin(angle),scale=(outer?0.92:0.84)+depth*.16;b.style.left=(50+radius*Math.cos(angle))+'%';b.style.top=(50+radius*.72*depth)+'%';b.style.setProperty('--depth-scale',scale.toFixed(3));b.style.zIndex=String(10+Math.round((depth+1)*10));b.style.setProperty('--depth-light',(0.83+depth*.17).toFixed(2))})}
 function preview(n){let id=ordered[n];if(id<0)return;cur=n;visible.forEach((b,k)=>{b.classList.toggle('cursor',k===n);b.classList.toggle('chosen1',slot===1&&ordered[k]===pick[0]);b.classList.toggle('chosen2',false);b.setAttribute('aria-current',k===n?'true':'false')});let box=document.querySelector('#p'+(slot+1));box.querySelector('strong').textContent=data[id].name;portrait(box.querySelector('canvas'),id,slot?-1:1)}
 list.addEventListener('wheel',e=>{e.preventDefault();rotation+=Math.sign(e.deltaY)*Math.PI/12;position()},{passive:false});
 window.addEventListener('keydown',e=>{if(document.querySelector('#menu').hidden)return;if(e.key==='Escape'){e.preventDefault();document.querySelector('#homeBack').click();return}if(e.target.closest('.options'))return;if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Enter'].includes(e.key)||e.target.tagName==='SELECT')return;e.preventDefault();if(e.key==='Enter'){visible[cur].click();return}let step=['ArrowLeft','ArrowUp'].includes(e.key)?-1:1;do{cur=(cur+step+20)%20}while(ordered[cur]<0);rotation-=step*Math.PI/12;position();visible[cur].focus({preventScroll:true})});
@@ -35,5 +35,10 @@ let help=document.createElement('p');help.className='orbit-help';help.textConten
 const menu=document.querySelector('#menu');
 function syncSelection(){menu.dataset.slot=String(slot+1);document.querySelectorAll('.pick').forEach((p,i)=>p.classList.toggle('active-pick',i===slot))}
 new MutationObserver(()=>{if(!menu.hidden){syncSelection();preview(cur)}}).observe(menu,{attributes:true,attributeFilter:['hidden']});
-position();preview(0);syncSelection();
+const home=document.querySelector('#home');
+const cast=document.createElement('div');cast.className='arcade-cast';cast.setAttribute('aria-hidden','true');home.prepend(cast);
+const castIDs=[1,2,0,3,17];
+function drawCast(){cast.replaceChildren();castIDs.forEach((id,n)=>{const panel=document.createElement('div');panel.className='cast-panel';panel.style.setProperty('--n',n);const artCanvas=document.createElement('canvas');artCanvas.width=300;artCanvas.height=420;portrait(artCanvas,id);panel.append(artCanvas);const name=document.createElement('span');name.textContent=data[id].name;panel.append(name);cast.append(panel)})}
+const dock=document.createElement('div');dock.className='orbit-dock';dock.innerHTML='<button type="button" aria-label="Girar para esquerda">◀</button><span>GIRAR ELENCO</span><button type="button" aria-label="Girar para direita">▶</button>';list.parentElement.append(dock);dock.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{rotation+=(i?1:-1)*Math.PI/6;position()});
+position();preview(0);syncSelection();drawCast();
 })();
