@@ -1,10 +1,12 @@
 /* Official anime image references. No artwork is copied into the repository. */
 (function(){
 const official={"0":{"full":"https://shamanking-project.com/shamanking/wp/wp-content/uploads/2020/12/yo_001.png","thumb":"https://shamanking-project.com/shamanking/wp/wp-content/uploads/2020/12/char_thumb_yo.png"},"1":{"full":"https://shamanking-project.com/shamanking/wp/wp-content/uploads/2021/06/hao-1.png","thumb":"https://shamanking-project.com/shamanking/wp/wp-content/uploads/2021/06/char_thumb_hao.png"},"2":{"full":"https://shamanking-project.com/shamanking/wp/wp-content/uploads/2020/12/ren_001.png","thumb":"https://shamanking-project.com/shamanking/wp/wp-content/uploads/2020/12/20201223_taoren_thumb-1.png"},"3":{"full":"https://shamanking-project.com/shamanking/wp/wp-content/uploads/2021/01/horohoro_001.png","thumb":"https://shamanking-project.com/shamanking/wp/wp-content/uploads/2021/01/char_thumb_horohoro.png"},"4":{"full":"https://shamanking-project.com/shamanking/wp/wp-content/uploads/2021/01/faust_main.png","thumb":"https://shamanking-project.com/shamanking/wp/wp-content/uploads/2021/01/char_thumb_faust.png"},"5":{"full":"https://shamanking-project.com/shamanking/wp/wp-content/uploads/2020/12/ryunosuke_001.png","thumb":"https://shamanking-project.com/shamanking/wp/wp-content/uploads/2020/12/char_thumb_ryunosuke.png"},"6":{"full":"https://shamanking-project.com/shamanking/wp/wp-content/uploads/2021/02/lyserg_main.png","thumb":"https://shamanking-project.com/shamanking/wp/wp-content/uploads/2021/02/char_thumb_lyserg.png"},"7":{"full":"https://shamanking-project.com/shamanking/wp/wp-content/uploads/2021/02/chocolove_main.png","thumb":"https://shamanking-project.com/shamanking/wp/wp-content/uploads/2021/02/char_thumb_chocolove.png"},"8":{"full":"https://shamanking-project.com/shamanking/wp/wp-content/uploads/2020/12/anna_001.png","thumb":"https://shamanking-project.com/shamanking/wp/wp-content/uploads/2020/12/char_thumb_anna.png"},"9":{"full":"https://shamanking-project.com/shamanking/wp/wp-content/uploads/2021/01/silva.png","thumb":"https://shamanking-project.com/shamanking/wp/wp-content/uploads/2021/01/thumb_silva.png"},"10":{"full":"https://shamanking-project.com/shamanking/wp/wp-content/uploads/2021/01/taojun_main.png","thumb":"https://shamanking-project.com/shamanking/wp/wp-content/uploads/2021/01/20210113_taojun_thumb.png"},"11":{"full":"https://shamanking-project.com/shamanking/wp/wp-content/uploads/2021/07/jeanne-1.png","thumb":"https://shamanking-project.com/shamanking/wp/wp-content/uploads/2021/07/jeanne.png"},"12":{"full":"https://shamanking-project.com/shamanking/wp/wp-content/uploads/2021/07/marco.png","thumb":"https://shamanking-project.com/shamanking/wp/wp-content/uploads/2021/07/marco-1.png"},"13":{"full":"https://shamanking-project.com/shamanking/wp/wp-content/uploads/2021/06/boris.png","thumb":"https://shamanking-project.com/shamanking/wp/wp-content/uploads/2021/06/char_thumb_boris.png"},"16":{"full":"https://shamanking-project.com/shamanking/wp/wp-content/uploads/2021/02/opacho.png","thumb":"https://shamanking-project.com/shamanking/wp/wp-content/uploads/2021/06/char_thumb_opacho.png"},"17":{"full":"https://shamanking-project.com/shamanking/wp/wp-content/uploads/2021/10/matamune@2x.png","thumb":"https://shamanking-project.com/shamanking/wp/wp-content/uploads/2021/10/matamune_thumb.png"},"18":{"full":"https://shamanking-project.com/shamanking/wp/wp-content/uploads/2021/11/sati.png","thumb":"https://shamanking-project.com/shamanking/wp/wp-content/uploads/2021/11/sati_thumb.png"},"20":{"full":"https://shamanking-project.com/shamanking/wp/wp-content/uploads/2021/06/brocken.png","thumb":"https://shamanking-project.com/shamanking/wp/wp-content/uploads/2021/06/char_thumb_brocken.png"},"23":{"full":"https://shamanking-project.com/shamanking/wp/wp-content/uploads/2021/06/luchist.png","thumb":"https://shamanking-project.com/shamanking/wp/wp-content/uploads/2021/06/char_thumb_luchist.png"}};
-const ordered=[16,18,20,3,5,7,4,8,6,0,1,2,17,11,12,9,23,10,-1,13];
+const RANDOM=-2,LOCKED=-1;
+const ordered=[16,18,20,3,5,7,4,8,6,0,RANDOM,1,2,17,11,12,9,23,10,LOCKED,13];
 const list=document.querySelector('#roster'),menu=document.querySelector('#menu'),home=document.querySelector('#home');
 const originals=Array.from(list.children),boxes=[document.querySelector('#p1'),document.querySelector('#p2')];
-let cur=0,rotation=0,hoverLockUntil=0;
+let cur=0,rotation=0,hoverLockUntil=0,rolling=false,rollTimer=0;
+const playable=ordered.map((id,n)=>id>=0?n:-1).filter(n=>n>=0);
 function attachImage(parent,className){const img=document.createElement('img');img.className=className;img.alt='';img.draggable=false;img.decoding='async';img.referrerPolicy='no-referrer';img.addEventListener('load',()=>parent.classList.add('art-ready'));img.addEventListener('error',()=>parent.classList.remove('art-ready'));parent.append(img);return img}
 function setArt(img,url){if(img.getAttribute('src')===url)return;img.parentElement.classList.remove('art-ready');img.src=url}
 const panelImgs=boxes.map(b=>attachImage(b,'canon-full'));
@@ -12,11 +14,13 @@ const infos=boxes.map(b=>{let p=document.createElement('span');p.className='spir
 const visible=ordered.map((id,n)=>{
  const b=id<0?document.createElement('button'):originals[id];
  b.dataset.ring=n<12?'outer':'inner';b.dataset.character=String(id);
- if(id<0){b.textContent='?';b.title='Mikihisa Asakura — em desenvolvimento';b.disabled=true;b.className='locked';b.setAttribute('aria-label',b.title);list.append(b)}
+ if(id<0){b.textContent='?';b.title=id===RANDOM?'Lutador aleatório — sortear':'Mikihisa Asakura — em desenvolvimento';b.disabled=id===LOCKED;b.className=id===RANDOM?'random-fighter':'locked';b.setAttribute('aria-label',b.title);list.append(b);
+ if(id===RANDOM){b.addEventListener('focus',()=>{if(!rolling)preview(n)});b.addEventListener('mouseenter',()=>{if(!rolling&&performance.now()>=hoverLockUntil&&!drag)preview(n)});b.addEventListener('click',startRandom)}
+ }
  else {
  const img=attachImage(b,'canon-thumb');setArt(img,official[id].thumb);
  b.title=data[id].name;b.setAttribute('aria-label',data[id].name);
- b.addEventListener('focus',()=>preview(n));b.addEventListener('mouseenter',()=>{if(performance.now()>=hoverLockUntil&&!drag)preview(n)});
+ b.addEventListener('focus',()=>{if(!rolling)preview(n)});b.addEventListener('mouseenter',()=>{if(!rolling&&performance.now()>=hoverLockUntil&&!drag)preview(n)});
  b.addEventListener('click',()=>{if(!menu.hidden){const next=ordered.indexOf(pick[slot]),target=next>=0?next:n;if(visible[target].classList.contains('orb-backside'))centerOn(target);preview(target)}});
  }return b
 });
@@ -24,7 +28,15 @@ originals.forEach((b,i)=>{if(!ordered.includes(i))b.hidden=true});
 // Low-resolution, textured 3D renderer. Genuine perspective projection and triangle-mapped artwork.
 const gfx=document.createElement('canvas');gfx.width=gfx.height=560;gfx.className='arcade-globe-canvas';gfx.setAttribute('aria-hidden','true');list.append(gfx);
 const g=gfx.getContext('2d'),S=gfx.width;
-const layouts=[{lat:56,count:3},{lat:28,count:4},{lat:0,count:6},{lat:-28,count:4},{lat:-56,count:3}];
+// Original mystery-fighter emblem, reused as a texture and large portrait.
+const mystery=document.createElement('canvas');mystery.width=mystery.height=256;
+const m=mystery.getContext('2d'),mg=m.createRadialGradient(128,100,10,128,128,170);mg.addColorStop(0,'#5522a0');mg.addColorStop(1,'#151645');m.fillStyle=mg;m.fillRect(0,0,256,256);
+m.strokeStyle='#86dfff55';m.lineWidth=2;for(let i=0;i<256;i+=14){m.beginPath();m.moveTo(i,0);m.lineTo(i-80,256);m.stroke()}
+m.beginPath();m.moveTo(36,254);m.quadraticCurveTo(45,197,92,182);m.lineTo(94,162);m.quadraticCurveTo(75,151,68,120);m.lineTo(61,89);m.lineTo(43,65);m.lineTo(80,70);m.lineTo(67,37);m.lineTo(109,47);m.lineTo(129,19);m.lineTo(150,50);m.lineTo(187,37);m.lineTo(178,70);m.lineTo(212,66);m.lineTo(190,99);m.quadraticCurveTo(190,145,163,164);m.lineTo(162,182);m.quadraticCurveTo(211,199,220,254);m.closePath();m.fillStyle='#0b102c';m.fill();m.strokeStyle='#baf8ff';m.lineWidth=5;m.stroke();
+m.textAlign='center';m.textBaseline='middle';m.font='900 134px Impact, Arial Black, sans-serif';m.shadowColor='#ff4bd9';m.shadowBlur=15;m.fillStyle='#fff4b2';m.fillText('?',128,115);m.shadowBlur=0;
+m.font='900 16px Arial';m.fillStyle='#c0fdff';m.fillText('RANDOM',128,229);
+const mysteryUrl=mystery.toDataURL('image/png');
+const layouts=[{lat:56,count:3},{lat:28,count:4},{lat:0,count:7},{lat:-28,count:4},{lat:-56,count:3}];
 const coords=layouts.flatMap(row=>Array.from({length:row.count},(_,i)=>({lat:row.lat*Math.PI/180,lon:((i+.5)/row.count-.5)*Math.PI,step:Math.PI/row.count})));
 const wrap=a=>((a+Math.PI/2)%Math.PI+Math.PI)%Math.PI-Math.PI/2;
 const R=Math.PI/180;
@@ -59,8 +71,8 @@ function orbitRing(lat,r,color,back){
  g.beginPath();let last=null;for(let i=0;i<=144;i++){let p=project(lat,i/144*2*Math.PI,0,r);if(last&&((p.z+last.z)/2<0)===back){let a=pt(last),b=pt(p);g.moveTo(a.x,a.y);g.lineTo(b.x,b.y)}last=p}g.strokeStyle=color;g.lineWidth=back?1:2.4;g.shadowColor=color;g.shadowBlur=back?0:10;g.stroke();g.shadowBlur=0
 }
 function paintCell(c){
- const n=c.n,b=visible[n],id=ordered[n],img=b.querySelector('.canon-thumb'),fallback=b.querySelector('canvas'),src=img?.complete&&img.naturalWidth?img:fallback;
- outline(c.poly);g.fillStyle=id<0?'#163258':n===cur?'#fff3b3':'#32d9df';g.fill();g.save();outline(c.poly);g.clip();
+ const n=c.n,b=visible[n],id=ordered[n],img=b.querySelector('.canon-thumb'),fallback=b.querySelector('canvas'),src=id===RANDOM?mystery:img?.complete&&img.naturalWidth?img:fallback;
+ outline(c.poly);g.fillStyle=n===cur?'#fff3b3':id===RANDOM?'#fb77e1':id<0?'#163258':'#32d9df';g.fill();g.save();outline(c.poly);g.clip();
  if(src){const iw=src.naturalWidth||src.width,ih=src.naturalHeight||src.height;const sw=Math.min(iw,ih*.94),sx=src===img?iw-sw:Math.max(0,(iw-sw)/2),sh=ih,sy=0;
  const N=4,inset=.048,uv=(u,v)=>({x:sx+u*sw,y:sy+v*sh}),p=(u,v)=>c.p(inset+(1-2*inset)*u,inset+(1-2*inset)*v);
  g.imageSmoothingEnabled=false;
@@ -96,9 +108,11 @@ function spinTo(target){cancelAnimationFrame(spinFrame);const from=rotation,delt
 }
 function centerOn(n){hoverLockUntil=performance.now()+550;spinTo(-coords[n].lon)}
 
-function preview(n){const id=ordered[n];if(id==null||id<0)return;cur=n;menu.dataset.slot=String(slot+1);
+function preview(n){const id=ordered[n];if(id==null||id===LOCKED)return;cur=n;menu.dataset.slot=String(slot+1);
  visible.forEach((b,k)=>{b.classList.toggle('cursor',k===n);b.classList.toggle('chosen1',slot===1&&ordered[k]===pick[0]);b.setAttribute('aria-current',k===n?'true':'false')});
- boxes.forEach((p,i)=>{const shown=i===slot?id:pick[i];p.classList.toggle('active-pick',i===slot);p.querySelector('strong').textContent=data[shown].name;infos[i].textContent=data[shown].spirit;portrait(p.querySelector('canvas'),shown,i?-1:1);setArt(panelImgs[i],official[shown].full);p.style.setProperty('--accent',data[shown].color);});draw();
+ boxes.forEach((p,i)=>{const shown=i===slot?id:pick[i];p.classList.toggle('active-pick',i===slot);p.classList.toggle('random-pick',shown===RANDOM);
+ if(shown===RANDOM){p.querySelector('strong').textContent='ALEATÓRIO';infos[i].textContent='SORTEIO • 19 LUTADORES';setArt(panelImgs[i],mysteryUrl);p.style.setProperty('--accent','#fb77e1');}
+ else{p.querySelector('strong').textContent=data[shown].name;infos[i].textContent=data[shown].spirit;portrait(p.querySelector('canvas'),shown,i?-1:1);setArt(panelImgs[i],official[shown].full);p.style.setProperty('--accent',data[shown].color);}});draw();
 }
 function rotate(step){hoverLockUntil=performance.now()+550;spinTo(rotation+step*Math.PI/9);if(visible[cur].classList.contains('orb-backside')){const n=coords.map((p,i)=>({i,z:project(p.lat,p.lon).z})).filter(p=>ordered[p.i]>=0).sort((a,b)=>b.z-a.z)[0].i;preview(n)}}
 list.addEventListener('wheel',e=>{e.preventDefault();rotate(Math.sign(e.deltaY))},{passive:false});
@@ -106,17 +120,33 @@ let drag=null;list.addEventListener('pointerdown',e=>{if(e.target.closest('butto
 list.addEventListener('pointermove',e=>{if(!drag||drag.id!==e.pointerId)return;hoverLockUntil=performance.now()+550;rotation=drag.rotation+(e.clientX-drag.x)/Math.max(1,list.clientWidth)*Math.PI*2;position()});
 function endDrag(e){if(drag?.id!==e.pointerId)return;drag=null;list.classList.remove('dragging');if(visible[cur].classList.contains('orb-backside')){const n=coords.map((p,i)=>({i,z:project(p.lat,p.lon).z})).filter(p=>ordered[p.i]>=0).sort((a,b)=>b.z-a.z)[0].i;preview(n)}}
 list.addEventListener('pointerup',endDrag);list.addEventListener('pointercancel',endDrag);
-window.addEventListener('keydown',e=>{if(menu.hidden)return;if(e.key==='Escape'){e.preventDefault();document.querySelector('#homeBack').click();return}if(e.target.closest('.options,.orbit-dock'))return;if(e.key==='Enter'){e.preventDefault();visible[cur].click();return}if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return;e.preventDefault();let n=cur,step=['ArrowLeft','ArrowUp'].includes(e.key)?-1:1;do{n=(n+step+ordered.length)%ordered.length}while(ordered[n]<0);centerOn(n);visible[n].focus({preventScroll:true});preview(n)});
+window.addEventListener('keydown',e=>{if(menu.hidden)return;if(e.key==='Escape'){e.preventDefault();cancelRandom();document.querySelector('#homeBack').click();return}if(rolling){e.preventDefault();return}if(e.key==='?'){e.preventDefault();startRandom();return}if(e.target.closest('.options,.orbit-dock'))return;if(e.key==='Enter'){e.preventDefault();visible[cur].click();return}if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return;e.preventDefault();let n=cur,step=['ArrowLeft','ArrowUp'].includes(e.key)?-1:1;do{n=(n+step+ordered.length)%ordered.length}while(ordered[n]===LOCKED);centerOn(n);visible[n].focus({preventScroll:true});preview(n)});
 // Dynamic printed portrait banners behind each selected fighter.
 const banners=boxes.map(box=>{const div=document.createElement('div');div.className='spectral-banner';const img=document.createElement('img');img.alt='';img.draggable=false;img.referrerPolicy='no-referrer';div.append(img);box.prepend(div);return img});
 const originalPreview=preview;
-preview=function(n){originalPreview(n);const id=ordered[n];if(id<0)return;boxes.forEach((p,i)=>{const shown=i===slot?id:pick[i];banners[i].src=official[shown].thumb})};
+preview=function(n){originalPreview(n);const id=ordered[n];if(id===LOCKED||id==null)return;boxes.forEach((p,i)=>{const shown=i===slot?id:pick[i];const url=shown===RANDOM?mysteryUrl:official[shown].thumb;if(banners[i].src!==url)banners[i].src=url})};
+// Animate a short roulette; commit a real existing fighter through the engine's normal handler.
+function cancelRandom(){if(!rolling)return;clearTimeout(rollTimer);rolling=false;delete menu.dataset.rolling;hoverLockUntil=performance.now()+250}
+function startRandom(){
+ if(rolling||menu.hidden)return;
+ rolling=true;menu.dataset.rolling='1';const selecting=slot;
+ const result=playable[Math.floor(Math.random()*playable.length)];
+ let round=0;document.querySelector('#choice').textContent='P'+(slot+1)+' • SORTEANDO...';
+ const advance=()=>{
+  if(menu.hidden||slot!==selecting){cancelRandom();return}
+  if(round++>=7){cancelRandom();centerOn(result);preview(result);visible[result].click();return}
+  const candidate=playable[Math.floor(Math.random()*playable.length)];tone(275+round*42,.045,'square',.018);preview(candidate);centerOn(candidate);
+  rollTimer=setTimeout(advance,70+round*12);
+ };
+ advance();
+}
+list.addEventListener('click',e=>{if(rolling){e.preventDefault();e.stopImmediatePropagation()}},true);
 const dock=document.createElement('div');dock.className='orbit-dock';dock.innerHTML='<button type="button" aria-label="Girar para esquerda">‹</button><span>GIRE A ESFERA</span><button type="button" aria-label="Girar para direita">›</button>';list.parentElement.append(dock);dock.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>rotate(i?1:-1));
-const count=document.createElement('div');count.className='roster-count';count.textContent='19 LUTADORES  /  01 EM BREVE';list.parentElement.append(count);
-const help=document.createElement('p');help.className='orbit-help';help.textContent='ARRASTE O GLOBO OU USE A RODA  ·  SETAS / ENTER  ·  ESC VOLTAR';menu.append(help);
+const count=document.createElement('div');count.className='roster-count';count.textContent='19 LUTADORES  •  RANDOM  •  01 EM BREVE';list.parentElement.append(count);
+const help=document.createElement('p');help.className='orbit-help';help.textContent='ARRASTE / GIRE  ·  SETAS + ENTER  ·  ? SORTEAR  ·  ESC VOLTAR';menu.append(help);
 const credit=document.createElement('a');credit.className='image-credit';credit.href='https://shamanking-project.com/shamanking/character/';credit.target='_blank';credit.rel='noopener noreferrer';credit.textContent='Arte de referência: SHAMAN KING (2021) · site oficial';menu.append(credit);
 const badge=document.createElement('div');badge.className='edition-tag';badge.textContent='SPIRIT CLASH  /  CROSS ARENA';home.prepend(badge);
 const build=document.createElement('div');build.className='build-tag';build.textContent='ARCADE ART UPDATE  ·  V0.6';home.append(build);
-new MutationObserver(()=>{if(!menu.hidden){const n=ordered.indexOf(pick[slot]);cancelAnimationFrame(spinFrame);rotation=0;position();preview(n>=0?n:ordered.indexOf(0))}}).observe(menu,{attributes:true,attributeFilter:['hidden']});
+new MutationObserver(()=>{if(menu.hidden){cancelRandom();return}if(!menu.hidden){const n=ordered.indexOf(pick[slot]);cancelAnimationFrame(spinFrame);rotation=0;position();preview(n>=0?n:ordered.indexOf(0))}}).observe(menu,{attributes:true,attributeFilter:['hidden']});
 rotation=0;position();preview(ordered.indexOf(0));
 })();
