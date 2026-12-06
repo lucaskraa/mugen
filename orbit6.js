@@ -5,7 +5,7 @@ const ordered=[0,1,2,3,5,7,4,8,6,11,12,9,17,16,23,18,20,10,-1,13];
 const list=document.querySelector('#roster'),menu=document.querySelector('#menu'),home=document.querySelector('#home');
 const originals=Array.from(list.children),boxes=[document.querySelector('#p1'),document.querySelector('#p2')];
 let cur=0,rotation=0,hoverLockUntil=0;
-function attachImage(parent,className){const img=document.createElement('img');img.className=className;img.alt='';img.decoding='async';img.referrerPolicy='no-referrer';img.addEventListener('load',()=>parent.classList.add('art-ready'));img.addEventListener('error',()=>parent.classList.remove('art-ready'));parent.append(img);return img}
+function attachImage(parent,className){const img=document.createElement('img');img.className=className;img.alt='';img.draggable=false;img.decoding='async';img.referrerPolicy='no-referrer';img.addEventListener('load',()=>parent.classList.add('art-ready'));img.addEventListener('error',()=>parent.classList.remove('art-ready'));parent.append(img);return img}
 function setArt(img,url){if(img.getAttribute('src')===url)return;img.parentElement.classList.remove('art-ready');img.src=url}
 const panelImgs=boxes.map(b=>attachImage(b,'canon-full'));
 const infos=boxes.map(b=>{let p=document.createElement('span');p.className='spirit-name';b.querySelector('div').append(p);return p});
@@ -44,11 +44,11 @@ function centerOn(n){hoverLockUntil=performance.now()+550;rotation=-coords[n].lo
 
 function preview(n){const id=ordered[n];if(id==null||id<0)return;cur=n;menu.dataset.slot=String(slot+1);
  visible.forEach((b,k)=>{b.classList.toggle('cursor',k===n);b.classList.toggle('chosen1',slot===1&&ordered[k]===pick[0]);b.setAttribute('aria-current',k===n?'true':'false')});
- boxes.forEach((p,i)=>{const shown=i===slot?id:pick[i];p.classList.toggle('active-pick',i===slot);p.querySelector('strong').textContent=data[shown].name;infos[i].textContent=data[shown].spirit;setArt(panelImgs[i],official[shown].full);p.style.setProperty('--accent',data[shown].color);});
+ boxes.forEach((p,i)=>{const shown=i===slot?id:pick[i];p.classList.toggle('active-pick',i===slot);p.querySelector('strong').textContent=data[shown].name;infos[i].textContent=data[shown].spirit;portrait(p.querySelector('canvas'),shown,i?-1:1);setArt(panelImgs[i],official[shown].full);p.style.setProperty('--accent',data[shown].color);});
 }
 function rotate(step){hoverLockUntil=performance.now()+550;rotation+=step*Math.PI/6;position();if(visible[cur].classList.contains('orb-backside')){const n=coords.map((p,i)=>({i,z:project(p.lat,p.lon).z})).filter(p=>ordered[p.i]>=0).sort((a,b)=>b.z-a.z)[0].i;preview(n)}}
 list.addEventListener('wheel',e=>{e.preventDefault();rotate(Math.sign(e.deltaY))},{passive:false});
-let drag=null;list.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;drag={id:e.pointerId,x:e.clientX,rotation};list.setPointerCapture(e.pointerId);list.classList.add('dragging')});
+let drag=null;list.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;e.preventDefault();drag={id:e.pointerId,x:e.clientX,rotation};list.setPointerCapture(e.pointerId);list.classList.add('dragging')});
 list.addEventListener('pointermove',e=>{if(!drag||drag.id!==e.pointerId)return;hoverLockUntil=performance.now()+550;rotation=drag.rotation+(e.clientX-drag.x)/Math.max(1,list.clientWidth)*Math.PI*2;position()});
 function endDrag(e){if(drag?.id!==e.pointerId)return;drag=null;list.classList.remove('dragging');if(visible[cur].classList.contains('orb-backside')){const n=coords.map((p,i)=>({i,z:project(p.lat,p.lon).z})).filter(p=>ordered[p.i]>=0).sort((a,b)=>b.z-a.z)[0].i;preview(n)}}
 list.addEventListener('pointerup',endDrag);list.addEventListener('pointercancel',endDrag);
