@@ -61,7 +61,7 @@ function sprite(c,d,x,y,dir,pose='idle',t=0,opts={}){
  c.drawImage(a.img,...cell,Math.round(-w/2),Math.round(-h),Math.round(w),Math.round(h));
  c.restore()
 }
-function portrait(c,i,flip=1){let q=c.getContext('2d');q.imageSmoothingEnabled=false;q.clearRect(0,0,c.width,c.height);q.save();q.scale(c.width/120,c.height/145);sprite(q,data[i],60,134,flip,'idle',0);q.restore()}
+function portrait(c,i,flip=1){let q=c.getContext('2d');q.imageSmoothingEnabled=false;q.clearRect(0,0,c.width,c.height);q.save();q.scale(c.width/120,c.height/145);let d=data[i],cell=art.idle?.cells[i],w=cell?cell[2]*d.height/cell[3]:d.height,scale=Math.min(1,116/w,130/d.height);q.translate(60,134);q.scale(scale,scale);sprite(q,d,0,0,flip,'idle',0);q.restore()}
 function refreshArt(){portraits.forEach(({c,i})=>portrait(c,i));choices();heroArt()}
 function heroArt(){let h=$('#hero');h.replaceChildren();[1,0,2].forEach((i,j)=>{let c=document.createElement('canvas');c.width=120;c.height=145;portrait(c,i,j===2?-1:1);h.append(c)})}
 for(let p of poses){let a=window.ART?.[p];if(a){let img=new Image();art[p]={img,cells:a.cells,ready:false};img.onload=()=>{art[p].ready=true;if(p==='idle')refreshArt()};img.src=a.src}}
