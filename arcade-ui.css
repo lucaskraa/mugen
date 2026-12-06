@@ -43,7 +43,7 @@
 #roster button{width:14.5%;height:17%;padding:0;position:absolute;transform:translate(-50%,-50%) scale(var(--scale,1));border:2px solid #a6e6ff;border-radius:50%;background:linear-gradient(145deg,#5385b6,#153154 75%);box-shadow:0 5px 0 #173858,0 9px 10px #0008;font-size:0;overflow:hidden;transition:left .32s ease,top .32s ease,transform .32s ease,filter .2s}
 #roster button[data-ring="inner"]{width:13%;height:15%}
 #roster button canvas,#roster button .canon-thumb{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%;image-rendering:auto}
-#roster button .canon-thumb{display:none;object-position:25% center}
+#roster button .canon-thumb{display:none;object-position:100% center}
 #roster button.art-ready canvas{visibility:hidden}#roster button.art-ready .canon-thumb{display:block}
 #roster button.cursor{border-color:#ffedaf;outline:2px solid #ffdf6c;outline-offset:2px;box-shadow:0 0 15px #ffda72,0 5px 0 #6d421d;transform:translate(-50%,-50%) scale(calc(var(--scale,1)*1.10))}
 #roster button.chosen1{border-color:#7beeff;box-shadow:0 0 15px #7beeff}
