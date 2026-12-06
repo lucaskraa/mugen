@@ -194,3 +194,24 @@
 #menu .pick:not(.active-pick)>div.spectral-banner{display:none}
 #menu .pick .canon-full{filter:drop-shadow(6px 8px #101a47) drop-shadow(0 0 10px #9dceff56)}
 @media(max-width:690px){#menu .pick>div.spectral-banner,#menu .pick.right>div.spectral-banner{inset:0 25% 0 32%;border-width:4px}}
+
+/* Final arcade polish: luminous player accents, mystery slot and roulette feedback. */
+#menu h2{letter-spacing:.035em;text-shadow:2px 2px #5bdaf2,4px 4px #30629f,6px 6px #45296e,8px 8px #080c28}
+#menu .eyebrow{font-weight:900;color:#b7eaf9}
+#menu #choice{background:linear-gradient(105deg,#102c54,#1d1c48);border-left:4px solid #71e6fa;border-right:1px solid #aab5ef;box-shadow:3px 3px #0a102c}
+#menu[data-slot="2"] #choice{border-left-color:#ffd18c;color:#ffe3a6}
+#menu .pick.active-pick>div:not(.spectral-banner){background:linear-gradient(110deg,#172f6a,color-mix(in srgb,var(--accent,#1a9ebc) 55%,#173669) 60%,#13234c);border-bottom-color:var(--accent,#a9effa)}
+#menu .pick.active-pick:before{color:var(--accent,#aaf9ff);text-shadow:2px 2px #10143e,0 0 12px color-mix(in srgb,var(--accent,#b0efff) 50%,transparent)}
+#menu .pick.random-pick>div:not(.spectral-banner){background:linear-gradient(110deg,#3a246e,#8d36ae,#31215d);border-color:#fbd1ff}
+#menu .pick.random-pick .canon-full{width:60%;height:68%;top:9%;left:0;object-fit:contain;filter:drop-shadow(5px 6px #10132d) drop-shadow(0 0 13px #fb66da90)}
+#menu .pick.random-pick>.spectral-banner{border-color:#c270e2}
+#menu .orbit-dock button{position:relative;min-width:42px;border-color:#a2f5ff;background:linear-gradient(125deg,#3977b6 0%,#1e326d 48%,#18204e 100%);box-shadow:2px 3px #07102d}
+#menu .orbit-dock button:hover,#menu .orbit-dock button:focus-visible{background:linear-gradient(125deg,#b0fcff,#5da5e4);color:#15234d}
+#menu .options select,#menu .options button{border-bottom:2px solid #7adce3;background:linear-gradient(115deg,#243c78,#111b43);font-weight:800}
+#menu .options select:hover,#menu .options button:hover{border-color:#fce8a9;color:#fff1b3}
+#menu[data-rolling="1"] #choice{color:#fff4b0;border-left-color:#ff71e9;animation:roulette-flash .23s steps(2,end) infinite}
+#menu[data-rolling="1"] .arcade-globe-canvas{filter:drop-shadow(0 0 20px #d66cf8b0)}
+#menu[data-rolling="1"] .pick.active-pick .canon-full{animation:roulette-flash .23s steps(2,end) infinite}
+@keyframes roulette-flash{0%,100%{opacity:1}50%{opacity:.7}}
+@media(prefers-reduced-motion:reduce){#menu[data-rolling="1"] #choice,#menu[data-rolling="1"] .pick.active-pick .canon-full{animation:none}}
+@media(max-width:690px){#menu .pick.random-pick .canon-full{width:48%;height:100%;top:0}#menu #choice{border:0;box-shadow:none}#menu .orbit-dock button{min-width:32px}}
