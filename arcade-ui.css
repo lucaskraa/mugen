@@ -142,3 +142,48 @@
 #roster button.locked{background:repeating-linear-gradient(135deg,#1c2c46 0 5px,#2f5270 6px 10px)}
 #roster button:focus-visible{outline:none;background:#fff5a4}
 @media(max-width:650px){#roster button .canon-thumb,#roster button canvas{inset:1px;width:calc(100% - 2px);height:calc(100% - 2px)}}
+
+/* SPIRIT CLASH // NAOMI-era inspired original presentation. */
+#menu{min-height:100dvh;padding:clamp(10px,1.4vw,24px);justify-content:center;background:radial-gradient(ellipse at 24% 42%,#224995 0%,#1a1f69 22%,#170f42 51%,#071529 95%);isolation:isolate}
+#menu:before{opacity:1;background:linear-gradient(118deg,transparent 23%,#2d7cb522 23.3% 25%,transparent 25.3% 66%,#d49bff18 66.2% 70%,transparent 70.2%),repeating-linear-gradient(0deg,transparent 0 3px,#020b2833 4px 5px),radial-gradient(ellipse at 75% 10%,#483d8c80,transparent 58%);z-index:-1}
+#menu:after{inset:53% -20% 0;opacity:1;background:repeating-linear-gradient(90deg,transparent 0 58px,#29d7ed77 59px 61px),repeating-linear-gradient(0deg,transparent 0 26px,#33bbd977 27px 29px);mask-image:linear-gradient(transparent 6%,#000 90%);transform:perspective(230px) rotateX(58deg)}
+#menu>.eyebrow{display:block;text-align:left;font-size:clamp(9px,1.2vw,15px);letter-spacing:.26em;color:#b9efff;padding-left:2vw;text-shadow:1px 2px #050a2b}
+#menu h2{font-family:Impact,'Arial Black',Arial,sans-serif;font-weight:900;font-style:italic;text-align:left;line-height:1;letter-spacing:.055em;font-size:clamp(27px,4vw,58px);color:#f6f8f1;text-shadow:3px 3px #28b1d0,6px 6px #472f89,8px 8px #080d29;margin:4px 0 7px 2vw}
+#choice{position:absolute;top:4%;right:3%;margin:0;padding:7px 12px;color:#f4d783;font-weight:1000;letter-spacing:.14em;font-size:clamp(10px,1.1vw,16px);background:#101a4aae;border-block:1px solid #9eaaf3;transform:skew(-8deg);z-index:5;text-shadow:1px 2px #09102c}
+.select-layout{position:relative;display:grid;grid-template-columns:minmax(0,1.48fr) minmax(0,1fr);grid-template-rows:1fr;gap:0;align-items:center;width:100%;max-width:1800px;height:min(76dvh,790px);margin:0 auto;isolation:isolate}
+.select-layout:before{content:'斗';font-family:Arial,sans-serif;font-weight:900;font-size:min(60dvh,42vw);line-height:1;position:absolute;top:4%;right:7%;color:#85c4f013;text-shadow:5px 0 #8b90e414;z-index:-1}
+.roster-wrap{position:relative;grid-column:1;grid-row:1;width:100%;height:100%;max-width:none;max-height:none;aspect-ratio:auto;isolation:isolate;overflow:visible}
+#roster{inset:0 auto auto 50%;transform:translateX(-50%);width:min(100%,70dvh,780px);height:auto;aspect-ratio:1;margin:0;overflow:visible;isolation:isolate}
+#roster .arcade-globe-canvas{position:absolute;inset:0;display:block;width:100%;height:100%;z-index:1;image-rendering:pixelated;pointer-events:none;filter:drop-shadow(0 0 10px #3b9cfb5e)}
+#roster button,#roster button[data-ring="inner"],#roster button.cursor,#roster button.chosen1,#roster button.locked{background:transparent!important;border:0!important;box-shadow:none!important;outline:none!important;filter:none!important;opacity:1;transition:none;transform:translate(-50%,-50%);clip-path:var(--cell-shape);color:transparent;font-size:0}
+#roster button canvas,#roster button .canon-thumb,#roster button.art-ready .canon-thumb{opacity:0;pointer-events:none}
+#roster button:focus-visible{outline:none;background:transparent}
+.roster-wrap:before{content:'FOCUS • SPIRIT NETWORK';display:block;position:absolute;bottom:9%;left:4%;color:#91e4f0;font-size:clamp(9px,1vw,14px);font-weight:900;letter-spacing:.18em;transform:rotate(-3deg);text-shadow:2px 2px #050a29;pointer-events:none}
+.orbit-dock{bottom:2%;gap:12px;font-size:11px;letter-spacing:.15em;justify-content:center;z-index:3}
+.orbit-dock button{padding:3px 19px;background:linear-gradient(135deg,#2e4c98,#1a235b);color:#f9e2a6;border:1px solid #81e5fc;box-shadow:2px 2px #070f39;border-radius:0;transform:skew(-8deg)}
+.roster-count{bottom:-1%;font-size:10px;letter-spacing:.15em;color:#75e0ff}
+.pick,.pick.right{position:absolute;grid-column:2;grid-row:1;width:93%;height:96%;right:0;top:1%;clip-path:none;overflow:visible;opacity:1;box-shadow:none;background:transparent;border:0!important;transition:opacity .15s}
+.pick:before,.pick.right:before{content:'P1';font:900 clamp(24px,4vw,58px) Impact,Arial,sans-serif;color:#aaf9ff;letter-spacing:.07em;left:4%;right:auto;top:4%;text-shadow:2px 3px #35276e;z-index:4}
+.pick.right:before{content:'P2';color:#ffe09b}
+.pick:after,.pick.right:after{inset:8% 5% 5%;background:linear-gradient(115deg,#0d2d52,#2c45a880 45%,#5827845e 78%,#0c1842);clip-path:polygon(3% 5%,100% 1%,87% 99%,0 84%);z-index:-1;border:0}
+.pick>.spectral-banner,.pick.right>.spectral-banner{position:absolute;inset:8% 3% 15% 17%;width:auto;height:auto;overflow:hidden;margin:0;padding:0;transform:perspective(550px) rotateY(-13deg) skewY(7deg);border:7px solid #225c9a;box-shadow:5px 6px #0b133e,0 0 25px #427dcb88;background:#1b2260;z-index:0;clip-path:polygon(2% 0,100% 10%,94% 100%,0 86%)}
+.spectral-banner img{width:100%;height:100%;object-fit:cover;object-position:right center;filter:saturate(.9) contrast(1.12) brightness(.7);opacity:.87;image-rendering:pixelated}
+.pick .canon-full{width:81%;height:83%;inset:0 auto auto -5%;object-position:center bottom;filter:drop-shadow(5px 5px #111634) drop-shadow(0 0 9px #68d8f969);animation:portrait-enter .16s ease-out;z-index:2}
+.pick canvas{width:65%;height:81%;inset:0 auto auto 1%;object-position:center bottom;z-index:2;image-rendering:pixelated}
+.pick.art-ready canvas{visibility:hidden}
+.pick>div:not(.spectral-banner){z-index:3;position:absolute;bottom:3%;left:-4%;right:auto;width:100%;padding:12px 14px 9px;background:linear-gradient(90deg,#132b6b 0%,#327ccd 30%,#14a2a7 72%,#172451 100%);border:3px solid #b1eefb;border-left:6px solid #f6d681;border-right:6px solid #f6d681;transform:skewX(-13deg) rotate(-5deg);box-shadow:5px 6px #0d123c;text-align:left}
+.pick.right>div:not(.spectral-banner){transform:skewX(-13deg) rotate(-5deg);background:linear-gradient(90deg,#30276b,#81499d 55%,#b86f50);border-color:#f7c97d}
+.pick strong{font:900 clamp(20px,3.5vw,54px)/.98 Impact,'Arial Black',sans-serif;letter-spacing:.065em;text-shadow:3px 3px #0a1748;color:#fffbe4}
+.pick small,.spirit-name{display:inline-block;margin:5px 11px 0 0;font-size:clamp(9px,1vw,14px);text-transform:uppercase;letter-spacing:.13em;color:#a8ffff;text-shadow:1px 1px #091529}
+.pick:not(.active-pick){width:25%;height:32%;top:auto;right:0;bottom:17%;z-index:5;background:#131944da;box-shadow:4px 4px #090c2d;border:2px solid #536ea6!important;overflow:hidden;clip-path:polygon(6% 0,100% 0,100% 100%,0 100%)}
+.pick:not(.active-pick):before{font-size:17px;top:3%;left:7%}
+.pick:not(.active-pick):after,.pick:not(.active-pick) .spectral-banner{display:none}
+.pick:not(.active-pick) .canon-full,.pick:not(.active-pick) canvas{width:100%;height:77%;inset:0;filter:none;object-position:center bottom}
+.pick:not(.active-pick)>div:not(.spectral-banner){transform:none;bottom:0;left:0;width:100%;padding:5px;border:0;background:#0b1a37eb}
+.pick:not(.active-pick) strong{font:900 clamp(8px,1.3vw,18px)/1 Arial,sans-serif;letter-spacing:0}
+.pick:not(.active-pick) small,.pick:not(.active-pick) .spirit-name{display:none}
+#menu .options{margin:9px 0 0;gap:8px}
+#menu .options select,#menu .options button{background:#101a45;border-color:#617bb5;box-shadow:2px 2px #080e2d;padding:8px 12px;color:#d9eaff;font-size:11px}
+.orbit-help{margin:9px 0 2px;color:#91afd7;letter-spacing:.13em;font-weight:800}
+.image-credit{color:#7c9bc6;font-size:9px}
+@media(max-width:690px){#menu{padding:9px 7px}#menu h2{font-size:clamp(26px,7vw,42px)}#choice{position:static;transform:none;margin:6px auto 0;border:0;padding:2px;background:transparent;align-self:center}.select-layout{height:auto;min-height:0;display:grid;grid-template-columns:1fr;grid-template-rows:auto auto;gap:0}.select-layout:before{top:15%;right:0}.roster-wrap{grid-column:1;grid-row:2;height:min(104vw,500px);width:100%;max-width:none;aspect-ratio:auto}.roster-wrap:before{display:none}#roster{width:min(98vw,470px);inset:0 auto auto 50%}.orbit-dock{bottom:3%;font-size:9px}.roster-count{bottom:0}.pick.active-pick{position:relative;grid-column:1;grid-row:1;height:200px;width:100%;right:0;top:0}.pick>.spectral-banner,.pick.right>.spectral-banner{inset:0 27% 0 30%;border-width:4px}.pick .canon-full,.pick canvas{width:48%;height:96%;inset:0 auto 0 0}.pick>div:not(.spectral-banner){width:52%;left:43%;bottom:7%;padding:9px 6px;transform:skewX(-8deg) rotate(-4deg)}.pick strong{font-size:clamp(18px,5vw,28px)}.pick:not(.active-pick){height:112px;width:24%;bottom:auto;top:4%;right:0;z-index:5}.pick:not(.active-pick) strong{font-size:10px}.pick:not(.active-pick)>div:not(.spectral-banner){transform:none;width:100%}.pick:before,.pick.right:before{font-size:22px}}
