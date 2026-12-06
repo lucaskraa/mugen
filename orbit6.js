@@ -39,9 +39,14 @@ function position(){
  for(const curve of curves){let last=null;for(const [lat,lon] of curve){const p=project(lat,lon);if(last){const d='M'+last.x.toFixed(2)+' '+last.y.toFixed(2)+'L'+p.x.toFixed(2)+' '+p.y.toFixed(2);if((p.z+last.z)*.5>0)front+=d;else back+=d}last=p}}
  frontPath.setAttribute('d',front);backPath.setAttribute('d',back);
  visible.forEach((b,n)=>{const c=coords[n],lon=wrap(c.lon+rotation),p=project(c.lat,lon,0);
- const left=44*Math.cos(c.lat)*Math.sin(Math.max(-Math.PI/2,lon-c.step*.48)),right=44*Math.cos(c.lat)*Math.sin(Math.min(Math.PI/2,lon+c.step*.48));
- const width=Math.max(2.2,right-left),height=88*Math.sin(13.2*Math.PI/180)*Math.cos(c.lat);
- b.style.left=p.x+'%';b.style.top=p.y+'%';b.style.width=width+'%';b.style.height=height+'%';b.style.setProperty('--depth',(.48+.52*Math.cos(lon)).toFixed(3));b.style.zIndex=String(10+Math.round((p.z+1)*20));b.classList.toggle('orb-backside',false);b.tabIndex=b.disabled?-1:0;b.setAttribute('aria-hidden','false');
+ const points=[],la=c.lat-13.6*Math.PI/180,lb=c.lat+13.6*Math.PI/180,lo=Math.max(-Math.PI/2,lon-c.step*.485),hi=Math.min(Math.PI/2,lon+c.step*.485);
+ for(let i=0;i<=6;i++)points.push(project(lb,lo+(hi-lo)*i/6,0));
+ for(let i=1;i<=6;i++)points.push(project(lb+(la-lb)*i/6,hi,0));
+ for(let i=1;i<=6;i++)points.push(project(la,hi+(lo-hi)*i/6,0));
+ for(let i=1;i<6;i++)points.push(project(la+(lb-la)*i/6,lo,0));
+ const x=Math.min(...points.map(q=>q.x)),y=Math.min(...points.map(q=>q.y)),w=Math.max(1,Math.max(...points.map(q=>q.x))-x),h=Math.max(1,Math.max(...points.map(q=>q.y))-y);
+ const shape='polygon('+points.map(q=>((q.x-x)/w*100).toFixed(1)+'% '+((q.y-y)/h*100).toFixed(1)+'%').join(',')+')';
+ b.style.left=(x+w/2)+'%';b.style.top=(y+h/2)+'%';b.style.width=w+'%';b.style.height=h+'%';b.style.setProperty('--cell-shape',shape);b.style.setProperty('--depth',(.48+.52*Math.cos(lon)).toFixed(3));b.style.zIndex=String(10+Math.round((p.z+1)*20));b.classList.toggle('orb-backside',false);b.tabIndex=b.disabled?-1:0;b.setAttribute('aria-hidden','false');
  });
 }
 function centerOn(n){hoverLockUntil=performance.now()+550;rotation=-coords[n].lon;position()}
