@@ -132,3 +132,13 @@
 .orbit-help{margin:7px 0 2px}
 @media(max-width:650px){.select-layout{grid-template-columns:1fr 1fr;gap:5px}.roster-wrap{max-width:min(94vw,435px);grid-column:1/-1;grid-row:2;aspect-ratio:1 / 1.08}.pick,.pick.right{height:140px}.pick .fighter-rail{display:none}.pick strong{font-size:13px}.pick>div:not(.fighter-rail){padding:5px 2px}.pick small,.spirit-name{font-size:8px}.pick canvas,.pick .canon-full{height:72%}#roster button{border-width:1px}#roster button.cursor{border-width:2px}}
 @media(prefers-reduced-motion:reduce){#roster button{transition:none}}
+
+/* Project each tile's four curved edges instead of leaving rectangular cards. */
+#roster button,#roster button[data-ring="inner"]{clip-path:var(--cell-shape);border:0;background:#76e9d2;box-shadow:none;transition:left .16s,top .16s,width .16s,height .16s,filter .12s}
+#roster button .canon-thumb,#roster button canvas{inset:2px;width:calc(100% - 4px);height:calc(100% - 4px);clip-path:var(--cell-shape)}
+#roster button.cursor,#roster button.chosen1{border:0;background:#ffdc75;outline:none;filter:brightness(1.25)}
+#roster button.cursor .canon-thumb,#roster button.cursor canvas{inset:4px;width:calc(100% - 8px);height:calc(100% - 8px)}
+#roster button.chosen1:not(.cursor){background:#cafcfb}
+#roster button.locked{background:repeating-linear-gradient(135deg,#1c2c46 0 5px,#2f5270 6px 10px)}
+#roster button:focus-visible{outline:none;background:#fff5a4}
+@media(max-width:650px){#roster button .canon-thumb,#roster button canvas{inset:1px;width:calc(100% - 2px);height:calc(100% - 2px)}}
