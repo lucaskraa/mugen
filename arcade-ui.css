@@ -90,3 +90,45 @@
 #roster button.orb-backside{visibility:visible;opacity:.17;filter:saturate(.35) brightness(.7);pointer-events:none;outline:none;box-shadow:none}
 #roster button.orb-backside.cursor{outline:none}
 @media(min-width:651px){.roster-wrap{max-width:min(100%,66dvh)}}
+
+/* SHAMAN TOURNAMENT / portrait mosaic — compact, luminous arcade layout. */
+#menu{background:radial-gradient(ellipse at 52% 38%,#223a63 0%,#25204e 36%,#140d31 66%,#090a19 100%);padding:clamp(8px,1.4vw,22px);justify-content:center}
+#menu:before{background:repeating-linear-gradient(0deg,transparent 0 3px,#77e1ff09 4px 5px),repeating-linear-gradient(125deg,transparent 0 95px,#75e8e01b 95px 98px,transparent 98px 146px),radial-gradient(ellipse at 50% 43%,transparent 30%,#0306159c)}
+#menu:after{opacity:.85;background:repeating-linear-gradient(0deg,transparent 0 27px,#4adbe35e 28px 29px),repeating-linear-gradient(90deg,transparent 0 40px,#4adbe34a 41px 42px)}
+#menu>.eyebrow{color:#a4ffd7;font-size:10px;letter-spacing:.32em}
+#menu h2{font-size:clamp(24px,3vw,46px);color:#fff6cf;text-shadow:2px 3px #0c718b,4px 6px #100923;margin:4px 0 7px}
+#choice{background:transparent;border:0;padding:4px 10px;font-size:clamp(11px,1.25vw,16px);color:#c8fce8;margin-bottom:3px}
+.select-layout{grid-template-columns:minmax(0,1fr) minmax(0,2.45fr) minmax(0,1fr);gap:clamp(3px,.5vw,12px);max-width:1700px}
+.roster-wrap{max-width:min(100%,72dvh);aspect-ratio:1 / 1.06}
+#roster{inset:0 0 6%;overflow:hidden}
+.spirit-globe{filter:drop-shadow(0 0 15px #b2a0ff80)}
+#roster button,#roster button[data-ring="inner"]{border:2px solid #72ebd4;background:#101f35;border-radius:0;box-shadow:inset 0 0 0 1px #071e21;transform:translate(-50%,-50%);filter:brightness(var(--depth,1));transition:left .18s ease,top .18s ease,width .18s ease,height .18s ease,filter .12s;overflow:hidden}
+#roster button .canon-thumb,#roster button canvas{border-radius:0;object-position:100% center;object-fit:cover}
+#roster button.cursor,#roster button.chosen1{border:3px solid #ffe48b;outline:2px solid #fffac5;outline-offset:-2px;box-shadow:0 0 15px #ffcf48;filter:brightness(1.2);transform:translate(-50%,-50%);z-index:80!important}
+#roster button.chosen1:not(.cursor){border-color:#c5ffec;outline-color:#8ee7fc;box-shadow:0 0 10px #84edff}
+#roster button.locked{background:repeating-linear-gradient(135deg,#1c2c46 0 5px,#263b58 6px 10px);font-size:clamp(9px,2vw,22px);border-color:#557997;opacity:.8}
+#roster button:focus-visible{outline:2px solid #fff;outline-offset:-2px}
+#roster.dragging button{transition:none}
+.pick,.pick.right{height:clamp(220px,57dvh,580px);clip-path:none;border:0;background:transparent;overflow:visible;box-shadow:none;opacity:1}
+.pick.active-pick,.pick.right.active-pick{border:0}
+.pick:before,.pick.right:before{font-size:clamp(30px,6vw,80px);color:#91e4df66;top:4%;left:18%;right:auto;text-shadow:2px 2px #0b1836}
+.pick.right:before{left:auto;right:18%;color:#f4bd7866}
+.pick:after{inset:5% 7% 12%;background:linear-gradient(120deg,#183d62cc,#2c375688 70%,#10253a88);clip-path:polygon(0 8%,100% 0,91% 100%,4% 94%);border:1px solid #8bcef180;z-index:-1}
+.pick.right:after{background:linear-gradient(140deg,#443059a9,#7f4f5388,#2e1c42)}
+.pick canvas,.pick .canon-full{inset:2% 0 auto;height:82%;filter:drop-shadow(5px 6px 1px #070c26)}
+.pick .canon-full{animation:portrait-enter .16s ease-out}
+.pick>div:not(.fighter-rail){position:relative;z-index:3;transform:skewY(-5deg);background:linear-gradient(90deg,#0b7185,#153d60);border:2px solid #b3f9de;border-left:0;border-right:0;padding:9px 3px}
+.pick.right>div:not(.fighter-rail){transform:skewY(5deg);background:linear-gradient(90deg,#3e305e,#935949);border-color:#f8d592}
+.pick strong{font-size:clamp(11px,1.6vw,24px);text-shadow:1px 2px #111b35}
+.pick .fighter-rail{position:absolute;top:5%;left:-4%;width:20%;height:74%;padding:0;margin:0;background:none;border:0;display:flex;flex-direction:column;gap:3px;z-index:2;transform:skewY(6deg);pointer-events:none;opacity:.82}
+.pick.right .fighter-rail{left:auto;right:-4%;transform:skewY(-6deg)}
+.fighter-rail span{flex:1;min-height:0;border:1px solid #80e8d3;background:#152845;overflow:hidden}
+.fighter-rail img{width:100%;height:100%;object-fit:cover;object-position:100% center}
+.orbit-dock{bottom:1%;gap:9px;font-size:9px}
+.orbit-dock button{padding:1px 15px;border-color:#79e4d1;background:#192345;color:#b7ffe7}
+.roster-count{bottom:-2.4%;color:#b6e9e4;font-size:9px}
+#menu .options{margin-top:20px}
+#menu .options select,#menu .options button{background:#1c2143;border-color:#7ca7b9;padding:7px 11px;font-size:12px}
+.orbit-help{margin:7px 0 2px}
+@media(max-width:650px){.select-layout{grid-template-columns:1fr 1fr;gap:5px}.roster-wrap{max-width:min(94vw,435px);grid-column:1/-1;grid-row:2;aspect-ratio:1 / 1.08}.pick,.pick.right{height:140px}.pick .fighter-rail{display:none}.pick strong{font-size:13px}.pick>div:not(.fighter-rail){padding:5px 2px}.pick small,.spirit-name{font-size:8px}.pick canvas,.pick .canon-full{height:72%}#roster button{border-width:1px}#roster button.cursor{border-width:2px}}
+@media(prefers-reduced-motion:reduce){#roster button{transition:none}}
