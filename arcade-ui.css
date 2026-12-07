@@ -328,3 +328,10 @@
 #menu .arcade-globe-canvas{filter:none!important}
 #roster button{transition:none!important}
 @media(max-width:690px){#home .arcade-home-stage{width:100%;height:auto;min-height:0}#home .front-menu{inset:auto;transform:none;grid-template-columns:1fr}#home .home-control{transform:none;padding:18px}#home .home-cover-art img{transform:none;object-position:center 40%}#home .home-cover-art{height:190px}#home .hero-signature{transform:none}#home .home-nav-caption{right:0}#home .home-control h1{text-align:left}#home .home-menu-title{text-align:left}}
+
+/* Keep each anime face inside the visible sliver of the overlapping cards. */
+#home .home-cover-art img{object-position:15% center;transform:skewX(5deg) scale(1.04)}
+#home .deck-card img{left:auto;right:0;top:0;width:46%;height:100%;object-fit:cover;object-position:70% center;transform:skewX(5deg);transform-origin:right center}
+#home .deck-card:nth-child(2) img{object-fit:cover;object-position:52% 15%;background:radial-gradient(ellipse,#fbd6a3,#be5b34)}
+#home .deck-card:nth-child(3) img{object-position:55% center}
+@media(max-width:690px){#home .home-cover-art img{transform:none;object-position:15% center}}
