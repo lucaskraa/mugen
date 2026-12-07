@@ -26,8 +26,8 @@ const visible=ordered.map((id,n)=>{
 });
 originals.forEach((b,i)=>{if(!ordered.includes(i))b.hidden=true});
 // Low-resolution, textured 3D renderer. Genuine perspective projection and triangle-mapped artwork.
-const gfx=document.createElement('canvas');gfx.width=gfx.height=560;gfx.className='arcade-globe-canvas';gfx.setAttribute('aria-hidden','true');list.append(gfx);
-const g=gfx.getContext('2d'),S=gfx.width;
+const gfx=document.createElement('canvas');gfx.width=gfx.height=896;gfx.className='arcade-globe-canvas';gfx.setAttribute('aria-hidden','true');list.append(gfx);
+const g=gfx.getContext('2d'),S=560;g.setTransform(gfx.width/S,0,0,gfx.height/S,0,0);
 // Original mystery-fighter emblem, reused as a texture and large portrait.
 const mystery=document.createElement('canvas');mystery.width=mystery.height=256;
 const m=mystery.getContext('2d'),mg=m.createRadialGradient(128,100,10,128,128,170);mg.addColorStop(0,'#5522a0');mg.addColorStop(1,'#151645');m.fillStyle=mg;m.fillRect(0,0,256,256);
@@ -37,7 +37,7 @@ m.textAlign='center';m.textBaseline='middle';m.font='900 134px Impact, Arial Bla
 m.font='900 16px Arial';m.fillStyle='#c0fdff';m.fillText('RANDOM',128,229);
 const mysteryUrl=mystery.toDataURL('image/png');
 const layouts=[{lat:56,count:3},{lat:28,count:4},{lat:0,count:7},{lat:-28,count:4},{lat:-56,count:3}];
-const coords=layouts.flatMap(row=>Array.from({length:row.count},(_,i)=>({lat:row.lat*Math.PI/180,lon:((i+.5)/row.count-.5)*Math.PI,step:Math.PI/row.count})));
+const coords=layouts.flatMap((row,r)=>Array.from({length:row.count},(_,i)=>({row:r,col:i,lat:row.lat*Math.PI/180,lon:((i+.5)/row.count-.5)*Math.PI,step:Math.PI/row.count})));
 const wrap=a=>((a+Math.PI/2)%Math.PI+Math.PI)%Math.PI-Math.PI/2;
 const R=Math.PI/180;
 function project(lat,lon,spin=rotation,r=1){const a=lon+spin,x=r*Math.cos(lat)*Math.sin(a),y0=r*Math.sin(lat),z0=r*Math.cos(lat)*Math.cos(a),t=-.085,y=y0*Math.cos(t)-z0*Math.sin(t),z=z0*Math.cos(t)+y0*Math.sin(t),k=4.3/(4.3-z);return{x:50+40*x*k,y:51-40*y*k,z,k}}
@@ -65,7 +65,7 @@ function cell(n){
 }
 function wire(front){
  g.beginPath();for(const curve of curves){let last=null;for(const [lat,lon] of curve){const p=project(lat,lon);if(last&&((p.z+last.z)*.5>0)===front){const a=pt(last),b=pt(p);g.moveTo(a.x,a.y);g.lineTo(b.x,b.y)}last=p}}
- if(front){g.strokeStyle='#68cffb';g.lineWidth=1.3;g.shadowColor='#2a9cff';g.shadowBlur=7;g.stroke();g.shadowBlur=0;g.strokeStyle='#b9f7ff88';g.lineWidth=.65;g.stroke()}else{g.strokeStyle='#5667dc57';g.lineWidth=.7;g.stroke()}
+ if(front){g.strokeStyle='#66d9ff';g.lineWidth=1.5;g.shadowColor='#248fff';g.shadowBlur=8;g.stroke();g.shadowBlur=0;g.strokeStyle='#b9f7ff88';g.lineWidth=.65;g.stroke()}else{g.strokeStyle='#5667dc57';g.lineWidth=.7;g.stroke()}
 }
 function orbitRing(lat,r,color,back){
  g.beginPath();let last=null;for(let i=0;i<=144;i++){let p=project(lat,i/144*2*Math.PI,0,r);if(last&&((p.z+last.z)/2<0)===back){let a=pt(last),b=pt(p);g.moveTo(a.x,a.y);g.lineTo(b.x,b.y)}last=p}g.strokeStyle=color;g.lineWidth=back?1:2.4;g.shadowColor=color;g.shadowBlur=back?0:10;g.stroke();g.shadowBlur=0
@@ -74,10 +74,10 @@ function paintCell(c){
  const n=c.n,b=visible[n],id=ordered[n],img=b.querySelector('.canon-thumb'),fallback=b.querySelector('canvas'),src=id===RANDOM?mystery:img?.complete&&img.naturalWidth?img:fallback;
  outline(c.poly);g.fillStyle=n===cur?'#fff3b3':id===RANDOM?'#fb77e1':id<0?'#163258':'#32d9df';g.fill();g.save();outline(c.poly);g.clip();
  if(src){const iw=src.naturalWidth||src.width,ih=src.naturalHeight||src.height;const sw=Math.min(iw,ih*.94),sx=src===img?iw-sw:Math.max(0,(iw-sw)/2),sh=ih,sy=0;
- const N=4,inset=.048,uv=(u,v)=>({x:sx+u*sw,y:sy+v*sh}),p=(u,v)=>c.p(inset+(1-2*inset)*u,inset+(1-2*inset)*v);
- g.imageSmoothingEnabled=false;
+ const N=5,inset=.038,uv=(u,v)=>({x:sx+u*sw,y:sy+v*sh}),p=(u,v)=>c.p(inset+(1-2*inset)*u,inset+(1-2*inset)*v);
+ g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const u=x/N,v=y/N,U=(x+1)/N,V=(y+1)/N;triangle(src,uv(u,v),uv(U,v),uv(u,V),p(u,v),p(U,v),p(u,V));triangle(src,uv(U,v),uv(U,V),uv(u,V),p(U,v),p(U,V),p(u,V))}
- outline(c.poly);g.fillStyle='rgba(1,8,30,'+(.30*(1-Math.cos(c.lon)))+')';g.fill();
+ outline(c.poly);g.fillStyle='rgba(1,8,30,'+(.23*(1-Math.cos(c.lon)))+')';g.fill();g.strokeStyle='#b9faff80';g.lineWidth=.8;g.stroke();
  }else{const a=pt(c.center);g.font='bold 23px Arial';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#8ce4dd';g.fillText('?',a.x,a.y)}
  g.restore();
  if(n===cur){outline(c.poly);g.strokeStyle='#fff7bd';g.lineWidth=3;g.shadowColor='#ffae30';g.shadowBlur=12;g.stroke();g.shadowBlur=0;const a=pt(c.poly[0]);g.fillStyle='#ffe78b';g.fillRect(a.x+3,a.y+3,28,16);g.fillStyle='#251043';g.font='900 13px Arial';g.textAlign='left';g.fillText(slot===0?'P1':'P2',a.x+6,a.y+15)}
@@ -120,7 +120,14 @@ let drag=null;list.addEventListener('pointerdown',e=>{if(e.target.closest('butto
 list.addEventListener('pointermove',e=>{if(!drag||drag.id!==e.pointerId)return;hoverLockUntil=performance.now()+550;rotation=drag.rotation+(e.clientX-drag.x)/Math.max(1,list.clientWidth)*Math.PI*2;position()});
 function endDrag(e){if(drag?.id!==e.pointerId)return;drag=null;list.classList.remove('dragging');if(visible[cur].classList.contains('orb-backside')){const n=coords.map((p,i)=>({i,z:project(p.lat,p.lon).z})).filter(p=>ordered[p.i]>=0).sort((a,b)=>b.z-a.z)[0].i;preview(n)}}
 list.addEventListener('pointerup',endDrag);list.addEventListener('pointercancel',endDrag);
-window.addEventListener('keydown',e=>{if(menu.hidden)return;if(e.key==='Escape'){e.preventDefault();cancelRandom();document.querySelector('#homeBack').click();return}if(rolling){e.preventDefault();return}if(e.key==='?'){e.preventDefault();startRandom();return}if(e.target.closest('.options,.orbit-dock'))return;if(e.key==='Enter'){e.preventDefault();visible[cur].click();return}if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return;e.preventDefault();let n=cur,step=['ArrowLeft','ArrowUp'].includes(e.key)?-1:1;do{n=(n+step+ordered.length)%ordered.length}while(ordered[n]===LOCKED);centerOn(n);visible[n].focus({preventScroll:true});preview(n)});
+// Navigate actual latitude rows, independent of the order of the array.
+function neighbor(n,key){
+ const c=coords[n],inRow=r=>coords.map((q,i)=>q.row===r&&ordered[i]!==LOCKED?i:-1).filter(i=>i>=0);
+ if(key==='ArrowLeft'||key==='ArrowRight'){const row=inRow(c.row),i=row.indexOf(n),d=key==='ArrowLeft'?-1:1;return row[(i+d+row.length)%row.length]}
+ const d=key==='ArrowUp'?-1:1;let r=c.row+d;if(r<0||r>=layouts.length)return n;
+ const row=inRow(r);return row.sort((a,b)=>Math.abs(wrap(coords[a].lon-c.lon))-Math.abs(wrap(coords[b].lon-c.lon)))[0]??n
+}
+window.addEventListener('keydown',e=>{if(menu.hidden)return;if(e.key==='Escape'){e.preventDefault();cancelRandom();document.querySelector('#homeBack').click();return}if(rolling){e.preventDefault();return}if(e.key==='?'){e.preventDefault();startRandom();return}if(e.target.closest('.options,.orbit-dock'))return;if(e.key==='Enter'){e.preventDefault();visible[cur].click();return}if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return;e.preventDefault();let n=neighbor(cur,e.key);if(n===cur)return;centerOn(n);visible[n].focus({preventScroll:true});preview(n)});
 // Dynamic printed portrait banners behind each selected fighter.
 const banners=boxes.map(box=>{const div=document.createElement('div');div.className='spectral-banner';const img=document.createElement('img');img.alt='';img.draggable=false;img.referrerPolicy='no-referrer';div.append(img);box.prepend(div);return img});
 const originalPreview=preview;
@@ -143,10 +150,22 @@ function startRandom(){
 list.addEventListener('click',e=>{if(rolling){e.preventDefault();e.stopImmediatePropagation()}},true);
 const dock=document.createElement('div');dock.className='orbit-dock';dock.innerHTML='<button type="button" aria-label="Girar para esquerda">‹</button><span>GIRE A ESFERA</span><button type="button" aria-label="Girar para direita">›</button>';list.parentElement.append(dock);dock.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>rotate(i?1:-1));
 const count=document.createElement('div');count.className='roster-count';count.textContent='19 LUTADORES  •  RANDOM  •  01 EM BREVE';list.parentElement.append(count);
-const help=document.createElement('p');help.className='orbit-help';help.textContent='ARRASTE / GIRE  ·  SETAS + ENTER  ·  ? SORTEAR  ·  ESC VOLTAR';menu.append(help);
+const help=document.createElement('p');help.className='orbit-help';help.textContent='↑ ↓ FILEIRAS  ·  ← → LUTADORES  ·  ENTER CONFIRMA  ·  ? SORTEAR  ·  ESC VOLTAR';menu.append(help);
 const credit=document.createElement('a');credit.className='image-credit';credit.href='https://shamanking-project.com/shamanking/character/';credit.target='_blank';credit.rel='noopener noreferrer';credit.textContent='Arte de referência: SHAMAN KING (2021) · site oficial';menu.append(credit);
 const badge=document.createElement('div');badge.className='edition-tag';badge.textContent='SPIRIT CLASH  /  CROSS ARENA';home.prepend(badge);
-const build=document.createElement('div');build.className='build-tag';build.textContent='ARCADE ART UPDATE  ·  V0.6';home.append(build);
+const build=document.createElement('div');build.className='build-tag';build.textContent='SPIRIT CLASH  /  ARCADE EDITION';home.append(build);
+// Original perspective menu: a playable front card and a layered manga-style portrait gallery.
+const homeStage=document.createElement('div');homeStage.className='arcade-home-stage';
+homeStage.innerHTML='<div class="menu-deck" aria-hidden="true"></div><div class="front-menu"><div class="home-cover-art" aria-hidden="true"><div class="home-cover-aura"></div><img alt=""><span class="home-art-label"></span></div><div class="home-control"><div class="home-kicker">CROSS ARENA / 01</div><h1>MUGEN<span>SPIRIT CLASH</span></h1><div class="home-menu-title">MENU PRINCIPAL</div><div class="home-controls-mount"></div><p class="home-mode-description" aria-live="polite"></p></div></div><div class="home-nav-caption">↑ ↓ NAVEGAR &nbsp; / &nbsp; ENTER CONFIRMAR</div>';
+const deck=homeStage.querySelector('.menu-deck');
+[1,2,3,7,16].forEach((id,i)=>{const frame=document.createElement('div');frame.className='deck-card';frame.style.setProperty('--i',i);frame.style.setProperty('--deck-tone',data[id].color);const im=document.createElement('img');im.alt='';im.src=official[id].full;im.draggable=false;im.referrerPolicy='no-referrer';const label=document.createElement('span');label.textContent=data[id].name;frame.append(im,label);deck.append(frame)});
+const actions=home.querySelector('.home-actions');homeStage.querySelector('.home-controls-mount').append(actions);home.append(homeStage);
+const homeButtons=[...actions.querySelectorAll('button')],modeArts=[0,1,2,3,7],modeDesc=['Enfrente um adversário controlado pelo computador.','Desafie um amigo no mesmo teclado.','Pratique golpes, especiais e combos.','Encare uma sequência de batalhas.','Alterne a música e os efeitos sonoros.'];
+let homeIndex=0;const heroImg=homeStage.querySelector('.home-cover-art img'),heroLabel=homeStage.querySelector('.home-art-label'),modeInfo=homeStage.querySelector('.home-mode-description');heroImg.referrerPolicy='no-referrer';heroImg.draggable=false;
+function homePreview(i){homeIndex=i;const id=modeArts[i];homeButtons.forEach((b,k)=>b.classList.toggle('home-focus',k===i));if(heroImg.getAttribute('src')!==official[id].full)heroImg.src=official[id].full;heroLabel.textContent=data[id].name;modeInfo.textContent=modeDesc[i];homeStage.style.setProperty('--hero-accent',data[id].color)}
+homeButtons.forEach((b,i)=>{b.addEventListener('focus',()=>homePreview(i));b.addEventListener('mouseenter',()=>homePreview(i))});
+window.addEventListener('keydown',e=>{if(home.hidden)return;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();const d=['ArrowUp','ArrowLeft'].includes(e.key)?-1:1;homePreview((homeIndex+d+homeButtons.length)%homeButtons.length);homeButtons[homeIndex].focus({preventScroll:true});tone(380,.035,'square',.018)}else if(e.key==='Enter'&&!e.repeat){e.preventDefault();homeButtons[homeIndex].click()}});
+homePreview(0);
 new MutationObserver(()=>{if(menu.hidden){cancelRandom();return}if(!menu.hidden){const n=ordered.indexOf(pick[slot]);cancelAnimationFrame(spinFrame);rotation=0;position();preview(n>=0?n:ordered.indexOf(0))}}).observe(menu,{attributes:true,attributeFilter:['hidden']});
 rotation=0;position();preview(ordered.indexOf(0));
 })();
