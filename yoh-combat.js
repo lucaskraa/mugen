@@ -69,14 +69,27 @@
     if(k===3)return {...utility('Anulação de Furyoku','nullify',11,18,14,20,'nullify'),reach:145};
     return {...superMove('Mumumyōyakumu','mumumyoyakumu',24,22,24,10,175,65),purification:true};
   }
-  // Start-up poses lead into the impact keyframe; active frames and recovery are separate.
+  // Each clip has its own contact pose. Keep the preparation readable,
+  // show the slash on the actual hit tick, then play the follow-through
+  // before returning to the neutral frame instead of freezing it.
+  const contacts={light:3,medium:3,heavy:3,low:3,airSlash:3,
+    ultimate:3,spiritLight:2,spiritRise:3,spiritWave:3,koOni:2,
+    throw:2,counter:3,gokojin:2,gokojin100:2,haloBump:3,missile:3,
+    giant:4,goldGiant:2,daiGokojin:4,byakkou:3,finish:3,
+    mumumyoyakumu:3,shield:2,byakkouGuard:2,nullify:2,sankiraimon:2,
+    evade:2,fumon:2};
+  const pick=(xs,t,d)=>xs[Math.min(xs.length-1,Math.floor(Math.max(0,t)*xs.length/Math.max(1,d)))];
   function frame(a){
     const {spec:s,t}=a,total=s.start+s.active+s.rec;
-    if(s.kind==='stance'&&t>=s.start)return 5;
-    if(['yohForm','none','stance'].includes(s.kind))return Math.min(5,Math.floor(t/Math.max(1,total)*6));
-    if(t<s.start)return Math.min(2,Math.floor(t/Math.max(1,s.start)*3));
-    if(t<s.start+s.active)return Math.min(4,3+Math.floor((t-s.start)/Math.max(1,s.active)*2));
-    return 5;
+    if(['yohForm','none'].includes(s.kind))return Math.min(5,Math.floor(t/Math.max(1,total)*6));
+    if(s.kind==='stance')return t>=s.start?5:pick([0,1,2,3,4],t,s.start);
+    const hit=contacts[s.anim]??3;
+    const startup=Array.from({length:hit},(_,i)=>i);
+    if(t<s.start)return pick(startup,t,s.start);
+    const active=Array.from({length:5-hit},(_,i)=>i+hit);
+    if(t<s.start+s.active)return pick(active,t-s.start,s.active);
+    const r=t-s.start-s.active;
+    return pick([4,5,5],r,s.rec);
   }
   function help(p){
     return names[p.aw||0]+' | U '+spec(p,2).name+' • I '+spec(p,3).name+' • O '+spec(p,4).name+' | P próxima forma • S voltar';

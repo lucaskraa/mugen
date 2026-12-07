@@ -41,3 +41,30 @@ vm.runInContext(`
   mode='cpu';pick=[0,1];newRound();roundState='fight';for(let i=0;i<1200;i++){step();render();for(let p of players)if(!Number.isFinite(p.x)||!Number.isFinite(p.y)||!Number.isFinite(p.hp))throw Error('invalid fighter state');}
 `,ctx);
 console.log('PROJECTILE, THROW, TRANSFORM INTERRUPT, P2 AND ENDURANCE PASS');
+
+const manifest=JSON.parse(fs.readFileSync(path.join(dir,'assets/yoh/manifest.json'),'utf8'));
+for(const [name,m] of Object.entries(manifest)){
+ assert(m.rects.length===6&&m.anchors.length===6,name);
+ for(const [x,y,w,h] of m.rects)assert(x>=0&&y>=0&&w>0&&h>0&&x+w<=256&&y+h<=256,name+' crop out of bounds');
+}
+vm.runInContext(`
+  mode='train';pick=[0,1];newRound();roundState='fight';paused=false;let [p,q]=players;p.x=200;q.x=500;
+  keyAction('d',true);for(let i=0;i<12;i++)step();
+  if(p.dir!==1||p.moveDir!==1||YohSprites.state(p,frame).name!=='walk')throw Error('forward locomotion');
+  for(let i=0;i<25;i++)step();
+  if(YohSprites.state(p,frame).name!=='run')throw Error('forward run');
+  keyAction('d',false);keyAction('a',true);step();
+  if(p.moveTicks!==1||p.moveDir!==-1||p.dir!==1)throw Error('direction change reset');
+  for(let i=0;i<40;i++)step();
+  if(YohSprites.state(p,frame).name!=='walk'||p.dir!==1)throw Error('backward should never run');
+  keyAction('a',false);step();if(p.move||p.moveTicks)throw Error('gait not stopped');
+  p.x=450;q.x=100;p.aw=6;keyAction('d',true);for(let i=0;i<6;i++)step();
+  if(p.dir!==-1||p.moveDir!==1||YohSprites.state(p,frame).name!=='walk')throw Error('mirrored backstep');
+  keyAction('d',false);step();
+  for(let f=0;f<=6;f++){p.aw=f;for(let k of [0,1,2,3,4,7,8,9,10,11,12,13,14,15,16]){
+    const spec=YohCombat.spec(p,k), frames=[];for(let t=0;t<spec.start+spec.active+spec.rec;t++)frames.push(YohCombat.frame({spec,t}));
+    if(frames.some((v,i)=>v<0||v>5||i&&v<frames[i-1]))throw Error('invalid clip '+spec.anim);
+    if(frames[frames.length-1]!==5)throw Error('no recovery '+spec.anim);
+  }}
+`,ctx);
+console.log('CROPS, FORWARD/BACKWARD GAIT, MIRRORED INPUT AND CLIP TIMING PASS');
