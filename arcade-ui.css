@@ -285,3 +285,18 @@
 .deck-card span{padding:5px;font-size:clamp(7px,.85vw,11px);white-space:nowrap}
 .home-nav-caption{bottom:-28px;left:0;right:26%;font-size:clamp(8px,.9vw,12px);color:#efffff;text-shadow:1px 2px #193b5a}
 @media(max-width:690px){#home{padding:42px 12px 60px}.arcade-home-stage{width:100%;height:auto;min-height:0}.front-menu{position:relative;inset:auto;transform:none;grid-template-columns:1fr}.home-cover-art{clip-path:none;margin:0;height:clamp(140px,38vw,220px);border-bottom:3px solid #e3a24b}.home-cover-art img{object-position:100% 36%}.home-art-label{right:auto}.home-control{padding:14px 18px}.home-control h1{text-align:left;font-size:52px}.home-control h1 span{font-size:12px}.home-kicker,.home-menu-title{text-align:left}#home .home-actions button,#home .home-actions .primary{text-align:left;font-size:16px!important;padding:8px 5px!important}.home-mode-description{text-align:left}.home-nav-caption{right:0}}
+
+/* Unrestricted orbital navigation and a larger Ryu-led anime showcase. */
+#roster{touch-action:none}
+#menu .orbit-help{letter-spacing:.085em;color:#c7efff}
+#menu .roster-count{font-size:11px;letter-spacing:.16em}
+#menu .arcade-globe-canvas{filter:drop-shadow(0 0 16px #40bdff70)}
+#home .arcade-home-stage{width:min(88vw,1160px);height:min(51dvh,490px)}
+#home .front-menu{inset:0 25% 1% 1%;grid-template-columns:49% 51%;transform:perspective(900px) rotateY(10deg) rotateZ(-1.2deg);border-top:5px solid #ffc259}
+#home .home-cover-art{margin-right:-2.8vw;clip-path:polygon(0 0,100% 0,85% 100%,0 100%);background:#244f76}
+#home .home-cover-art img{object-fit:cover;object-position:96% center;transform:scale(1.11);transform-origin:right center}
+#home .deck-card{right:calc(12.5% - var(--i)*3.9%);width:24%}
+#home .home-control{padding-top:6%;padding-bottom:6%;justify-content:center}
+#home .home-control h1{font-size:clamp(36px,4.8vw,70px)}
+#home .home-mode-description{color:#385977}
+@media(max-width:690px){#home .arcade-home-stage{width:100%;height:auto}#home .front-menu{inset:auto;grid-template-columns:1fr;transform:none}#home .home-cover-art{margin:0;clip-path:none}#home .home-cover-art img{transform:none}#home .home-control{padding:14px 18px}#home .home-control h1{font-size:52px}}
