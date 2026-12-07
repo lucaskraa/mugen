@@ -300,3 +300,31 @@
 #home .home-control h1{font-size:clamp(36px,4.8vw,70px)}
 #home .home-mode-description{color:#385977}
 @media(max-width:690px){#home .arcade-home-stage{width:100%;height:auto}#home .front-menu{inset:auto;grid-template-columns:1fr;transform:none}#home .home-cover-art{margin:0;clip-path:none}#home .home-cover-art img{transform:none}#home .home-control{padding:14px 18px}#home .home-control h1{font-size:52px}}
+
+/* 0.5.2: static crossover cover and reduced rendering overhead. */
+#home{background:radial-gradient(ellipse at 45% 30%,#eff7fa 0%,#adc2d1 45%,#708aa1 100%);padding:44px 22px 65px}
+#home:before{background:repeating-linear-gradient(0deg,transparent 0 30px,#f7ffff4c 31px 32px),repeating-linear-gradient(90deg,transparent 0 30px,#f7ffff4c 31px 32px)}
+#home:after{inset:77% -25% -25%;background:linear-gradient(0deg,#20374e,#384e5b),repeating-linear-gradient(90deg,transparent 0 41px,#f4ffff4d 42px 43px);mask-image:linear-gradient(transparent,#000 20%)}
+#home .arcade-home-stage{width:min(82vw,1100px);height:min(48dvh,490px);min-height:335px}
+#home .front-menu{inset:0 29% 0 1%;grid-template-columns:47% 53%;transform:perspective(1100px) rotateY(-8deg) skewX(-5deg);border:2px solid #283746;border-top:4px solid #edab32;box-shadow:7px 9px 0 #22394d66,15px 25px 30px #1b2c3e60;background:linear-gradient(160deg,#fbbd38 0%,#fff7d9 40%,#f3f2df 72%,#dfe3dc 100%)}
+#home .front-menu:after{background:linear-gradient(145deg,#ffc23244,transparent 55%),repeating-linear-gradient(0deg,transparent 0 5px,#5e6f7b08 6px 7px)}
+#home .home-cover-art{background:linear-gradient(135deg,#ec9d26,#862b19);margin-right:0;clip-path:none;overflow:hidden}
+#home .home-cover-art img{transform:skewX(5deg) scale(1.14);object-fit:cover;object-position:53% center;filter:contrast(1.08) saturate(1.08)}
+#home .home-cover-art:before{z-index:1;background:linear-gradient(0deg,#11182bdc,transparent 40%);pointer-events:none}
+.hero-signature{position:absolute;z-index:2;bottom:6%;left:7%;right:5%;color:#fff4c8;text-shadow:2px 2px #18223c;text-align:left;transform:skewX(5deg)}
+.hero-signature small{display:block;font-size:clamp(9px,.9vw,13px);font-weight:900;letter-spacing:.16em}
+.hero-signature strong{font-size:clamp(26px,4vw,57px);font-style:italic;line-height:1;letter-spacing:-.04em}
+#home .home-control{transform:skewX(5deg);padding:5% 6% 4%;justify-content:space-between}
+#home .home-control h1{font-size:clamp(34px,4.6vw,69px);color:#24374d;margin:0;text-shadow:2px 2px #fff4bc}
+#home .home-menu-title{color:#334457;border-bottom:2px solid #697988;letter-spacing:.14em;font-size:clamp(12px,1.3vw,18px)}
+#home .home-actions button,#home .home-actions .primary{font-size:clamp(11px,1.5vw,21px);font-weight:1000;color:#43535d;padding:clamp(6px,1.05dvh,11px) 5px;text-shadow:1px 1px #fff}
+#home .home-actions button.home-focus,#home .home-actions button:hover,#home .home-actions button:focus-visible{color:#9f3c19;background:linear-gradient(90deg,transparent,#ffce79a6);border-right:4px solid #ca6924;box-shadow:none}
+#home .deck-card{top:calc(4% + var(--i)*1.5%);bottom:calc(4% + var(--i)*2.5%);right:calc(19% - var(--i)*4.8%);width:25%;transform:perspective(900px) rotateY(-12deg) skewX(-5deg);border:2px solid #203747;box-shadow:4px 5px #1e334b66}
+#home .deck-card img{object-fit:cover;object-position:center 18%;transform:skewX(5deg) scale(1.1)}
+#home .deck-card:nth-child(2) img{object-fit:contain;background:radial-gradient(ellipse,#fbd6a3,#be5b34)}
+#home .deck-card span{transform:skewX(5deg)}
+#home .home-nav-caption{bottom:-59px;left:0;right:29%;color:#e6f3fa}
+#home .home-mode-description{color:#f0f5f7;font-size:12px;min-height:0;text-align:center;margin:0 0 8px;text-shadow:1px 2px #253c51;letter-spacing:0}
+#menu .arcade-globe-canvas{filter:none!important}
+#roster button{transition:none!important}
+@media(max-width:690px){#home .arcade-home-stage{width:100%;height:auto;min-height:0}#home .front-menu{inset:auto;transform:none;grid-template-columns:1fr}#home .home-control{transform:none;padding:18px}#home .home-cover-art img{transform:none;object-position:center 40%}#home .home-cover-art{height:190px}#home .hero-signature{transform:none}#home .home-nav-caption{right:0}#home .home-control h1{text-align:left}#home .home-menu-title{text-align:left}}
