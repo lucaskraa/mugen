@@ -257,3 +257,31 @@
 #menu .select-layout:before{color:#8fc8ec1c}
 @media(max-width:690px){#home{padding:42px 12px 60px}.arcade-home-stage{height:auto;min-height:0;max-height:none;width:100%;padding-bottom:0}.menu-deck{display:none}.front-menu{position:relative;inset:auto;transform:none;grid-template-columns:1fr;min-height:0}.home-cover-art{height:clamp(124px,32vw,200px);clip-path:none;border-right:0;border-bottom:4px solid #eec15b;margin:0}.home-cover-art img{object-position:center bottom}.home-art-label{bottom:4%;font-size:13px;left:5%;right:auto;padding:5px 8px}.home-control{padding:15px 18px 18px}.home-control h1{font-size:clamp(42px,13vw,72px)}.home-control h1 span{font-size:12px}.home-menu-title{margin:10px 0 5px}.home-actions button{font-size:17px!important;padding:9px 5px!important}.home-mode-description{font-size:11px;margin:8px 0 0}.home-nav-caption{bottom:-28px;right:1%;font-size:9px}#home .edition-tag{top:12px;left:12px;font-size:9px}#home .build-tag{bottom:9px;font-size:9px}}
 @media(prefers-reduced-motion:reduce){#home .home-actions button{transition:none}}
+
+/* Compact original console-era presentation: close-up anime art and exposed portrait plates. */
+#home{background:radial-gradient(ellipse at 48% 24%,#e8f6fb 0%,#a8c4d7 49%,#7399b6 77%,#3c6287 100%);padding:50px 24px 48px}
+#home:before{background:repeating-linear-gradient(90deg,transparent 0 25px,#f5ffff40 26px 27px),repeating-linear-gradient(0deg,transparent 0 25px,#f5ffff40 26px 27px),radial-gradient(ellipse at 60% 60%,#fbffff28,transparent 60%)}
+#home:after{inset:63% -15% -20%;background:linear-gradient(0deg,#0b234cdb,transparent),repeating-linear-gradient(90deg,transparent 0 45px,#d9f6ff45 46px 47px),repeating-linear-gradient(0deg,transparent 0 29px,#d9f6ff5c 30px 31px);mask-image:linear-gradient(#0000,#000 23%,#000 75%,#0000)}
+.arcade-home-stage{width:min(80vw,1080px);height:min(48dvh,460px);min-height:325px;perspective:1000px;isolation:isolate}
+.front-menu{inset:0 26% 1% 1%;grid-template-columns:46% 54%;transform:perspective(900px) rotateY(10deg) rotateZ(-1.2deg);transform-origin:center;overflow:hidden;border:3px solid #173652;border-top:5px solid #e29a49;background:linear-gradient(120deg,#f5f5e1 7%,#fff9dd 42%,#d9e3df 100%);box-shadow:5px 7px 0 #2144688c,11px 19px 20px #203e656e}
+.front-menu:after{background:radial-gradient(ellipse at 85% 5%,#f8ad5590,transparent 45%),repeating-linear-gradient(0deg,transparent 0 4px,#46677c0c 5px 6px)}
+.home-cover-art{clip-path:polygon(0 0,100% 0,86% 100%,0 100%);margin-right:-2.4vw;border:0;background:#263e6e}
+.home-cover-art:before{z-index:1;background:linear-gradient(90deg,#1024490c,transparent 70%,#14234030);pointer-events:none}
+.home-cover-aura{display:none}
+.home-cover-art img{inset:0;width:100%;height:100%;object-fit:cover;object-position:right center;filter:saturate(.94) contrast(1.08);z-index:0}
+.home-art-label{bottom:4%;left:4%;right:14%;background:#18385eea;border-top:2px solid #fff0ca;color:#fff7c8;padding:6px 8px;font-size:clamp(10px,1.28vw,18px);letter-spacing:.07em}
+.home-control{padding:clamp(9px,1.5vw,22px) clamp(12px,2.1vw,30px) 14px;justify-content:flex-start;align-items:stretch}
+.home-kicker{font-size:clamp(7px,.8vw,11px);letter-spacing:.14em;text-align:right;color:#2d5d7c}
+.home-control h1{color:#173d64;font-size:clamp(34px,4.6vw,66px);letter-spacing:-.03em;text-shadow:1px 2px #f4c36c;text-align:right;line-height:.9;margin:7px 0 0}
+.home-control h1 span{font-size:clamp(8px,.95vw,14px);letter-spacing:.22em;margin:6px 0 0}
+.home-menu-title{margin:11px 0 5px;padding-bottom:4px;border-bottom:1px solid #9bb6b8;color:#315573;text-align:right;font-size:clamp(10px,1.12vw,16px);letter-spacing:.18em}
+#home .home-actions{margin-top:5px;gap:0}
+#home .home-actions button,#home .home-actions .primary{font-size:clamp(10px,1.22vw,18px);padding:clamp(4px,.75dvh,8px) 5px;text-align:right;line-height:1.1}
+#home .home-actions button:before,#home .home-actions .primary:before{font-size:8px;margin-right:4px}
+#home .home-actions button.home-focus,#home .home-actions button:hover,#home .home-actions button:focus-visible{background:linear-gradient(90deg,#ffda7b30,#df8a44 81%,#f5c35d);border-left:0;border-right:3px solid #293b66;color:#12315e;transform:translateX(-3px);box-shadow:1px 1px #b0834880}
+.home-mode-description{text-align:right;margin-top:7px;font-size:clamp(8px,.85vw,12px);min-height:2.4em}
+.deck-card{top:6%;bottom:9%;width:22%;right:calc(13% - var(--i)*3.7%);transform:perspective(700px) rotateY(27deg) rotateZ(calc(-1deg + var(--i)*1.4deg)) translateZ(calc(-5px - var(--i)*14px));transform-origin:left center;border:3px solid #173651;box-shadow:5px 5px #16375f80,5px 13px 18px #193d606b}
+.deck-card img{inset:0;width:100%;height:100%;object-fit:cover;object-position:right center;filter:contrast(1.04) saturate(1.04)}
+.deck-card span{padding:5px;font-size:clamp(7px,.85vw,11px);white-space:nowrap}
+.home-nav-caption{bottom:-28px;left:0;right:26%;font-size:clamp(8px,.9vw,12px);color:#efffff;text-shadow:1px 2px #193b5a}
+@media(max-width:690px){#home{padding:42px 12px 60px}.arcade-home-stage{width:100%;height:auto;min-height:0}.front-menu{position:relative;inset:auto;transform:none;grid-template-columns:1fr}.home-cover-art{clip-path:none;margin:0;height:clamp(140px,38vw,220px);border-bottom:3px solid #e3a24b}.home-cover-art img{object-position:100% 36%}.home-art-label{right:auto}.home-control{padding:14px 18px}.home-control h1{text-align:left;font-size:52px}.home-control h1 span{font-size:12px}.home-kicker,.home-menu-title{text-align:left}#home .home-actions button,#home .home-actions .primary{text-align:left;font-size:16px!important;padding:8px 5px!important}.home-mode-description{text-align:left}.home-nav-caption{right:0}}
