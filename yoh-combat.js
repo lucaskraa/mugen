@@ -32,9 +32,9 @@
     if(k===16)return superMove('Gokōjin gigante dourado','goldGiant',27,24,22,10,190,65);
     if(k===0){
       const anim=f===1?'spiritLight':f===3?'spiritWave':f===4?'haloBump':f===5?'daiGokojin':f===6?'byakkou':['light','medium','heavy'][chain];
-      return melee(['Corte rápido','Corte diagonal','Corte ascendente'][chain],anim,[6,8,10][chain],5,[8,9,13][chain],[5,6.5,9][chain],f>=3?108:82,{comboStep:chain,launch:chain===2,lunge:[4,7,10][chain],heavy:chain===2});
+      return melee(['Corte rápido','Corte diagonal','Corte ascendente'][chain],anim,[6,7,9][chain],5,[7,8,11][chain],[5,6.5,9][chain],f>=3?108:82,{comboStep:chain,launch:chain===2,lunge:[4,7,10][chain],heavy:chain===2});
     }
-    if(k===1)return melee('Corte pesado',f===1?'spiritRise':f===4?'missile':f===5?'daiGokojin':f===6?'byakkou':f===3?'spiritWave':'heavy',13,6,17,13,f>=3?135:103,{launch:true,lunge:8,heavy:true,pose:'heavy'});
+    if(k===1)return melee('Corte pesado',f===1?'spiritRise':f===4?'missile':f===5?'daiGokojin':f===6?'byakkou':f===3?'spiritWave':'heavy',11,6,13,13,f>=3?135:103,{launch:true,lunge:8,heavy:true,pose:'heavy'});
     if(f===0){
       if(k===2)return special('Ko-Oni Strike','koOni',12,7,15,8,125,{kind:'yohProjectile',projectile:'koOni',cost:10});
       if(k===3)return utility('Fumon Tonkō','fumon',5,15,12,9,'evade');
@@ -69,27 +69,36 @@
     if(k===3)return {...utility('Anulação de Furyoku','nullify',11,18,14,20,'nullify'),reach:145};
     return {...superMove('Mumumyōyakumu','mumumyoyakumu',24,22,24,10,175,65),purification:true};
   }
-  // Each clip has its own contact pose. Keep the preparation readable,
-  // show the slash on the actual hit tick, then play the follow-through
-  // before returning to the neutral frame instead of freezing it.
+  // Explicit exposure schedule per move. The hit key is exposed at
+  // exactly the first active tick; faster motion, longer anticipation only
+  // for spiritual techniques, and no artificial half-second hold on neutral.
   const contacts={light:3,medium:3,heavy:3,low:3,airSlash:3,
     ultimate:3,spiritLight:2,spiritRise:3,spiritWave:3,koOni:2,
     throw:2,counter:3,gokojin:2,gokojin100:2,haloBump:3,missile:3,
     giant:4,goldGiant:2,daiGokojin:4,byakkou:3,finish:3,
     mumumyoyakumu:3,shield:2,byakkouGuard:2,nullify:2,sankiraimon:2,
     evade:2,fumon:2};
-  const pick=(xs,t,d)=>xs[Math.min(xs.length-1,Math.floor(Math.max(0,t)*xs.length/Math.max(1,d)))];
+  const timed=(keys,weights,t,d)=>{
+    const sum=weights.reduce((a,b)=>a+b,0),at=Math.max(0,t)*sum/Math.max(1,d);
+    let end=0;for(let i=0;i<keys.length;i++){end+=weights[i];if(at<end)return keys[i];}
+    return keys.at(-1);
+  };
   function frame(a){
     const {spec:s,t}=a,total=s.start+s.active+s.rec;
     if(['yohForm','none'].includes(s.kind))return Math.min(5,Math.floor(t/Math.max(1,total)*6));
-    if(s.kind==='stance')return t>=s.start?5:pick([0,1,2,3,4],t,s.start);
+    if(s.kind==='stance')return t>=s.start?5:timed([0,1,2,3,4],[1,2,2,2,2],t,s.start);
     const hit=contacts[s.anim]??3;
-    const startup=Array.from({length:hit},(_,i)=>i);
-    if(t<s.start)return pick(startup,t,s.start);
-    const active=Array.from({length:5-hit},(_,i)=>i+hit);
-    if(t<s.start+s.active)return pick(active,t-s.start,s.active);
+    if(t<s.start){
+      const keys=Array.from({length:hit},(_,i)=>i);
+      return timed(keys,keys.map((i)=>i===0?1:i===hit-1?3:2),t,s.start);
+    }
+    if(t<s.start+s.active){
+      const keys=Array.from({length:5-hit},(_,i)=>i+hit);
+      return timed(keys,keys.map((i)=>i===hit?2:3),t-s.start,s.active);
+    }
     const r=t-s.start-s.active;
-    return pick([4,5,5],r,s.rec);
+    // The follow-through persists for a short time; end on the neutral pose.
+    return r<Math.min(4,Math.ceil(s.rec*.4))?4:5;
   }
   function help(p){
     return names[p.aw||0]+' | U '+spec(p,2).name+' • I '+spec(p,3).name+' • O '+spec(p,4).name+' | P próxima forma • S voltar';

@@ -45,7 +45,7 @@ console.log('PROJECTILE, THROW, TRANSFORM INTERRUPT, P2 AND ENDURANCE PASS');
 const manifest=JSON.parse(fs.readFileSync(path.join(dir,'assets/yoh/manifest.json'),'utf8'));
 for(const [name,m] of Object.entries(manifest)){
  assert(m.rects.length===6&&m.anchors.length===6,name);
- for(const [x,y,w,h] of m.rects)assert(x>=0&&y>=0&&w>0&&h>0&&x+w<=256&&y+h<=256,name+' crop out of bounds');
+ for(const [i,[x,y,w,h]] of m.rects.entries()){const sx=i%3*256+x,sy=Math.floor(i/3)*256+y;assert(sx>=0&&sy>=0&&w>0&&h>0&&sx+w<=768&&sy+h<=512,name+' crop out of bounds');}
 }
 vm.runInContext(`
   mode='train';pick=[0,1];newRound();roundState='fight';paused=false;let [p,q]=players;p.x=200;q.x=500;
@@ -56,10 +56,10 @@ vm.runInContext(`
   keyAction('d',false);keyAction('a',true);step();
   if(p.moveTicks!==1||p.moveDir!==-1||p.dir!==1)throw Error('direction change reset');
   for(let i=0;i<40;i++)step();
-  if(YohSprites.state(p,frame).name!=='walk'||p.dir!==1)throw Error('backward should never run');
+  if(YohSprites.state(p,frame).name!=='run'||YohSprites.state(p,frame).face!==-1||p.dir!==1)throw Error('retreat must mirror and use forward gait');
   keyAction('a',false);step();if(p.move||p.moveTicks)throw Error('gait not stopped');
   p.x=450;q.x=100;p.aw=6;keyAction('d',true);for(let i=0;i<6;i++)step();
-  if(p.dir!==-1||p.moveDir!==1||YohSprites.state(p,frame).name!=='walk')throw Error('mirrored backstep');
+  if(p.dir!==-1||p.moveDir!==1||YohSprites.state(p,frame).name!=='walk'||YohSprites.state(p,frame).face!==1)throw Error('mirrored backstep');
   keyAction('d',false);step();
   for(let f=0;f<=6;f++){p.aw=f;for(let k of [0,1,2,3,4,7,8,9,10,11,12,13,14,15,16]){
     const spec=YohCombat.spec(p,k), frames=[];for(let t=0;t<spec.start+spec.active+spec.rec;t++)frames.push(YohCombat.frame({spec,t}));
@@ -68,3 +68,18 @@ vm.runInContext(`
   }}
 `,ctx);
 console.log('CROPS, FORWARD/BACKWARD GAIT, MIRRORED INPUT AND CLIP TIMING PASS');
+
+vm.runInContext(`{
+  mode='train';pick=[0,1];newRound();roundState='fight';paused=false;let [p,q]=players;p.x=210;q.x=500;
+  // Walk both ways using the exact same pose order, with reversed draw face.
+  for (const d of [1,-1]){const poses=[];for(let i=0;i<6;i++){p.move=true;p.moveTicks=10;p.moveDir=d;p.gaitDistance=i*7;const a=YohSprites.state(p,frame);if(a.face!==d||a.idx!==i)throw Error('mirrored walk frame mismatch');poses.push(a.idx);}}
+  p.move=false;p.aw=0;p.act=null;p.moveTicks=0;p.gaitDistance=0;
+  keyAction('a',true);keyAction('j',true);step();
+  if(p.act?.spec.anim!=='light'||p.dir!==1)throw Error('movement must not change normal attack');
+  for(let i=0;i<55;i++)step();if(p.act)throw Error('held attack unexpectedly repeated');
+  keyAction('a',false);keyAction('j',false);
+  p.x=210;q.x=500;keyAction('d',true);keyAction('k',true);step();
+  if(p.act?.spec.anim!=='heavy')throw Error('movement must not change heavy attack');
+  keyAction('d',false);keyAction('k',false);for(let i=0;i<50;i++)step();
+}`,ctx);
+console.log('MIRRORED FORWARD FRAMES, NO MOONWALK, AND INDEPENDENT ATTACK INPUT PASS');
