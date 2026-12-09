@@ -1,9 +1,8 @@
-/* Official anime image references. No artwork is copied into the repository. */
+/* Circular selection with new licensed pack portraits. */
 (function(){
-const official={"0":{"full":"https://shamanking-project.com/shamanking/wp/wp-content/uploads/2020/12/yo_001.png","thumb":"https://shamanking-project.com/shamanking/wp/wp-content/uploads/2020/12/char_thumb_yo.png"},"1":{"full":"https://shamanking-project.com/shamanking/wp/wp-content/uploads/2021/06/hao-1.png","thumb":"https://shamanking-project.com/shamanking/wp/wp-content/uploads/2021/06/char_thumb_hao.png"},"2":{"full":"https://shamanking-project.com/shamanking/wp/wp-content/uploads/2020/12/ren_001.png","thumb":"https://shamanking-project.com/shamanking/wp/wp-content/uploads/2020/12/20201223_taoren_thumb-1.png"},"3":{"full":"https://shamanking-project.com/shamanking/wp/wp-content/uploads/2021/01/horohoro_001.png","thumb":"https://shamanking-project.com/shamanking/wp/wp-content/uploads/2021/01/char_thumb_horohoro.png"},"4":{"full":"https://shamanking-project.com/shamanking/wp/wp-content/uploads/2021/01/faust_main.png","thumb":"https://shamanking-project.com/shamanking/wp/wp-content/uploads/2021/01/char_thumb_faust.png"},"5":{"full":"https://shamanking-project.com/shamanking/wp/wp-content/uploads/2020/12/ryunosuke_001.png","thumb":"https://shamanking-project.com/shamanking/wp/wp-content/uploads/2020/12/char_thumb_ryunosuke.png"},"6":{"full":"https://shamanking-project.com/shamanking/wp/wp-content/uploads/2021/02/lyserg_main.png","thumb":"https://shamanking-project.com/shamanking/wp/wp-content/uploads/2021/02/char_thumb_lyserg.png"},"7":{"full":"https://shamanking-project.com/shamanking/wp/wp-content/uploads/2021/02/chocolove_main.png","thumb":"https://shamanking-project.com/shamanking/wp/wp-content/uploads/2021/02/char_thumb_chocolove.png"},"8":{"full":"https://shamanking-project.com/shamanking/wp/wp-content/uploads/2020/12/anna_001.png","thumb":"https://shamanking-project.com/shamanking/wp/wp-content/uploads/2020/12/char_thumb_anna.png"},"9":{"full":"https://shamanking-project.com/shamanking/wp/wp-content/uploads/2021/01/silva.png","thumb":"https://shamanking-project.com/shamanking/wp/wp-content/uploads/2021/01/thumb_silva.png"},"10":{"full":"https://shamanking-project.com/shamanking/wp/wp-content/uploads/2021/01/taojun_main.png","thumb":"https://shamanking-project.com/shamanking/wp/wp-content/uploads/2021/01/20210113_taojun_thumb.png"},"11":{"full":"https://shamanking-project.com/shamanking/wp/wp-content/uploads/2021/07/jeanne-1.png","thumb":"https://shamanking-project.com/shamanking/wp/wp-content/uploads/2021/07/jeanne.png"},"12":{"full":"https://shamanking-project.com/shamanking/wp/wp-content/uploads/2021/07/marco.png","thumb":"https://shamanking-project.com/shamanking/wp/wp-content/uploads/2021/07/marco-1.png"},"13":{"full":"https://shamanking-project.com/shamanking/wp/wp-content/uploads/2021/06/boris.png","thumb":"https://shamanking-project.com/shamanking/wp/wp-content/uploads/2021/06/char_thumb_boris.png"},"16":{"full":"https://shamanking-project.com/shamanking/wp/wp-content/uploads/2021/02/opacho.png","thumb":"https://shamanking-project.com/shamanking/wp/wp-content/uploads/2021/06/char_thumb_opacho.png"},"17":{"full":"https://shamanking-project.com/shamanking/wp/wp-content/uploads/2021/10/matamune@2x.png","thumb":"https://shamanking-project.com/shamanking/wp/wp-content/uploads/2021/10/matamune_thumb.png"},"18":{"full":"https://shamanking-project.com/shamanking/wp/wp-content/uploads/2021/11/sati.png","thumb":"https://shamanking-project.com/shamanking/wp/wp-content/uploads/2021/11/sati_thumb.png"},"20":{"full":"https://shamanking-project.com/shamanking/wp/wp-content/uploads/2021/06/brocken.png","thumb":"https://shamanking-project.com/shamanking/wp/wp-content/uploads/2021/06/char_thumb_brocken.png"},"23":{"full":"https://shamanking-project.com/shamanking/wp/wp-content/uploads/2021/06/luchist.png","thumb":"https://shamanking-project.com/shamanking/wp/wp-content/uploads/2021/06/char_thumb_luchist.png"}};
-official[15]={full:'https://shamanking-project.com/shamanking/wp/wp-content/uploads/2021/06/kanna.png',thumb:'https://shamanking-project.com/shamanking/wp/wp-content/uploads/2021/06/kanna.png'};
+const official=Object.fromEntries(data.map(d=>[d.i,{full:'assets/new-roster/'+d.i+'-portrait.png',thumb:'assets/new-roster/'+d.i+'-portrait.png'}]));
 const RANDOM=-2,LOCKED=-1;
-const ordered=[16,18,20,3,5,7,4,8,6,0,RANDOM,1,2,17,11,12,9,23,10,15,13];
+const ordered=[0,1,2,3,4,RANDOM,5,6,7,8,9];
 const list=document.querySelector('#roster'),menu=document.querySelector('#menu'),home=document.querySelector('#home');
 const originals=Array.from(list.children),boxes=[document.querySelector('#p1'),document.querySelector('#p2')];
 let cur=0,rotation=0,pitch=-.085,hoverLockUntil=0,rolling=false,rollTimer=0;
@@ -14,8 +13,8 @@ const panelImgs=boxes.map(b=>attachImage(b,'canon-full'));
 const infos=boxes.map(b=>{let p=document.createElement('span');p.className='spirit-name';b.querySelector('div').append(p);return p});
 const visible=ordered.map((id,n)=>{
  const b=id<0?document.createElement('button'):originals[id];
- b.dataset.ring=n<12?'outer':'inner';b.dataset.character=String(id);
- if(id<0){b.textContent='?';b.title=id===RANDOM?'Lutador aleatório — sortear':'Mikihisa Asakura — em desenvolvimento';b.disabled=id===LOCKED;b.className=id===RANDOM?'random-fighter':'locked';b.setAttribute('aria-label',b.title);list.append(b);
+ b.dataset.ring=n<6?'outer':'inner';b.dataset.character=String(id);
+ if(id<0){b.textContent='?';b.title=id===RANDOM?'Lutador aleatório — sortear':'Indisponível';b.disabled=id===LOCKED;b.className=id===RANDOM?'random-fighter':'locked';b.setAttribute('aria-label',b.title);list.append(b);
  if(id===RANDOM){b.addEventListener('focus',()=>{if(!rolling)preview(n)});b.addEventListener('mouseenter',()=>{if(!rolling&&!moving&&performance.now()>=hoverLockUntil&&!drag)preview(n)});b.addEventListener('click',startRandom)}
  }
  else {
@@ -37,7 +36,7 @@ m.beginPath();m.moveTo(36,254);m.quadraticCurveTo(45,197,92,182);m.lineTo(94,162
 m.textAlign='center';m.textBaseline='middle';m.font='900 134px Impact, Arial Black, sans-serif';m.shadowColor='#ff4bd9';m.shadowBlur=15;m.fillStyle='#fff4b2';m.fillText('?',128,115);m.shadowBlur=0;
 m.font='900 16px Arial';m.fillStyle='#c0fdff';m.fillText('RANDOM',128,229);
 const mysteryUrl=mystery.toDataURL('image/png');
-const layouts=[{lat:56,count:3},{lat:28,count:4},{lat:0,count:7},{lat:-28,count:4},{lat:-56,count:3}];
+const layouts=[{lat:56,count:2},{lat:28,count:2},{lat:0,count:3},{lat:-28,count:2},{lat:-56,count:2}];
 const coords=layouts.flatMap((row,r)=>Array.from({length:row.count},(_,i)=>({row:r,col:i,lat:row.lat*Math.PI/180,lon:((i+.5)/row.count-.5)*Math.PI,step:Math.PI/row.count})));
 const wrap=a=>((a+Math.PI/2)%Math.PI+Math.PI)%Math.PI-Math.PI/2;
 const R=Math.PI/180;
@@ -135,7 +134,7 @@ function preview(n){const id=ordered[n];if(id==null||id===LOCKED)return;cur=n;me
  visible.forEach((b,k)=>{b.classList.toggle('cursor',k===n);b.classList.toggle('chosen1',slot===1&&ordered[k]===pick[0]);b.setAttribute('aria-current',k===n?'true':'false')});
  boxes.forEach((p,i)=>{const shown=i===slot?id:pick[i];p.classList.toggle('active-pick',i===slot);p.classList.toggle('random-pick',shown===RANDOM);
  if(lastPreview[i]===shown)return;lastPreview[i]=shown;
- if(shown===RANDOM){p.querySelector('strong').textContent='ALEATÓRIO';infos[i].textContent='SORTEIO • 20 LUTADORES';setArt(panelImgs[i],mysteryUrl);p.style.setProperty('--accent','#fb77e1');}
+ if(shown===RANDOM){p.querySelector('strong').textContent='ALEATÓRIO';infos[i].textContent='SORTEIO • 10 LUTADORES';setArt(panelImgs[i],mysteryUrl);p.style.setProperty('--accent','#fb77e1');}
  else{p.querySelector('strong').textContent=data[shown].name;infos[i].textContent=data[shown].spirit;portrait(p.querySelector('canvas'),shown,i?-1:1);setArt(panelImgs[i],official[shown].full);p.style.setProperty('--accent',data[shown].color);}});if(!moving)draw();
 }
 function rotate(step,vertical=false){if(rolling)return;hoverLockUntil=performance.now()+550;const yaw=goalYaw+(vertical?0:-step*Math.PI/7),tilt=goalPitch+(vertical?step*Math.PI/7:0);const n=nearest(yaw,tilt);spinTo(yaw,tilt);preview(n)}
@@ -166,9 +165,9 @@ function startRandom(){
 }
 list.addEventListener('click',e=>{if(rolling){e.preventDefault();e.stopImmediatePropagation()}},true);
 const dock=document.createElement('div');dock.className='orbit-dock';dock.innerHTML='<button type="button" aria-label="Girar para esquerda">‹</button><span>GIRE A ESFERA</span><button type="button" aria-label="Girar para direita">›</button>';list.parentElement.append(dock);dock.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>rotate(i?1:-1));
-const count=document.createElement('div');count.className='roster-count';count.textContent='20 LUTADORES  •  RANDOM  •  360°';list.parentElement.append(count);
+const count=document.createElement('div');count.className='roster-count';count.textContent='10 LUTADORES  •  RANDOM  •  360°';list.parentElement.append(count);
 const help=document.createElement('p');help.className='orbit-help';help.textContent='↑ ↓ INCLINAR  ·  ← → GIRAR  ·  ENTER CONFIRMA  ·  ? SORTEAR  ·  ESC VOLTAR';menu.append(help);
-const credit=document.createElement('a');credit.className='image-credit';credit.href='https://shamanking-project.com/shamanking/character/';credit.target='_blank';credit.rel='noopener noreferrer';credit.textContent='Arte de referência: SHAMAN KING (2021) · site oficial';menu.append(credit);
+const credit=document.createElement('a');credit.className='image-credit';credit.href='https://luizmelo.itch.io/';credit.target='_blank';credit.rel='noopener noreferrer';credit.textContent='Arte dos packs: LuizMelo · CC0';menu.append(credit);
 // Static home markup prevents the old cover flashing before scripts load.
 const homeStage=home.querySelector('.arcade-home-stage');
 const actions=home.querySelector('.home-actions');
