@@ -281,4 +281,5 @@ function render(){if(!active)return;background();if(!players.length)return;g.sav
  if(roundState==='intro')overlay(roundTicks>26?'ROUND '+round:'FIGHT!');if(roundState==='ko'&&roundTicks>109)overlay('K.O.');if(roundState==='done')overlay(score[0]>score[1]?'VITÓRIA!':'DERROTA');if(paused)overlay('PAUSA')}
 let last=0,acc=0;function loop(t){if(!last)last=t;acc+=Math.min(100,t-last);last=t;while(acc>=1000/60){step();acc-=1000/60}render();beat();requestAnimationFrame(loop)}requestAnimationFrame(loop);
 
-{ const script=document.createElement('script');script.src='local-packs.js?v=1';script.onload=()=>window.LocalPacks.attach(data,$('#stage'),()=>({paused,toggle:togglePause}));document.head.append(script); }
+{ const script=document.createElement('script');script.src='local-packs.js?v=2';script.onload=()=>window.LocalPacks.attach(data,$('#stage'),()=>({paused,toggle:togglePause}));document.head.append(script); }
+

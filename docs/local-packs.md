@@ -1,23 +1,28 @@
-# Local authorized asset packs
+# Importação de packs MUGEN
 
-The circular selection and portraits are unchanged. During a match, open **Packs locais**.
-Choose a roster slot and select an extracted SFF v1 (8-bit PCX) and AIR file. The importer reads
-frame duration, loop, offsets, linked sprites, palette and horizontal/vertical flip.
-The standard AIR action mapping is editable using JSON. Incompatible files are rejected;
-missing animations fall back to the existing artwork. The engine keeps its existing combat
-rules, command mapping and hitboxes; CNS/CMD/SND, SFF v2 and complete MUGEN stage DEF
-files are not executed or interpreted. Do not use unauthorized files or redistribute them.
+A seleção circular e sua interface não foram modificadas. Durante uma partida,
+abra **Packs MUGEN**, selecione o lutador e escolha uma pasta de personagem
+já extraída. Escolha o DEF de personagem e clique em **Importar pasta**.
+O DEF determina os arquivos SFF v1 (PCX) e AIR; se houver SND, as amostras
+WAV são extraídas e podem ser ouvidas e associadas a um evento de combate.
+A importação manual SFF + AIR também permanece disponível.
 
-PNG/JPG/WebP stage images and browser-supported local audio can be assigned without uploading
-or publishing them. Loaded packs are session-only. The local audio/stage panel also links to
-authorized community assets. Reset controls restore defaults.
+As animações são reproduzidas preservando durações, offsets, loops e flips.
+Ações podem ser mapeadas com JSON; se uma ação não estiver completa, usa-se
+o idle importado em vez da arte antiga daquele lutador.
+O motor atual continua a calcular comandos, dano e colisões; não é um
+interpretador CNS/CMD e não aceita SFF v2. Arquivos ficam apenas no navegador
+durante a sessão; são perdidos após recarregar a página.
 
-Built-in CC0 changes: battle soundtrack, sword/air swish and punch effects, and a layered forest stage.
-See assets/cc0/CREDITS.md.
+Cenários PNG/JPG/WebP e músicas/efeitos em formatos de áudio compatíveis
+com o navegador também podem ser carregados localmente.
 
-Further research: [MUGEN Fighters Guild catalog](https://network.mugenguild.com/guild/mugenwiki_shk.html),
-[Ren JUS work in progress](https://www.youtube.com/watch?v=ngWz2WX6aKo) (credits mention a temple
-stage by Jerrydrizzt and MAKAPLO), [PotS stage catalog](https://network.mugenguild.com/pots/stages.html).
-A complete authorized ten-character Shaman King pack was not located; do not assume free
-downloads grant rights to commercial-game graphics or anime audio. No third-party Shaman King
-characters have been installed with this commit.
+Use apenas arquivos cuja licença ou autorização permita a reutilização.
+O repositório é público e não inclui packs de terceiros sem permissão.
+O elenco padrão permanece disponível enquanto não há substitutos autorizados.
+
+Recursos CC0 incorporados anteriormente: música de batalha, efeitos de espada
+e impacto e cenário de floresta; consulte assets/cc0/CREDITS.md.
+A pesquisa de personagens está em docs/mugen-character-research.md.
+
+Testes: `node --test tests/local-packs.test.js`.

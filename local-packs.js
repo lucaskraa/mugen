@@ -74,6 +74,49 @@
     for(let i=0;i<entries.length;i++){const e=entries[i];if(wanted.has(e.key))result.set(e.key,{...resolve(i),ax:e.ax,ay:e.ay})}
     return result;
   }
+  // Read a character manifest without executing CNS/CMD or following external paths.
+  function parseDEF(text) {
+    const result={};let section='';
+    for(const raw of text.split(/\r?\n/)){
+      const line=raw.split(';')[0].trim(), header=line.match(/^\[([^\]]+)\]$/);
+      if(header){section=header[1].trim().toLowerCase();continue}
+      const m=line.match(/^([^=]+)=(.*)$/);
+      if(section==='files'&&m)result[m[1].trim().toLowerCase()]=m[2].trim().replace(/^"|"$/g,'');
+    }
+    return result;
+  }
+  function resolvePackFile(files,manifest,name){
+    if(!name)return null;
+    const base=(manifest.webkitRelativePath||manifest.name).replace(/\\/g,'/').split('/');base.pop();
+    for(const part of name.replace(/\\/g,'/').split('/')){
+      if(part==='..'||part.includes(':'))throw Error('Referência externa no DEF não suportada.');
+      if(part&&part!=='.')base.push(part);
+    }
+    const path=base.join('/').toLowerCase();
+    const matches=Array.from(files).filter(f=>(f.webkitRelativePath||f.name).replace(/\\/g,'/').toLowerCase()===path);
+    if(matches.length!==1)throw Error('Arquivo do DEF ausente ou ambíguo: '+name);
+    return matches[0];
+  }
+  function decodeSND(buffer){
+    if(buffer.byteLength<24||buffer.byteLength>MAX_BYTES)throw Error('SND inválido ou maior que 64 MB.');
+    const b=new Uint8Array(buffer),v=new DataView(buffer);
+    if(String.fromCharCode(...b.slice(0,11))!=='ElecbyteSnd')throw Error('Assinatura SND inválida.');
+    const count=v.getUint32(16,true);let off=v.getUint32(20,true);
+    if(count>4096)throw Error('SND contém sons demais.');
+    const sounds=new Map(),seen=new Set();
+    for(let i=0;i<count;i++){
+      if(off<24||off+16>b.length||seen.has(off))throw Error('Lista SND inválida.');
+      seen.add(off);
+      const next=v.getUint32(off,true),len=v.getUint32(off+4,true),group=v.getInt32(off+8,true),number=v.getInt32(off+12,true);
+      if(len>12*1024*1024||off+16+len>b.length)throw Error('Amostra SND inválida.');
+      const wav=b.subarray(off+16,off+16+len);
+      if(len>=12&&String.fromCharCode(...wav.slice(0,4))==='RIFF'&&String.fromCharCode(...wav.slice(8,12))==='WAVE')
+        sounds.set(group+':'+number,wav.slice());
+      if(i<count-1&&next<off+16+len)throw Error('Encadeamento SND inválido.');
+      off=next;
+    }
+    return sounds;
+  }
   function frameAt(action,tick,loop){
     if(!action?.frames.length)return null;
     let t=Math.max(0,Math.floor(tick)),start=0;
@@ -86,7 +129,7 @@
     for(let i=start;i<f.length;i++){if(f[i].ticks<0||t<f[i].ticks)return f[i];t-=f[i].ticks}
     return f[start];
   }
-  if(typeof module!=='undefined'&&module.exports){module.exports={parseAIR,decodePCX,decodeSFF,frameAt};return}
+  if(typeof module!=='undefined'&&module.exports){module.exports={parseAIR,decodePCX,decodeSFF,frameAt,parseDEF,resolvePackFile,decodeSND};return}
   const packs=new Map(), stages=new Map(), effects=new Map();
   const builtForest=new Image();builtForest.src='assets/cc0/forest.png';
   const builtinMusic=new Audio('assets/cc0/fight.ogg');builtinMusic.loop=true;builtinMusic.volume=.27;
@@ -95,7 +138,7 @@
   const defaultMusic={a:builtinMusic},defaultEffect={a:builtinSwish},defaultHit={a:builtinHit};let bgm=null;
   const standard={idle:0,run:20,back:21,jump:41,guard:130,light:200,heavy:210,special:1000,hit:5000,victory:180,defeat:170};
   async function importFighter(id,sff,air,mapping,scale){
-    if(!sff||!air||sff.size>MAX_BYTES||air.size>2*1024*1024)throw Error('Selecione SFF e AIR válidos (64 MB / 2 MB).');
+    if(!sff||!air||sff.size>MAX_BYTES||air.size>2*1024*1024)throw Error('Selecione SFF v1 e AIR válidos (64 MB / 2 MB).');
     const a=parseAIR(await air.text()),map={...standard,...mapping};
     if(!a.get(map.idle)?.frames.length)throw Error('Ação idle não encontrada.');
     const wanted=new Set();
@@ -107,7 +150,7 @@
       c.getContext('2d').putImageData(new ImageData(s.rgba,s.w,s.h),0,0);
       images.set(key,{canvas:c,ax:s.ax,ay:s.ay,w:s.w,h:s.h});
     }
-    const complete=Object.keys(map).filter(k=>a.get(map[k])?.frames.some(f=>images.has(f.key)));
+    const complete=Object.keys(map).filter(k=>a.get(map[k])?.frames.some(f=>images.has(f.key))&&a.get(map[k]).frames.every(f=>f.key.startsWith('-')||images.has(f.key)));
     if(!complete.includes('idle'))throw Error('Não há sprite utilizável na ação idle.');
     const pixels=Array.from(images.values()).reduce((n,s)=>n+s.w*s.h,0);
     if(pixels+Array.from(packs.entries()).reduce((n,[k,v])=>n+(k===id?0:v.pixels),0)>48*1024*1024)throw Error('Limite total de memória de packs excedido. Restaure outro lutador.');
@@ -117,12 +160,12 @@
   function draw(ctx,p,x,y,dir,pose,t){
     const pack=packs.get(p.d.i);if(!pack)return false;
     let k=p.result|| (p.hitFlash||p.stun?'hit':p.move&&!p.act&&!p.block?(p.moveDir&&p.moveDir!==p.dir?'back':'run'):pose);
-    if(!pack.complete.includes(k))return false;
+    if(!pack.complete.includes(k))k='idle';
     const key=k+':'+(p.act?.spec?.kind||'');
     if(p._localAnimation!==key){p._localAnimation=key;p._localStart=t}
     const f=frameAt(pack.a.get(pack.map[k]),t-p._localStart,['idle','run','back','guard'].includes(k));
     if(!f||f.key.startsWith('-'))return true;
-    const im=pack.images.get(f.key);if(!im)return false;
+    const im=pack.images.get(f.key);if(!im)return true;
     const s=pack.scale,fx=f.flip.includes('H')?-1:1,fy=f.flip.includes('V')?-1:1;
     ctx.save();ctx.translate(Math.round(x),Math.round(y));ctx.scale((k==='back'?p.dir:dir)*s,s);ctx.translate(f.x,f.y);ctx.scale(fx,fy);
     ctx.drawImage(im.canvas,-im.ax,-im.ay);ctx.restore();return true;
@@ -149,26 +192,62 @@
     o.a.currentTime=0;o.a.play().catch(()=>{});return true;
   }
   function attach(roster,stageSelect,getState){
-    const button=document.createElement('button');button.textContent='Packs locais';button.type='button';
+    const button=document.createElement('button');button.textContent='Packs MUGEN';button.type='button';
     document.querySelector('.fightTop').append(button);
     const dialog=document.createElement('dialog');dialog.style.cssText='max-width:min(520px,90vw);max-height:82vh;overflow:auto;background:#161b2b;color:white;border:1px solid #d4ac79;padding:18px;border-radius:8px;text-align:left';
-    dialog.innerHTML='<h3>Packs locais autorizados</h3><p>Arquivos ficam no navegador nesta sessão. A seleção circular não é alterada. Use apenas material com permissão de uso.</p><fieldset><legend>Animações MUGEN SFF v1 + AIR</legend><label>Lutador <select data-fighter></select></label><p><label>SFF <input data-sff type="file" accept=".sff"></label></p><p><label>AIR <input data-air type="file" accept=".air"></label></p><label>Escala <input data-scale type="number" value="1" min=".1" max="5" step=".1"></label><p><label>Ações personalizadas (opcional, JSON)<br><textarea data-map rows="3" placeholder=\'{ "light": 200, "special": 1000 }\'></textarea></label></p><button data-load>Carregar animações</button><button data-reset>Restaurar lutador</button></fieldset><fieldset><legend>Cenário</legend><select data-stage></select><input data-image type="file" accept="image/png,image/jpeg,image/webp"><button data-set-stage>Carregar imagem</button><button data-clear-stage>Restaurar</button></fieldset><fieldset><legend>Áudio</legend><p>Recursos livres: <a style="color:#9bdfff" target="_blank" rel="noopener noreferrer" href="https://opengameart.org/content/fast-fight-battle-music">Música CC0</a> · <a style="color:#9bdfff" target="_blank" rel="noopener noreferrer" href="https://opengameart.org/content/battle-sound-effects">Efeitos CC0</a></p><p><input data-music type="file" accept="audio/*"><button data-set-music>Carregar música</button><button data-clear-music>Restaurar</button></p><select data-kind><option>hit</option><option>guard</option><option>sword</option><option>whoosh</option><option>jump</option><option>super</option><option>ko</option></select><input data-fx type="file" accept="audio/*"><button data-set-fx>Carregar efeito</button><button data-clear-fx>Restaurar</button></fieldset><p data-status role="status" aria-live="polite"></p><button data-close>Fechar</button>';
+    dialog.innerHTML='<h3>Packs locais autorizados</h3><p>Arquivos ficam no navegador nesta sessão. A seleção circular não é alterada. Use apenas material com permissão de uso.</p><fieldset><legend>Animações MUGEN SFF v1 + AIR</legend><label>Lutador <select data-fighter></select></label><p><label>Pasta extraída do personagem <input data-folder type="file" webkitdirectory multiple></label></p><p><label>DEF <select data-def></select></label> <button data-load-folder>Importar pasta</button></p><p><label>SFF <input data-sff type="file" accept=".sff"></label></p><p><label>AIR <input data-air type="file" accept=".air"></label></p><label>Escala <input data-scale type="number" value="1" min=".1" max="5" step=".1"></label><p><label>Ações personalizadas (opcional, JSON)<br><textarea data-map rows="3" placeholder=\'{ "light": 200, "special": 1000 }\'></textarea></label></p><button data-load>Carregar animações</button><button data-reset>Restaurar lutador</button></fieldset><fieldset><legend>Cenário</legend><select data-stage></select><input data-image type="file" accept="image/png,image/jpeg,image/webp"><button data-set-stage>Carregar imagem</button><button data-clear-stage>Restaurar</button></fieldset><fieldset><legend>Sons do personagem (.snd)</legend><p><input data-snd type="file" accept=".snd"><button data-load-snd>Ler SND</button></p><p><select data-sample aria-label="Amostra do pack"></select><button data-preview-snd>Ouvir</button></p><p><select data-snd-kind aria-label="Evento de combate"><option>hit</option><option>guard</option><option>sword</option><option>whoosh</option><option>jump</option><option>super</option><option>ko</option></select><button data-assign-snd>Usar no combate</button></p></fieldset><fieldset><legend>Áudio</legend><p>Recursos livres: <a style="color:#9bdfff" target="_blank" rel="noopener noreferrer" href="https://opengameart.org/content/fast-fight-battle-music">Música CC0</a> · <a style="color:#9bdfff" target="_blank" rel="noopener noreferrer" href="https://opengameart.org/content/battle-sound-effects">Efeitos CC0</a></p><p><input data-music type="file" accept="audio/*"><button data-set-music>Carregar música</button><button data-clear-music>Restaurar</button></p><select data-kind><option>hit</option><option>guard</option><option>sword</option><option>whoosh</option><option>jump</option><option>super</option><option>ko</option></select><input data-fx type="file" accept="audio/*"><button data-set-fx>Carregar efeito</button><button data-clear-fx>Restaurar</button></fieldset><p data-status role="status" aria-live="polite"></p><button data-close>Fechar</button>';
     document.querySelector('#battle').append(dialog);
     const q=s=>dialog.querySelector('[data-'+s+']'),msg=t=>q('status').textContent=t;
+    let samples=new Map(), previewSound=null;
+    async function readSounds(file){
+      if(!file||file.size>MAX_BYTES)throw Error('Selecione um arquivo SND de até 64 MB.');
+      const next=decodeSND(await file.arrayBuffer());
+      if(!next.size)throw Error('Nenhuma amostra WAV compatível no SND.');
+      samples=next;q('sample').replaceChildren();
+      samples.forEach((_,key)=>q('sample').append(new Option(key,key)));
+    }
+    function makeSample(){
+      const wav=samples.get(q('sample').value);
+      if(!wav)throw Error('Selecione uma amostra SND.');
+      return audioFile(new Blob([wav],{type:'audio/wav'}),false);
+    }
+    q('folder').onchange=()=>{
+      q('def').replaceChildren();
+      Array.from(q('folder').files).filter(f=>/\.def$/i.test(f.name)).forEach(f=>q('def').append(new Option(f.webkitRelativePath||f.name,f.webkitRelativePath||f.name)));
+    };
+    function config(){
+      const scale=Number(q('scale').value);
+      if(!Number.isFinite(scale)||scale<.1||scale>5)throw Error('Escala entre 0,1 e 5.');
+      const mapping=JSON.parse(q('map').value.trim()||'{}');
+      if(!mapping||Array.isArray(mapping)||typeof mapping!=='object'||Object.entries(mapping).some(([k,v])=>!Object.hasOwn(standard,k)||!Number.isInteger(v)))throw Error('Mapeamento de ações inválido.');
+      return {scale,mapping};
+    }
     roster.forEach(d=>{const o=new Option(d.name,String(d.i));q('fighter').append(o)});
     Array.from(stageSelect.options).forEach(o=>q('stage').append(new Option(o.text,o.value)));
     let wasPaused=false;
     button.addEventListener('click',()=>{const state=getState();wasPaused=state.paused;if(!wasPaused)state.toggle();q('stage').value=stageSelect.value;dialog.showModal()});
-    dialog.addEventListener('close',()=>{if(!wasPaused&&getState().paused)getState().toggle()});
+    dialog.addEventListener('close',()=>{dispose(previewSound);previewSound=null;if(!wasPaused&&getState().paused)getState().toggle()});
     q('close').onclick=()=>dialog.close();
     const run=(name,fn)=>{q(name).onclick=async()=>{q(name).disabled=true;try{await fn()}catch(e){msg(e.message||'Arquivo incompatível.')}finally{q(name).disabled=false}}};
     run('load',async()=>{
-      const scale=Number(q('scale').value);if(!Number.isFinite(scale)||scale<.1||scale>5)throw Error('Escala entre 0,1 e 5.');
-      const mapping=JSON.parse(q('map').value.trim()||'{}');
-      if(!mapping||Array.isArray(mapping)||typeof mapping!=='object'||Object.entries(mapping).some(([k,v])=>!Object.hasOwn(standard,k)||!Number.isInteger(v)))throw Error('Mapeamento de ações inválido.');
+      const {scale,mapping}=config();
       const complete=await importFighter(+q('fighter').value,q('sff').files[0],q('air').files[0],mapping,scale);
-      msg('Carregado: '+complete.join(', ')+'. Ações ausentes usam a arte existente. Golpes e hitboxes continuam da engine web.');
+      msg('Carregado: '+complete.join(', ')+'. Ações ausentes usam idle do pack. Golpes e hitboxes continuam da engine web.');
     });
+    run('load-folder',async()=>{
+      const files=Array.from(q('folder').files),manifest=files.find(f=>(f.webkitRelativePath||f.name)===q('def').value);
+      if(!manifest||manifest.size>1024*1024)throw Error('Escolha a pasta extraída e um DEF de personagem.');
+      const def=parseDEF(await manifest.text()),{scale,mapping}=config();
+      const sff=resolvePackFile(files,manifest,def.sprite),air=resolvePackFile(files,manifest,def.anim);
+      const snd=def.sound?resolvePackFile(files,manifest,def.sound):null;
+      const complete=await importFighter(+q('fighter').value,sff,air,mapping,scale);
+      let soundNote='';
+      if(snd){try{await readSounds(snd);soundNote=' '+samples.size+' sons WAV disponíveis.'}catch(e){soundNote=' SND não carregado: '+e.message}}
+      msg('Pack carregado: '+complete.join(', ')+'.'+soundNote+' Golpes CNS/CMD não são executados.');
+    });
+    run('load-snd',async()=>{await readSounds(q('snd').files[0]);msg(samples.size+' amostras WAV encontradas.')});
+    run('preview-snd',async()=>{const sample=makeSample();dispose(previewSound);previewSound=sample;await sample.a.play();msg('Amostra '+q('sample').value)});
+    run('assign-snd',()=>{const k=q('snd-kind').value,sample=makeSample();dispose(effects.get(k));effects.set(k,sample);msg('Som '+q('sample').value+' associado a '+k+'.')});
     q('reset').onclick=()=>{packs.delete(+q('fighter').value);msg('Lutador restaurado.')};
     run('set-stage',async()=>{stages.set(+q('stage').value,await imageFile(q('image').files[0]));msg('Cenário carregado.')});
     q('clear-stage').onclick=()=>{stages.delete(+q('stage').value);msg('Cenário restaurado.')};
@@ -179,3 +258,4 @@
   }
   window.LocalPacks={attach,draw,background(ctx,stage,w,h){const img=stages.get(stage)||(stage===2&&builtForest.complete&&builtForest.naturalWidth?builtForest:null);if(!img)return false;ctx.drawImage(img,0,0,w,h);return true},music,effect};
 })();
+
