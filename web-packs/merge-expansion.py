@@ -28,3 +28,102 @@ css.write_text(css.read_text()+'''
 html=p/'index.html'
 s=html.read_text().replace('Reconstrução web com sprites originais e mecânicas de combate adaptadas. Projeto de fã, não oficial.','19 lutadores · 59 arenas · sprites e sons originais. Colisões e dano adaptados para navegador. Projeto de fã, não oficial.')
 html.write_text(s)
+
+
+# Arcade motion revision: retain the original timeline and frame origins.
+# Apply after all checked native assets and expansion data have been assembled.
+game=p/'game.js'
+s=game.read_text()
+def replace(old,new):
+    global s
+    assert s.count(old)==1, 'Unexpected engine source: '+old[:90]
+    s=s.replace(old,new,1)
+
+replace("const keys=new Set(),pressed=new Set(),assets=new Map();","const keys=new Set(),pressed=new Set(),assets=new Map(),lastTap=new Map(),doubleTap=new Set();")
+replace("function down(k){if(!keys.has(k))pressed.add(k);keys.add(k)}","function down(k){if(!keys.has(k)){pressed.add(k);if(['a','d','arrowleft','arrowright'].includes(k)){const now=performance.now(),prev=lastTap.get(k);if(prev!==undefined&&now-prev<=270){doubleTap.add(k);lastTap.delete(k)}else lastTap.set(k,now)}}keys.add(k)}")
+replace("'4','5',' '].includes(k)","'4','5',' ','shift','6'].includes(k)")
+replace("window.addEventListener('blur',()=>{keys.clear();pressed.clear()});","window.addEventListener('blur',()=>{keys.clear();pressed.clear();doubleTap.clear();lastTap.clear()});")
+replace("hitCount:0}}","hitCount:0,dashTime:0,dashDir:0,airDash:false,buffer:null}}")
+replace("function control(p,c,dt){\n if(p.stun>0||p.lock>0)return;","""function control(p,c,dt){
+ if(p.stun>0){p.dashTime=0;p.buffer=null;return}
+ if(p.lock>0){if(c.attack&&p.lock<=.24)p.buffer={attack:c.attack,variant:c.variant};return}
+ if(p.buffer){c={...c,...p.buffer};p.buffer=null}
+ if(c.dash&&!p.dashTime&&(!p.airDash||p.y>=GROUND-.1)){
+  p.dashDir=c.dash;p.dashTime=.30;p.airDash=p.y<GROUND-.1||p.vy<0;p.guard=false;
+  p.moveDir=c.dash;p.anim=p.f.actions.dash?'dash':'walk';p.t=0;p.soundCursor=0;
+ }
+ if(p.dashTime>0){
+  if(c.attack){p.dashTime=0;attack(p,c.attack,c.variant);if(p.lock>0)return}
+  else{
+   const elapsed=Math.min(dt,p.dashTime);p.x+=p.dashDir*670*elapsed;p.dashTime=Math.max(0,p.dashTime-dt);
+   if(p.dashTime>0)return;
+   change(p,p.y<GROUND-.1?(p.vy>0?'fall':'jumpLoop'):'idle');
+  }
+ }""")
+replace("if(c.jump&&grounded){p.vy=-570;change(p,p.f.actions.jumpStart?'jumpStart':'jump');play('jump')}","if(c.jump&&grounded&&p.vy===0){p.vy=-570;p.anim=p.f.actions.jumpStart?'jumpStart':'jump';p.t=0;p.soundCursor=0;play('jump')}")
+replace("if(p.anim!=='jumpStart'||p.t>duration(p,'jumpStart'))change(p,a);","if(p.anim!=='jumpStart'||p.t>=duration(p,'jumpStart'))change(p,a);")
+replace("}else if(p.anim==='land'&&p.t<duration(p,'land'))return;","}else if(p.anim==='land'&&p.t<duration(p,'land')&&!c.move)return;")
+replace("change(p,'walk');if(p.t>duration(p,'walk')){p.t%=Math.max(.01,duration(p,'walk'));p.soundCursor=0}stepTimer","change(p,'walk');stepTimer")
+replace("return{move:Number(keys.has(a[1]))-Number(keys.has(a[0])),variant:","const move=Number(keys.has(a[1]))-Number(keys.has(a[0]));const dash=doubleTap.has(a[1])?1:doubleTap.has(a[0])?-1:pressed.has(n===0?'shift':'6')?(move||players[n]?.dir||1):0;return{move,dash,variant:")
+replace("p.t+=dt;p.comboTime=","p.t+=dt*(p.dashTime>0&&p.anim==='walk'?1.85:1);p.comboTime=")
+replace(" frameAudio(p);\n if(p.stun>0)"," frameAudio(p);\n const cycle=duration(p,p.anim);if((p.anim==='idle'||p.anim==='walk'||p.anim==='jumpLoop')&&cycle>0&&p.t>=cycle){p.t%=cycle;p.soundCursor=0;frameAudio(p)}\n if(p.stun>0)")
+replace("q.lock=0;q.attackKey=null;q.stun=.23;change(q,'hurt')","q.lock=0;q.attackKey=null;q.dashTime=0;q.buffer=null;q.stun=.23;q.anim=q.f.actions.hurt?'hurt':'idle';q.t=0;q.soundCursor=0")
+replace("p.y=GROUND;p.vy=0;if(!p.lock&&!p.stun)","p.y=GROUND;p.vy=0;p.airDash=false;if(!p.lock&&!p.stun&&!p.dashTime)")
+replace("time=p.lock>0||p.stun>0||over?Math.min(p.t,Math.max(0,total-.001)):p.t%Math.max(.01,total),ix=seq[0][0];if(p.anim==='walk'&&p.moveDir*p.dir<0)time=Math.max(0,total-time-.001);","time=['idle','walk','jumpLoop'].includes(p.anim)&&!over?p.t%Math.max(.01,total):Math.min(p.t,Math.max(0,total-.001)),ix=seq[0][0];")
+replace("ctx.scale(p.dir*p.scale,p.scale);ctx.imageSmoothingEnabled=false;","const facing=p.dashTime>0?p.dashDir:p.anim==='walk'&&p.moveDir?p.moveDir:p.dir;ctx.scale(facing*p.scale,p.scale);ctx.imageSmoothingEnabled=false;")
+replace("let dt=Math.min(.035,(now-last)/1000||0);","let dt=Math.max(0,Math.min(.075,(now-last)/1000||0));")
+replace("if(!p.lock)p.dir=p.x<=q.x?1:-1;if(!q.lock)q.dir=q.x<=p.x?1:-1;","if(!p.lock&&!p.dashTime)p.dir=p.x<=q.x?1:-1;if(!q.lock&&!q.dashTime)q.dir=q.x<=p.x?1:-1;")
+replace("pressed.clear();draw();requestAnimationFrame","pressed.clear();doubleTap.clear();draw();requestAnimationFrame")
+# Original map config references assets/bgm/none.mp3. The uploaded
+# archives do not include the original background music folder.
+# Keep the alternative tracks strictly opt-in, independently of voices/SFX.
+replace("let currentMusic=null;","let currentMusic=null,bgmEnabled=false;")
+replace("if(!muted&&kind)music[kind].play().catch(()=>{})","if(bgmEnabled&&kind)music[kind].play().catch(()=>{})")
+replace("playMusic(currentMusic)};window.__game","};function toggleBgm(){bgmEnabled=!bgmEnabled;document.querySelectorAll('[data-bgm]').forEach(b=>{b.textContent='BGM alternativa: '+(bgmEnabled?'ON':'OFF');b.setAttribute('aria-pressed',String(bgmEnabled))});playMusic(currentMusic)}document.querySelectorAll('[data-bgm]').forEach(b=>b.onclick=toggleBgm);window.__game")
+replace("keys.clear();pressed.clear();$('menu').hidden=true;","keys.clear();pressed.clear();lastTap.clear();doubleTap.clear();$('menu').hidden=true;")
+replace("keys.clear();pressed.clear();$('battle').hidden=true;","keys.clear();pressed.clear();lastTap.clear();doubleTap.clear();$('battle').hidden=true;")
+game.write_text(s)
+
+html=p/'index.html'
+h=html.read_text()
+assert 'data-key="l"' in h and 'id="sound"' in h
+h=h.replace('<button id="sound">Som: ON</button>','<div class="audio-controls"><button id="sound">Som: ON</button><button data-bgm aria-pressed="false">BGM alternativa: OFF</button></div>')
+h=h.replace('<div class="search"><label for="filter">LUTADORES</label>','<div class="search"><label for="filter">LUTADORES · 19</label>')
+h=h.replace('<span id="status"></span>','<button data-bgm aria-pressed="false">BGM alternativa: OFF</button><span id="status"></span>')
+h=h.replace('<button data-key="l" class="guard"','<button data-key="shift" class="dash" aria-label="Dash"><img src="assets/native-ui/dash_png.png" alt="DASH"></button><button data-key="l" class="guard"')
+h=h.replace('K pular • L defender.','K pular • L defender • Shift ou duplo A/D: dash.')
+h=h.replace('5 defesa</p>','5 defesa · 6 ou duas setas: dash</p>')
+h=h.replace('sprites e sons originais. Colisões e dano adaptados para navegador.','sprites e efeitos sonoros originais. Trilha original não fornecida; música alternativa opcional. Colisões e dano adaptados.')
+h=h.replace('href="style.css"','href="style.css?v=arcade4"').replace('src="game.js"','src="game.js?v=arcade4"')
+html.write_text(h)
+
+css=p/'style.css'
+css.write_text(css.read_text()+'''
+/* Arcade interface: original portrait and menu artwork, legible on mobile. */
+header{padding:14px 18px;background:linear-gradient(110deg,#0b071b,#262054 55%,#090715);border-bottom:2px solid #6feaff}
+header h1{font-size:clamp(19px,3vw,36px);line-height:1.05}
+.audio-controls{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:5px}
+.audio-controls button,[data-bgm]{font-size:11px;min-height:34px;padding:5px 9px}
+#menu{padding:14px;box-shadow:inset 0 0 70px #080414b0}
+.selection{gap:12px;grid-template-columns:minmax(120px,1fr) minmax(270px,2.5fr) minmax(120px,1fr)}
+.slot,.slot:nth-child(3){border:1px solid #544c92;border-radius:7px;min-height:275px;background:linear-gradient(155deg,#18143cdd,#08061cdd);padding:10px}
+.slot.active{border-color:#7ef6ff;box-shadow:0 0 12px #37d9ff44}
+.slot:nth-child(3).active{border-color:#ff70ad;box-shadow:0 0 12px #ff308b44}
+.slot .slot-banner{max-height:80px}.slot-face{width:min(145px,90%)}
+.slot span{padding:8px 10px;min-height:38px;font-size:13px}
+.center{border-radius:7px;overflow:hidden;background:#0a091eea}
+.search{padding:9px 10px;gap:9px}.search label{white-space:nowrap;color:#a0ecff}
+.roster{grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-rows:auto;max-height:420px;gap:7px;padding:10px}
+.fighter{min-width:0;min-height:0;aspect-ratio:1;isolation:isolate;overflow:hidden;border:1px solid #635e96;border-radius:4px}
+.fighter img{padding:3px 3px 13px}.fighter span{font-size:10px;line-height:1.25;padding:2px 1px}
+.fighter:hover,.fighter:focus-visible{filter:brightness(1.25);border-color:white}
+.fighter.sel1.sel2{outline:2px solid #e5dcff;box-shadow:inset 3px 0 #00e8ff,inset -3px 0 #ff3b91}
+.options{border-radius:7px;padding:10px;gap:12px}#start{border-radius:4px;letter-spacing:1px}
+#battle .bar{min-height:38px;align-items:center;flex-wrap:wrap;background:#090917e8}
+#battle .bar button{min-height:30px;font-size:11px}
+.touch{padding:8px 12px}.buttons{gap:9px}.buttons button{width:56px;height:56px}.buttons .dash{border:1px solid #70d9ff;border-radius:50%;background:#10213a}
+.buttons .dash img{padding:4px}.dpad button:focus-visible{outline:2px solid #a7eaff}
+@media(pointer:fine) and (min-width:850px){#battle .touch{max-width:800px;margin:auto}}
+@media(max-width:700px){header{padding:9px 8px;gap:6px}.audio-controls{max-width:145px}.audio-controls button{font-size:9px;min-height:28px;padding:3px 5px}#menu{padding:6px}.selection{grid-template-columns:1fr 1fr;gap:7px}.slot,.slot:nth-child(3){height:140px;min-height:140px;padding:4px;gap:2px}.slot-face{width:64px}.slot .slot-banner{max-height:34px}.slot span{font-size:10px;min-height:26px;padding:4px}.roster{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;padding:6px;max-height:45dvh}.fighter span{font-size:8px}.search{padding:6px}.options{gap:5px;padding:6px;grid-template-columns:75px 1fr 1fr}.options img{width:75px;height:54px}.buttons button{width:45px;height:45px}.buttons{max-width:65%;gap:5px}.touch{padding:6px 4px}}
+@media(orientation:landscape) and (max-height:550px){#battle .bar{top:0;bottom:auto;left:auto;right:0;transform:none;z-index:4;opacity:.85;max-width:100%;background:#090917a0}.touch{bottom:4px;padding:4px 12px;opacity:.82}.buttons{display:grid;grid-template-columns:repeat(3,45px);gap:5px;max-width:none}.buttons button{width:45px;height:45px}.dpad{width:100px;height:100px}}
+''')
