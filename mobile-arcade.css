@@ -1,0 +1,45 @@
+/* Mobile layout: retain the globe and use independent touch controls. */
+#roster{touch-action:none}
+#mobile-confirm{display:none}
+@media (pointer:coarse), (max-width:760px){
+ #home .home-actions button{min-height:44px}
+ #menu{min-height:100dvh;height:auto;overflow:visible;padding:10px 10px max(18px,env(safe-area-inset-bottom))}
+ #menu h2{font-size:clamp(22px,5.5vw,38px)}
+ #menu .select-layout{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:640px;align-items:center}
+ #menu .pick,#menu .pick.right{grid-row:1;position:relative;display:flex!important;opacity:1!important;visibility:visible!important;height:clamp(105px,19dvh,155px);width:100%;min-height:0;transform:none;clip-path:none;overflow:hidden}
+ #menu #p1{grid-column:1}#menu #p2{grid-column:2}
+ #menu .pick .spectral-banner,#menu .pick canvas{display:none!important}
+ #menu .pick .canon-full{position:absolute;inset:0 0 34px;width:100%;height:calc(100% - 34px);object-fit:contain;transform:none!important;opacity:1!important}
+ #menu .pick div:not(.spectral-banner){position:absolute;inset:auto 0 0;transform:none!important;clip-path:none;padding:5px 3px;min-height:34px;max-height:none;width:100%;background:#081735e8;text-align:center}
+ #menu .pick strong{font-size:clamp(10px,3vw,16px);white-space:normal}
+ #menu .pick small,#menu .spirit-name{font-size:9px}
+ #menu .roster-wrap{grid-row:2;grid-column:1/-1;display:flex;flex-direction:column;align-items:center;position:relative;aspect-ratio:auto;width:min(84vw,43dvh,380px);max-width:none;max-height:none;height:auto;padding:0;margin:0 auto}
+ #menu #roster{position:relative;inset:auto;width:100%;height:auto;aspect-ratio:1;margin:0;max-width:none}
+ #menu .orbit-dock{position:relative;inset:auto;transform:none;width:100%;display:flex;align-items:center;justify-content:space-between;gap:6px;margin:4px 0}
+ #menu .orbit-dock button{min-width:44px;min-height:44px;padding:5px 10px}
+ #menu .orbit-dock span{font-size:10px}
+ #menu .roster-count{position:static;transform:none;font-size:10px;white-space:normal;text-align:center}
+ #menu .options{display:flex;flex-wrap:wrap;gap:6px;margin:8px auto;justify-content:center}
+ #menu .options select,#menu .options button{min-height:44px;font-size:12px;padding:6px;max-width:100%}
+ #mobile-confirm{display:block;min-height:44px;min-width:140px;padding:7px 12px;margin:5px auto;background:#e6b354;color:#15223d}
+ #menu .orbit-help{display:none}
+ #battle{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;padding:4px 6px max(5px,env(safe-area-inset-bottom));touch-action:none;overflow:hidden}
+ #battle #game{position:relative;width:min(100%,calc((100dvh - 208px)*1.7778));height:auto;aspect-ratio:16/9;flex:none;max-width:100%;max-height:none;object-fit:contain}
+ #battle .fightTop{position:relative;inset:auto;order:-1;width:100%;display:flex;flex-wrap:nowrap;justify-content:center;gap:4px;margin:0;overflow-x:auto}
+ #battle .fightTop button{min-height:34px;padding:5px 7px;white-space:nowrap;font-size:10px}
+ #battle .fightTop .eyebrow,#battle #hitboxes,#battle #controlsBtn,#battle #roundInfo,#battle #status{display:none}
+ #battle #touch{position:relative;inset:auto;display:grid!important;width:100%;max-width:680px;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;opacity:1;margin:4px 0;touch-action:none}
+ #battle #touch button{min-height:50px;min-width:0;border-radius:10px;border:1px solid #83c9fa;background:#193558;color:#fff;font-size:clamp(9px,2.4vw,13px);padding:3px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+ #battle #touch button:nth-child(n+5){background:#532a44;border-color:#f3b56b}
+ #battle #touch button:active,#battle #touch button.held{background:#ffd275;color:#111}
+}
+@media (pointer:coarse) and (orientation:landscape){
+ #battle{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);grid-template-rows:32px minmax(0,1fr);gap:4px;padding:3px 7px}
+ #battle .fightTop{grid-column:1/-1;grid-row:1}
+ #battle #game{grid-column:1/-1;grid-row:2;width:min(100%,calc((100dvh - 40px)*1.7778));max-height:calc(100dvh - 40px);margin:auto;opacity:1}
+ #battle #touch{grid-column:1/-1;grid-row:2;align-self:end;justify-self:stretch;max-width:none;grid-template-columns:repeat(3,44px) 1fr repeat(3,44px);grid-template-rows:repeat(3,44px);pointer-events:none;gap:4px}
+ #battle #touch button{pointer-events:auto;min-height:44px;font-size:9px;background:#122b53c9}
+ #battle #touch button:nth-child(1){grid-area:3/1}#battle #touch button:nth-child(2){grid-area:3/3}#battle #touch button:nth-child(3){grid-area:1/2}#battle #touch button:nth-child(4){grid-area:2/2}
+ #battle #touch button:nth-child(5){grid-area:3/5}#battle #touch button:nth-child(6){grid-area:3/6}#battle #touch button:nth-child(7){grid-area:2/5}#battle #touch button:nth-child(8){grid-area:2/6}#battle #touch button:nth-child(9){grid-area:1/6}#battle #touch button:nth-child(10){grid-area:3/7}
+ #battle #touch button:nth-child(n+11){display:none}
+}

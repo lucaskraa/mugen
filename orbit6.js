@@ -27,7 +27,7 @@ const visible=ordered.map((id,n)=>{
 originals.forEach((b,i)=>{if(!ordered.includes(i))b.hidden=true});
 // Low-resolution, textured 3D renderer. Genuine perspective projection and triangle-mapped artwork.
 const gfx=document.createElement('canvas');gfx.width=gfx.height=660;gfx.className='arcade-globe-canvas';gfx.setAttribute('aria-hidden','true');list.append(gfx);
-const g=gfx.getContext('2d'),S=560;g.setTransform(gfx.width/S,0,0,gfx.height/S,0,0);
+const g=gfx.getContext('2d'),S=560;const mobile=matchMedia('(pointer:coarse), (max-width:760px)');g.setTransform(gfx.width/S,0,0,gfx.height/S,0,0);
 // Original mystery-fighter emblem, reused as a texture and large portrait.
 const mystery=document.createElement('canvas');mystery.width=mystery.height=256;
 const m=mystery.getContext('2d'),mg=m.createRadialGradient(128,100,10,128,128,170);mg.addColorStop(0,'#5522a0');mg.addColorStop(1,'#151645');m.fillStyle=mg;m.fillRect(0,0,256,256);
@@ -69,7 +69,7 @@ function clipHorizon(poly){
 }
 function cell(n){
  const c=coords[n],f=frontCenter(n),center=f.p,side=f.side,la=c.lat-13.2*R,lb=c.lat+13.2*R,lo=c.lon-c.step*.47,hi=c.lon+c.step*.47;
- const p=(u,v)=>{const lat=lb+(la-lb)*v,lon=lo+(hi-lo)*u;return project(lat*side,lon+(side===-1?Math.PI:0),rotation,.91,pitch)};
+ const p=(u,v)=>{const lat=lb+(la-lb)*(side===-1?1-v:v),lon=lo+(hi-lo)*u;return project(lat*side,lon+(side===-1?Math.PI:0),rotation,.91,pitch)};
  let poly=[];for(let i=0;i<=8;i++)poly.push(p(i/8,0));for(let i=1;i<=8;i++)poly.push(p(1,i/8));for(let i=7;i>=0;i--)poly.push(p(i/8,1));for(let i=7;i>0;i--)poly.push(p(0,i/8));
  return {n,center,p,poly:clipHorizon(poly),lon:c.lon,side};
 }
@@ -84,7 +84,7 @@ const textureCache=new Map();let moving=false;
 function paintCell(c){
  if(c.poly.length<3)return;const n=c.n,b=visible[n],id=ordered[n],img=b.querySelector('.canon-thumb'),fallback=b.querySelector('canvas'),src=id===RANDOM?mystery:img?.complete&&img.naturalWidth?img:fallback;
  outline(c.poly);g.fillStyle=n===cur?'#fff3b3':id===RANDOM?'#fb77e1':id<0?'#163258':'#32d9df';g.fill();g.save();outline(c.poly);g.clip();
- if(src){let cached=textureCache.get(n);if(!cached||cached.src!==src){const iw=src.naturalWidth||src.width,ih=src.naturalHeight||src.height,sh=id===15&&src===img?ih*.32:ih,sw=Math.min(iw,sh*.94),sx=id===15&&src===img?(iw-sw)/2:src===img?iw-sw:Math.max(0,(iw-sw)/2);const tile=document.createElement('canvas');tile.width=tile.height=192;tile.getContext('2d').drawImage(src,sx,0,sw,sh,0,0,192,192);cached={src,tile};textureCache.set(n,cached)}
+ if(src&&mobile.matches){const a=pt(c.center),xs=c.poly.map(q=>pt(q).x),ys=c.poly.map(q=>pt(q).y),w=Math.max(12,Math.max(...xs)-Math.min(...xs)),h=Math.max(12,Math.max(...ys)-Math.min(...ys)),iw=src.naturalWidth||src.width,ih=src.naturalHeight||src.height,k=Math.min(w*.94/iw,h*.94/ih);if(iw&&ih){g.imageSmoothingEnabled=false;g.drawImage(src,a.x-iw*k/2,a.y-ih*k/2,iw*k,ih*k)}}else if(src){let cached=textureCache.get(n);if(!cached||cached.src!==src){const iw=src.naturalWidth||src.width,ih=src.naturalHeight||src.height,sh=id===15&&src===img?ih*.32:ih,sw=Math.min(iw,sh*.94),sx=id===15&&src===img?(iw-sw)/2:src===img?iw-sw:Math.max(0,(iw-sw)/2);const tile=document.createElement('canvas');tile.width=tile.height=192;tile.getContext('2d').drawImage(src,sx,0,sw,sh,0,0,192,192);cached={src,tile};textureCache.set(n,cached)}
  const N=moving?2:3,inset=.038,uv=(u,v)=>({x:u*192,y:v*192}),p=(u,v)=>c.p(inset+(1-2*inset)*u,inset+(1-2*inset)*v);
  g.imageSmoothingEnabled=true;g.imageSmoothingQuality='medium';
  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const u=x/N,v=y/N,U=(x+1)/N,V=(y+1)/N;const a=p(u,v),b=p(U,v),d=p(u,V),e=p(U,V);if(Math.max(a.z,b.z,d.z)>.035)triangle(cached.tile,uv(u,v),uv(U,v),uv(u,V),a,b,d);if(Math.max(b.z,e.z,d.z)>.035)triangle(cached.tile,uv(U,v),uv(U,V),uv(u,V),b,e,d)}
@@ -119,7 +119,7 @@ const wrap360=a=>((a+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;
 function spinTo(yaw,tilt=goalPitch){
  cancelAnimationFrame(spinFrame);goalYaw=yaw;goalPitch=tilt;moving=true;
  const from=rotation,fromPitch=pitch,dy=wrap360(yaw-from),dp=wrap360(tilt-fromPitch),start=performance.now();
- if(matchMedia('(prefers-reduced-motion: reduce)').matches){moving=false;rotation=yaw;pitch=tilt;position();return}
+ if(mobile.matches||matchMedia('(prefers-reduced-motion: reduce)').matches){moving=false;rotation=yaw;pitch=tilt;position();return}
  function tick(now){if(menu.hidden){moving=false;return}const t=Math.min(1,(now-start)/200),ease=1-Math.pow(1-t,2);rotation=from+dy*ease;pitch=fromPitch+dp*ease;if(t<1){draw();spinFrame=requestAnimationFrame(tick)}else{rotation=goalYaw;pitch=goalPitch;moving=false;position()}}
  spinFrame=requestAnimationFrame(tick)
 }
@@ -137,7 +137,7 @@ function preview(n){const id=ordered[n];if(id==null||id===LOCKED)return;cur=n;me
  if(shown===RANDOM){p.querySelector('strong').textContent='ALEATÓRIO';infos[i].textContent='SORTEIO • 10 LUTADORES';setArt(panelImgs[i],mysteryUrl);p.style.setProperty('--accent','#fb77e1');}
  else{p.querySelector('strong').textContent=data[shown].name;infos[i].textContent=data[shown].spirit;portrait(p.querySelector('canvas'),shown,i?-1:1);setArt(panelImgs[i],official[shown].full);p.style.setProperty('--accent',data[shown].color);}});if(!moving)draw();
 }
-function rotate(step,vertical=false){if(rolling)return;hoverLockUntil=performance.now()+550;const yaw=goalYaw+(vertical?0:-step*Math.PI/7),tilt=goalPitch+(vertical?step*Math.PI/7:0);const n=nearest(yaw,tilt);spinTo(yaw,tilt);preview(n)}
+function rotate(step,vertical=false){if(rolling)return;hoverLockUntil=performance.now()+550;const yaw=goalYaw+(vertical?0:-step*Math.PI/7),tilt=goalPitch+(vertical?step*Math.PI/7:0);const n=mobile.matches?(cur+step+ordered.length)%ordered.length:nearest(yaw,tilt);if(mobile.matches){preview(n);centerOn(n)}else{spinTo(yaw,tilt);preview(n)}}
 list.addEventListener('wheel',e=>{e.preventDefault();rotate(Math.sign(e.deltaY),e.shiftKey)},{passive:false});
 let drag=null;list.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;e.preventDefault();cancelAnimationFrame(spinFrame);moving=true;drag={id:e.pointerId,x:e.clientX,y:e.clientY,rotation,pitch};list.setPointerCapture(e.pointerId);list.classList.add('dragging')});
 list.addEventListener('pointermove',e=>{if(!drag||drag.id!==e.pointerId)return;hoverLockUntil=performance.now()+550;rotation=goalYaw=drag.rotation+(e.clientX-drag.x)/Math.max(1,list.clientWidth)*Math.PI*2;pitch=goalPitch=drag.pitch-(e.clientY-drag.y)/Math.max(1,list.clientHeight)*Math.PI*2;draw()});
@@ -165,7 +165,7 @@ function startRandom(){
 }
 list.addEventListener('click',e=>{if(rolling){e.preventDefault();e.stopImmediatePropagation()}},true);
 const dock=document.createElement('div');dock.className='orbit-dock';dock.innerHTML='<button type="button" aria-label="Girar para esquerda">‹</button><span>GIRE A ESFERA</span><button type="button" aria-label="Girar para direita">›</button>';list.parentElement.append(dock);dock.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>rotate(i?1:-1));
-const count=document.createElement('div');count.className='roster-count';count.textContent='10 LUTADORES  •  RANDOM  •  360°';list.parentElement.append(count);
+const count=document.createElement('div');count.className='roster-count';count.textContent='10 LUTADORES  •  RANDOM  •  360°';list.parentElement.append(count);const confirm=document.createElement('button');confirm.id='mobile-confirm';confirm.type='button';confirm.textContent='CONFIRMAR LUTADOR';confirm.onclick=()=>visible[cur]?.click();list.parentElement.append(confirm);
 const help=document.createElement('p');help.className='orbit-help';help.textContent='↑ ↓ INCLINAR  ·  ← → GIRAR  ·  ENTER CONFIRMA  ·  ? SORTEAR  ·  ESC VOLTAR';menu.append(help);
 const credit=document.createElement('a');credit.className='image-credit';credit.href='https://luizmelo.itch.io/';credit.target='_blank';credit.rel='noopener noreferrer';credit.textContent='Arte dos packs: LuizMelo · CC0';menu.append(credit);
 // Static home markup prevents the old cover flashing before scripts load.
