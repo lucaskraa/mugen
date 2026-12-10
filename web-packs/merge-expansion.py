@@ -127,3 +127,47 @@ header h1{font-size:clamp(19px,3vw,36px);line-height:1.05}
 @media(max-width:700px){header{padding:9px 8px;gap:6px}.audio-controls{max-width:145px}.audio-controls button{font-size:9px;min-height:28px;padding:3px 5px}#menu{padding:6px}.selection{grid-template-columns:1fr 1fr;gap:7px}.slot,.slot:nth-child(3){height:140px;min-height:140px;padding:4px;gap:2px}.slot-face{width:64px}.slot .slot-banner{max-height:34px}.slot span{font-size:10px;min-height:26px;padding:4px}.roster{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;padding:6px;max-height:45dvh}.fighter span{font-size:8px}.search{padding:6px}.options{gap:5px;padding:6px;grid-template-columns:75px 1fr 1fr}.options img{width:75px;height:54px}.buttons button{width:45px;height:45px}.buttons{max-width:65%;gap:5px}.touch{padding:6px 4px}}
 @media(orientation:landscape) and (max-height:550px){#battle .bar{top:0;bottom:auto;left:auto;right:0;transform:none;z-index:4;opacity:.85;max-width:100%;background:#090917a0}.touch{bottom:4px;padding:4px 12px;opacity:.82}.buttons{display:grid;grid-template-columns:repeat(3,45px);gap:5px;max-width:none}.buttons button{width:45px;height:45px}.dpad{width:100px;height:100px}}
 ''')
+
+
+# Loading and complete animation playback revision.
+s=game.read_text()
+replace("const keys=new Set(),pressed=new Set(),assets=new Map(),lastTap=new Map(),doubleTap=new Set();","const keys=new Set(),pressed=new Set(),assets=new Map(),assetLoads=new Map(),lastTap=new Map(),doubleTap=new Set();")
+replace("function load(path){const i=img(path);return i.complete&&i.naturalWidth?Promise.resolve(i):new Promise((res,rej)=>{i.onload=()=>res(i);i.onerror=()=>rej(Error('Falha: '+path))})}","""function load(path){
+ if(assetLoads.has(path))return assetLoads.get(path);
+ const i=img(path);
+ const promise=new Promise((res,rej)=>{
+  let timer,done=false;
+  const finish=(ok)=>{if(done)return;done=true;clearTimeout(timer);i.removeEventListener('load',ready);i.removeEventListener('error',fail);if(ok)res(i);else{assets.delete(path);assetLoads.delete(path);rej(Error('Não foi possível carregar '+path))}};
+  const ready=()=>finish(i.naturalWidth>0),fail=()=>finish(false);
+  i.addEventListener('load',ready);i.addEventListener('error',fail);timer=setTimeout(fail,25000);
+  if(i.complete)queueMicrotask(ready);
+ });
+ assetLoads.set(path,promise);return promise;
+}""")
+s=s.replace("assets.clear();fxImages.clear();","assets.clear();assetLoads.clear();fxImages.clear();")
+replace("p.lock=Math.max(.12,Math.min(8,duration(p,a)));","p.lock=Math.max(1/p.f.sourceFPS,duration(p,a))+1/p.f.sourceFPS;")
+replace("p.dashDir=c.dash;p.dashTime=.30;","p.dashDir=c.dash;p.dashTime=p.f.actions.dash?duration(p,'dash')+1/p.f.sourceFPS:.30;p.dashDuration=p.dashTime;")
+replace("p.x+=p.dashDir*670*elapsed;","p.x+=p.dashDir*(201/p.dashDuration)*elapsed;")
+replace("if(c.attack){p.dashTime=0;attack(p,c.attack,c.variant);if(p.lock>0)return}","if(c.attack&&p.dashTime<=.12){p.buffer={attack:c.attack,variant:c.variant};}")
+# The previous early branch could stop advancing while buffering. Always advance dash.
+replace("if(c.attack&&p.dashTime<=.12){p.buffer={attack:c.attack,variant:c.variant};}\n  else{","if(c.attack&&p.dashTime<=.12){p.buffer={attack:c.attack,variant:c.variant};}\n  {")
+replace("p.stun=.23;q.anim","p.stun=Math.max(.23,duration(q,'hurt')+1/q.f.sourceFPS);q.anim" if False else "p.stun=.23;q.anim") if False else None
+replace("q.stun=.23;q.anim","q.stun=Math.max(.23,duration(q,'hurt')+1/q.f.sourceFPS);q.anim")
+replace("}else if(p.anim==='land'&&p.t<duration(p,'land')&&!c.move)return;","}else if(p.anim==='land'&&p.t<duration(p,'land'))return;")
+replace("const due=p.t>=Math.max(.045,duration(p,a)*m[2])","const due=p.t>=Math.min(Math.max(0,duration(p,a)-1/p.f.sourceFPS),Math.max(.015,duration(p,a)*m[2]))")
+replace("if(p.hp<=0||q.hp<=0||clock<=0){","if(((p.hp<=0||q.hp<=0)&&!p.lock&&!q.lock)||clock<=0){")
+# Don't let a defeated fighter launch another attack while a finishing animation plays.
+replace("if(p.stun>0){p.dashTime=0;p.buffer=null;return}","if(p.hp<=0||p.stun>0){p.dashTime=0;p.buffer=null;return}")
+replace("let dt=Math.max(0,Math.min(.075,(now-last)/1000||0));","let dt=Math.max(0,Math.min(1/30,(now-last)/1000||0));")
+# Make load failures visible and retryable instead of an indefinite spinner or blocking alert.
+replace("loading=true;$('start').disabled=true;$('start').textContent='CARREGANDO';","loading=true;$('loadStatus').textContent='Carregando lutadores e arena…';$('start').disabled=true;$('reset').disabled=true;$('start').textContent='CARREGANDO';")
+replace("let loaded=await Promise.all([...fs.map(f=>load(f.atlas)),load(R.stages[+$('stage').value].image)]);","let loaded=await Promise.all([...fs.map(f=>load(f.atlas)),load(R.stages[+$('stage').value].image)]);$('loadStatus').textContent='Preparando efeitos…';")
+replace("}catch(e){alert(e.message)}finally{loading=false;$('start').disabled=false;$('start').textContent='LUTAR'}","}catch(e){$('loadStatus').textContent=e.message+' — tente novamente.';$('status').textContent=e.message+' — tente novamente.';console.error(e)}finally{loading=false;$('reset').disabled=false;$('start').disabled=false;$('start').textContent='LUTAR'}")
+replace("playMusic('battle');if(!playing)","$('loadStatus').textContent='';playMusic('battle');if(!playing)")
+# Show the existing intro timeline in training via explicit preview, not fake frames.
+game.write_text(s)
+h=html.read_text().replace('game.js?v=arcade4','game.js?v=arcade5').replace('style.css?v=arcade4','style.css?v=arcade5').replace('src="roster.js"','src="roster.js?v=arcade5"')
+assert '<button id="start">LUTAR</button></div>' in h
+h=h.replace('<button id="start">LUTAR</button></div>','<button id="start">LUTAR</button></div><p id="loadStatus" role="status" aria-live="polite"></p>')
+html.write_text(h)
+css.write_text(css.read_text()+'\n#loadStatus{color:#f8da99;font-size:13px;margin:8px 0}#loadStatus:empty{display:none}\n')
