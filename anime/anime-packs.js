@@ -50,7 +50,7 @@
    select+="randomselect\n\n[ExtraStages]\nstages/stage0-720.def, music=sound/cross-battle-loop.ogg\nstages/takezo.def, music=sound/cross-battle-loop.ogg\n\n[Options]\narcade.maxmatches = 6,0,0,0,0,0,0,0,0,0\nteam.maxmatches = 4,0,0,0,0,0,0,0,0,0\nsurvival.maxmatches = -1,0,0,0,0,0,0,0,0,0\n";
    globalThis.fs.writeFileSync("/ikemen/data/select.def",new TextEncoder().encode(select));
    window.__animeLoaded=loaded.map(p=>p.name);window.__animeFailures=failed;
-   console.log("ANIME_PACKS_READY",window.__animeLoaded,failed);
+   console.log("ANIME_PACKS_READY",window.__animeLoaded,failed);window.__ikemenBootLog?.push("ANIME_PACKS_READY "+window.__animeLoaded.join(", "));
    setStatus(loaded.length+" lutadores prontos para iniciar"+(failed.length?" · "+failed.length+" falharam":""));setProgress(1);
  }
  window.AnimePacks={mount};

@@ -52,9 +52,9 @@ jobs:
           s=open(p).read().replace('await window.AnimePacks.mount(setStatus, setProgress);','history.replaceState(null, "", "?smoke=1"); await window.AnimePacks.mount(setStatus, setProgress);')
           open(p,'w').write(s)
           PY
-          CHROME_BIN="$(command -v google-chrome || command -v chromium)" DURATION=120 KEYS="85:Enter,95:z,100:z" node test/boot/run.mjs
+          CHROME_BIN="$(command -v google-chrome || command -v chromium)" DURATION=120 KEYS="85:Enter,95:z,100:z" node test/boot/run.mjs | tee "$RUNNER_TEMP/anime-smoke.log"
           mv main.production.js main.js
-          grep -q 'ANIME_PACKS_READY' test/boot/lastlog.txt
+          grep -q 'ANIME_PACKS_READY' "$RUNNER_TEMP/anime-smoke.log"
       - name: Prepare full site without removing existing game
         run: |
           mkdir -p "$RUNNER_TEMP/site"
