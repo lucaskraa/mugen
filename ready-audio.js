@@ -9,5 +9,5 @@ function play(n){const a=sounds[n];if(!a||!enabled||!unlocked||a.error)return fa
 function music(battle){const button=document.getElementById("audioToggle");enabled=!button||!button.textContent.includes("DESLIGADO");const inBattle=!document.getElementById("battle")?.hidden;const next=enabled&&unlocked?(battle?"battle":inBattle?null:"menu"):null;if(next!==current){if(current)tracks[current].pause();current=next;pending=false;failed=false;}if(current&&!pending&&!failed&&tracks[current].paused){const a=tracks[current];pending=true;a.play().catch(()=>{if(tracks[current]===a)failed=true;}).finally(()=>{pending=false;});}return !failed;}
 window.ReadyAudio={music,effect:(kind,on)=>{enabled=on;return !on||play(map[kind]);}};
 function unlock(){unlocked=true;failed=false;}document.addEventListener("pointerdown",unlock,true);document.addEventListener("keydown",unlock,true);
-document.addEventListener("click",e=>{if(e.target.closest("button")&&!e.target.closest("#audioToggle,#audioBattle"))play("menu-confirm");});
+document.addEventListener("click",e=>{unlock();if(e.target.closest("button")&&!e.target.closest("#audioToggle,#audioBattle"))play("menu-confirm");const visibleBattle=!document.getElementById("battle")?.hidden;music(visibleBattle&&document.getElementById("pause")?.textContent!=="Continuar");});
 })();
