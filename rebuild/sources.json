@@ -1,0 +1,87 @@
+{
+  "status": "discovery-only; no third-party binaries imported",
+  "engine": {
+    "native": "https://github.com/ikemen-engine/Ikemen-GO",
+    "browser_candidate": "https://github.com/Nawaf-AlHussain/FightingGameEngine-Fiiight",
+    "browser_demo": "https://mathmati.github.io/fiiight/"
+  },
+  "packs": [
+    {
+      "title": "Anime JUS Battle Ultimate",
+      "creator": "Tower Games",
+      "source": "https://towergamesmugen.wordpress.com/2018/09/03/anime-jus-battle-ultimate/",
+      "archive_page": "https://www.mediafire.com/file/k0x2klht946lk18/Anime_JUS_Battle_Ultimate.rar/file",
+      "reported_size": "3.19 GB",
+      "reported_fighters": 65,
+      "reported_stages": 27,
+      "redistribution": "unverified"
+    },
+    {
+      "title": "Anime Stardust Ultimate V5",
+      "creator": "Damaylor MUGEN",
+      "source": "https://www.mugendb.com/2026/09/anime-stardust-ultimate-v5-game.html",
+      "redistribution": "unverified"
+    }
+  ],
+  "roster": [
+    {
+      "series": "Dragon Ball",
+      "targets": [
+        "Goku",
+        "Vegeta",
+        "Piccolo"
+      ],
+      "source": "https://www.mugendb.com/p/dragon-ball.html"
+    },
+    {
+      "series": "Naruto",
+      "targets": [
+        "Naruto",
+        "Sasuke",
+        "Kakashi"
+      ],
+      "source": "https://www.mugendb.com/p/anime.html"
+    },
+    {
+      "series": "Black Clover",
+      "targets": [
+        "Asta",
+        "Yuno"
+      ],
+      "source": "https://www.youtube.com/watch?v=0bSeG8uEnfQ"
+    },
+    {
+      "series": "Fullmetal Alchemist",
+      "targets": [
+        "Edward Elric",
+        "Alphonse Elric"
+      ],
+      "source": "https://www.mugendb.com/2021/06/edward-elric-blackjudai.html"
+    },
+    {
+      "series": "Evangelion",
+      "targets": [
+        "EVA-01"
+      ],
+      "source": "https://uu.getuploader.com/zzzz_mugen_char/download/31",
+      "note": "Exact fighter and archive unverified"
+    },
+    {
+      "series": "One Piece",
+      "targets": [
+        "Luffy",
+        "Zoro",
+        "Sanji"
+      ],
+      "source": "https://www.mugendb.com/p/anime.html"
+    },
+    {
+      "series": "One Punch Man",
+      "targets": [
+        "Saitama",
+        "Genos"
+      ],
+      "source": "https://www.mugendb.com/2026/09/saitama-stardust-damaylor.html"
+    }
+  ]
+}
