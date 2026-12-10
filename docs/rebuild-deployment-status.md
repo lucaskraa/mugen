@@ -1,0 +1,2 @@
+# Deployment status
+The root now links directly to the published native browser IKEMEN edition without a manual local-file importer. This is explicitly an interim existing online edition, not the submitted SWF rebuild. The previous local launcher is preserved at rebuild-local.html, not linked from the home page. The extracted SWF assets are not uploaded to GitHub; their transfer remains blocked. Do not claim the 30 submitted fighters are playable online. The J/U/I reference is for the planned rebuild only.
