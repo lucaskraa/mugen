@@ -73,6 +73,22 @@ await page.waitForFunction(()=>__game.players[0].dashTime===0&&__game.players[0]
 await page.waitForFunction(()=>__game.players[0].lock===0,null,{timeout:12000});
 await page.locator('#back').click();
 console.log('PASS animated alternate and buffered special after native dash');
+
+// Real match: approach using the movement command, then use a ranged
+// special. No position overrides, energy cheats, or synthetic hit calls.
+await page.locator('#p1slot').click();await page.locator('.fighter').nth(0).click();
+await page.locator('#p2slot').click();await page.locator('.fighter').nth(1).click();
+await page.locator('#mode').selectOption('local');await page.locator('#start').click();
+await page.waitForFunction(()=>__game.players.length===2&&__game.players[0].f.id==='ace');
+await page.keyboard.down('d');
+try{await page.waitForFunction(()=>{const [p,q]=__game.players;return q.x-p.x<=150},null,{timeout:4000})}finally{await page.keyboard.up('d')}
+assert.equal(await page.evaluate(()=>__game.players[1].hp),1000);
+await page.keyboard.press('u');
+await page.waitForFunction(()=>__game.players[0].attackKey==='skill');
+await page.waitForFunction(()=>__game.players[1].hp<1000,null,{timeout:4000});
+await page.waitForFunction(()=>__game.players[0].lock===0,null,{timeout:10000});
+await page.locator('#back').click();
+console.log('PASS normal movement into ranged special without teleporting');
 const mobile=await browser.newPage({viewport:{width:390,height:780},isMobile:true,hasTouch:true});mobile.on('pageerror',e=>errors.push(String(e)));await mobile.goto('http://127.0.0.1:8765/');await mobile.locator('#enter').tap();await mobile.locator('#mode').selectOption('training');await mobile.locator('#start').tap();await mobile.waitForFunction(()=>__game.players.length===2);
 await mobile.evaluate(()=>{let [p,q]=__game.players;p.x=180;q.x=670;p.y=q.y=535;p.vy=q.vy=0;});
 await mobile.locator('[data-key="shift"]').tap();
@@ -83,6 +99,15 @@ await mobile.waitForFunction(()=>__game.players[0].lock===0,null,{timeout:12000}
 await mobile.locator('[data-key="i"]').tap();await mobile.waitForFunction(()=>__game.players[0].attackKey==='super',null,{timeout:3000});
 await mobile.waitForFunction(()=>__game.players[0].lock===0,null,{timeout:12000});
 await mobile.locator('[data-key="j"]').tap();await mobile.waitForFunction(()=>__game.players[0].attackKey==='attack',null,{timeout:3000});
+await mobile.waitForFunction(()=>__game.players[0].lock===0,null,{timeout:10000});
+const cdp=await mobile.context().newCDPSession(mobile);
+const upBox=await mobile.locator('[data-key="w"]').boundingBox(),uBox=await mobile.locator('[data-key="u"]').boundingBox();
+const point=(r,id)=>({x:r.x+r.width/2,y:r.y+r.height/2,id});
+await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[point(upBox,1)]});
+await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[point(upBox,1),point(uBox,2)]});
+await mobile.waitForFunction(()=>__game.players[0].attackKey==='upSkill',null,{timeout:3000});
+await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+console.log('PASS multitouch directional special');
 assert.equal(await mobile.locator('.buttons button').count(),6);
 const geometry=await mobile.locator('.buttons button').evaluateAll(bs=>bs.map(b=>{const r=b.getBoundingClientRect();return {w:r.width,h:r.height,left:r.left,right:r.right}}));
 assert.ok(geometry.every(r=>r.w>=43&&r.h>=43&&r.left>=0&&r.right<=390),'mobile controls overflow or undersized');assert.deepEqual(errors,[]);console.log('EXPANSION_19_COMBAT_AUDIO_MOBILE_PASS');
