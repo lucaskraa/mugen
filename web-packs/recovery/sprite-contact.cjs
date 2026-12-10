@@ -1,3 +1,4 @@
+(function(){
 'use strict';
 // Conservative markerless fallback. It checks actual source pixels, not
 // an enlarged rectangular sprite boundary. Original hit markers take precedence.
@@ -39,3 +40,5 @@ function visibleContact(image,rect,actor,target){
 const api={intersectionCrop,hasOpaquePixel,visibleContact};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 if(typeof window!=='undefined')window.SpriteContact=api;
+
+})();
