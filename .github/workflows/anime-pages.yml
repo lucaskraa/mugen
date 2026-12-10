@@ -2,7 +2,7 @@ name: Build anime browser edition
 on:
   push:
     branches: [main]
-    paths: ['anime/**', 'rebuild/build_anime.py', '.github/workflows/anime-pages.yml', 'index.html', 'assets/ready-audio/**']
+    paths: ['anime/**', 'rebuild/build_anime.py', '.github/workflows/anime-pages.yml', 'index.html', 'assets/ready-audio/**', 'flash-packs/**', 'tests/flash-pack.test.mjs']
   workflow_dispatch:
 permissions:
   contents: read
@@ -24,6 +24,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Test Flash pack import helpers
+        run: node --test tests/flash-pack.test.mjs
       - name: Get pinned browser engine
         run: |
           git init "$RUNNER_TEMP/fiiight"

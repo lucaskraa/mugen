@@ -1,0 +1,344 @@
+{
+  "format": "mugen-flash-local-v1",
+  "fighters": [
+    "ace",
+    "aizen",
+    "aizen_4th",
+    "aizen_captain",
+    "aizen_tybw_1",
+    "akaza",
+    "asta",
+    "ay",
+    "bad",
+    "bakugo",
+    "bardock",
+    "blackbeard",
+    "boa",
+    "bruno",
+    "buggy",
+    "byakuya",
+    "byakuya_tybw",
+    "camus",
+    "cell_perfect",
+    "chad",
+    "chiyo",
+    "choji",
+    "chopper",
+    "chopper_nw",
+    "chrollo",
+    "cooler_4th",
+    "crocodile",
+    "dabi",
+    "danzo",
+    "deidara_edo"
+  ],
+  "assists": [
+    "aizen_captain",
+    "barrier",
+    "byakuya",
+    "call",
+    "deidara",
+    "edo_sasori",
+    "ftrunks_ssj",
+    "gaara",
+    "gin",
+    "grimmjow",
+    "harribel",
+    "hashirama",
+    "hichigo_vl",
+    "hinata",
+    "ichigo_dangai",
+    "ichigo_ts",
+    "ino_kid",
+    "inoue_fh",
+    "itachi",
+    "jiraiya",
+    "kenpachi",
+    "kimimaro",
+    "kisame",
+    "kon",
+    "krillin",
+    "luffy_gear_4th",
+    "madara_rinnegan",
+    "minato",
+    "naruto_hokage_kcm",
+    "naruto_km",
+    "nemu",
+    "obito_um",
+    "orihime",
+    "rangiku",
+    "retsu",
+    "sai",
+    "sakura_war",
+    "shikamaru",
+    "shishio",
+    "ōnoki"
+  ],
+  "configs": [
+    "fighter",
+    "assist",
+    "select",
+    "map",
+    "mission",
+    "preload"
+  ],
+  "forms": [
+    {
+      "id": "chad",
+      "name": "Sado Yasutora",
+      "anime": "Bleach",
+      "file": "chad",
+      "startFrame": 1
+    },
+    {
+      "id": "byakuya",
+      "name": "Byakuya Kuchiki",
+      "anime": "Bleach",
+      "file": "byakuya",
+      "startFrame": 1
+    },
+    {
+      "id": "byakuya_bankai",
+      "name": "Byakuya — Bankai",
+      "anime": "Bleach",
+      "file": "byakuya",
+      "startFrame": 2
+    },
+    {
+      "id": "byakuya_tybw",
+      "name": "Byakuya — TYBW",
+      "anime": "Bleach",
+      "file": "byakuya_tybw",
+      "startFrame": 1
+    },
+    {
+      "id": "byakuya_tybw_bankai",
+      "name": "Byakuya TYBW — Bankai",
+      "anime": "Bleach",
+      "file": "byakuya_tybw",
+      "startFrame": 2
+    },
+    {
+      "id": "aizen_captain",
+      "name": "Aizen — Capitão",
+      "anime": "Bleach",
+      "file": "aizen_captain",
+      "startFrame": 1
+    },
+    {
+      "id": "aizen",
+      "name": "Aizen Sousuke",
+      "anime": "Bleach",
+      "file": "aizen",
+      "startFrame": 1
+    },
+    {
+      "id": "aizen_hf",
+      "name": "Aizen — Hogyoku",
+      "anime": "Bleach",
+      "file": "aizen",
+      "startFrame": 2
+    },
+    {
+      "id": "aizen_bf",
+      "name": "Aizen — Butterfly",
+      "anime": "Bleach",
+      "file": "aizen",
+      "startFrame": 3
+    },
+    {
+      "id": "aizen_4th",
+      "name": "Aizen — 4ª forma",
+      "anime": "Bleach",
+      "file": "aizen_4th",
+      "startFrame": 1
+    },
+    {
+      "id": "aizen_sitting",
+      "name": "Aizen — sentado",
+      "anime": "Bleach",
+      "file": "aizen_4th",
+      "startFrame": 2
+    },
+    {
+      "id": "aizen_tybw",
+      "name": "Aizen — TYBW",
+      "anime": "Bleach",
+      "file": "aizen_4th",
+      "startFrame": 3
+    },
+    {
+      "id": "aizen_tybw_1",
+      "name": "Aizen — TYBW 1",
+      "anime": "Bleach",
+      "file": "aizen_tybw_1",
+      "startFrame": 1
+    },
+    {
+      "id": "choji",
+      "name": "Choji",
+      "anime": "Naruto",
+      "file": "choji",
+      "startFrame": 1
+    },
+    {
+      "id": "chiyo",
+      "name": "Chiyo",
+      "anime": "Naruto",
+      "file": "chiyo",
+      "startFrame": 1
+    },
+    {
+      "id": "danzo",
+      "name": "Danzo",
+      "anime": "Naruto",
+      "file": "danzo",
+      "startFrame": 1
+    },
+    {
+      "id": "ay",
+      "name": "Ay — 4º Raikage",
+      "anime": "Naruto",
+      "file": "ay",
+      "startFrame": 1
+    },
+    {
+      "id": "deidara_edo",
+      "name": "Deidara — Edo Tensei",
+      "anime": "Naruto",
+      "file": "deidara_edo",
+      "startFrame": 1
+    },
+    {
+      "id": "bardock",
+      "name": "Bardock",
+      "anime": "Dragon Ball",
+      "file": "bardock",
+      "startFrame": 1
+    },
+    {
+      "id": "cooler_4th",
+      "name": "Cooler — 4ª forma",
+      "anime": "Dragon Ball",
+      "file": "cooler_4th",
+      "startFrame": 1
+    },
+    {
+      "id": "cell_perfect",
+      "name": "Cell perfeito",
+      "anime": "Dragon Ball",
+      "file": "cell_perfect",
+      "startFrame": 1
+    },
+    {
+      "id": "chopper",
+      "name": "Chopper",
+      "anime": "One Piece",
+      "file": "chopper",
+      "startFrame": 1
+    },
+    {
+      "id": "chopper_nw",
+      "name": "Chopper — New World",
+      "anime": "One Piece",
+      "file": "chopper_nw",
+      "startFrame": 1
+    },
+    {
+      "id": "buggy",
+      "name": "Buggy",
+      "anime": "One Piece",
+      "file": "buggy",
+      "startFrame": 1
+    },
+    {
+      "id": "crocodile",
+      "name": "Crocodile",
+      "anime": "One Piece",
+      "file": "crocodile",
+      "startFrame": 1
+    },
+    {
+      "id": "boa",
+      "name": "Boa Hancock",
+      "anime": "One Piece",
+      "file": "boa",
+      "startFrame": 1
+    },
+    {
+      "id": "ace",
+      "name": "Portgas D. Ace",
+      "anime": "One Piece",
+      "file": "ace",
+      "startFrame": 1
+    },
+    {
+      "id": "blackbeard",
+      "name": "Barba Negra",
+      "anime": "One Piece",
+      "file": "blackbeard",
+      "startFrame": 1
+    },
+    {
+      "id": "chrollo",
+      "name": "Chrollo Lucilfer",
+      "anime": "Outros animes",
+      "file": "chrollo",
+      "startFrame": 1
+    },
+    {
+      "id": "camus",
+      "name": "Aquarius Camus",
+      "anime": "Outros animes",
+      "file": "camus",
+      "startFrame": 1
+    },
+    {
+      "id": "bad",
+      "name": "Metal Bat",
+      "anime": "Outros animes",
+      "file": "bad",
+      "startFrame": 1
+    },
+    {
+      "id": "bakugo",
+      "name": "Katsuki Bakugo",
+      "anime": "Outros animes",
+      "file": "bakugo",
+      "startFrame": 1
+    },
+    {
+      "id": "dabi",
+      "name": "Dabi",
+      "anime": "Outros animes",
+      "file": "dabi",
+      "startFrame": 1
+    },
+    {
+      "id": "asta",
+      "name": "Asta",
+      "anime": "Outros animes",
+      "file": "asta",
+      "startFrame": 1
+    },
+    {
+      "id": "bruno",
+      "name": "Bruno Bucciarati",
+      "anime": "Outros animes",
+      "file": "bruno",
+      "startFrame": 1
+    },
+    {
+      "id": "akaza",
+      "name": "Akaza",
+      "anime": "Outros animes",
+      "file": "akaza",
+      "startFrame": 1
+    }
+  ],
+  "damaged": [
+    "sakura_war"
+  ],
+  "runtimePresent": false,
+  "attacksTested": false
+}
