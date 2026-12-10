@@ -27,7 +27,7 @@ export function expectedPaths(c){
 }
 export async function validatePack(entries,c,progress=()=>{}){
  const expected=expectedPaths(c);
- if(entries.size!==expected.length||expected.some(p=>!entries.has(p)))throw Error("O ZIP não contém exatamente o lote de 30 lutadores, 40 assistências e 6 XML.");
+ if(expected.some(p=>!entries.has(p))||Array.from(entries.keys()).some(p=>!expected.includes(p)&&!p.startsWith("android-source/")))throw Error("O ZIP não contém exatamente o lote de 30 lutadores, 40 assistências e 6 XML.");
  const m=JSON.parse(await entries.get("manifest.json").text());
  if(m.format!==c.format||m.fighters?.length!==30||m.assists?.length!==40||m.fighter_forms?.length!==36)throw Error("Manifesto incompatível.");
  let n=0;
@@ -74,4 +74,13 @@ export async function mp3Samples(blob){
   }
  }
  parse(Math.ceil((5+4*(bytes[0]>>>3))/8)+4,bytes.length);return out;
+}
+
+export async function validateAndroid(entries,inventory){
+ const extra=[...entries.keys()].filter(p=>p.startsWith("android-source/"));
+ if(!extra.length)return false;
+ const paths=inventory.files.map(x=>x.path).concat("android-source/index.json");
+ if(extra.length!==paths.length||paths.some(p=>!entries.has(p)))throw Error("Backup Android incompleto.");
+ for(const f of inventory.files){const b=entries.get(f.path);if(b.size!==f.bytes||await sha256(b)!==f.sha256)throw Error("Backup Android não corresponde: "+f.path);}
+ return true;
 }

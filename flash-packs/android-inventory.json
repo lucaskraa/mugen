@@ -1,0 +1,37 @@
+{
+  "entrypoint": "assets/launch.swf",
+  "sharedEffect": "assets/assets/effect.swf",
+  "package": "com.anime.mugen.bvn",
+  "files": [
+    {
+      "path": "android-source/AndroidManifest.xml",
+      "bytes": 12740,
+      "sha256": "82ff1fc67b94e73a31da3c7bcba5e92ad3d7d50742c720fa6a75d277ba0415d0"
+    },
+    {
+      "path": "android-source/classes.dex",
+      "bytes": 2506860,
+      "sha256": "f5094b5938e8b63c2723c931605b1af962992009166c318ec93c23c426a8c305"
+    },
+    {
+      "path": "android-source/META-INF.zip",
+      "bytes": 114375,
+      "sha256": "5a60096cb9ff7f686042fb2f4f8ce679d75ce3a403b44db79747e68fd252598e"
+    },
+    {
+      "path": "android-source/lib.zip",
+      "bytes": 8857897,
+      "sha256": "606cbba36772f8ea7b13cef2b04235ea5f540da8672317fa40c9784ed9defef0"
+    },
+    {
+      "path": "android-source/res.zip",
+      "bytes": 464586,
+      "sha256": "c866f58f7949eb2394faa60748104c72316a07dc2c7ff4f78434a7c42be12120"
+    },
+    {
+      "path": "android-source/resources.arsc",
+      "bytes": 83520,
+      "sha256": "26160caaeed3caa06bd40debb80286519b9b9fdbd087d9b36dc14edfd215a166"
+    }
+  ]
+}
