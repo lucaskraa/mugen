@@ -306,7 +306,7 @@ region("function control(p,c,dt){","function human(n)", """function control(p,c,
  if(c.jump&&grounded&&p.vy===0){p.vy=-570;p.anim=p.f.actions.jumpStart?'jumpStart':'jump';p.t=0;p.soundCursor=0;if(!p.f.actions[p.anim]?.soundEvents?.length)play('jump')}
  if(!grounded||p.vy<0){
   if(c.move)p.x+=c.move*185*dt;
-  const a=p.vy>0?(p.f.actions.jumpLoop?'jumpLoop':'jump'):(p.f.actions.fall?'fall':'jump');
+  const a=p.vy<0?(p.f.actions.jumpLoop?'jumpLoop':'jump'):(p.f.actions.fall?'fall':'jump');
   if(p.anim!=='jumpStart'||p.t>=duration(p,'jumpStart'))change(p,a);
  }else if(p.anim==='land'&&p.t<duration(p,'land'))return;
  else if(c.move){p.x+=c.move*205*dt;change(p,'walk');p.stepClock+=dt;if(p.stepClock>.28){if(!p.f.actions.walk?.soundEvents?.length)play('step');p.stepClock%=.28}}
