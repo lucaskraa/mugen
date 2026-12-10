@@ -89,6 +89,32 @@ await page.waitForFunction(()=>__game.players[1].hp<1000,null,{timeout:4000});
 await page.waitForFunction(()=>__game.players[0].lock===0,null,{timeout:10000});
 await page.locator('#back').click();
 console.log('PASS normal movement into ranged special without teleporting');
+
+// Recovered SWF timelines must remain complete and actually render
+// their dedicated atlas during a playable dash and super.
+for(const id of ['chad','boa']){
+ const idx=await page.evaluate(id=>ROSTER.fighters.findIndex(f=>f.id===id),id);
+ await page.locator('#p1slot').click();await page.locator('.fighter').nth(idx).click();
+ await page.locator('#p2slot').click();await page.locator('.fighter').nth(0).click();
+ await page.locator('#mode').selectOption('training');await page.locator('#start').click();
+ await page.waitForFunction(id=>__game.players.length===2&&__game.players[0].f.id===id,id);
+ assert.equal(await page.evaluate(()=>Math.round(__game.players[0].f.actions.dash.frames.reduce((n,f)=>n+f[1],0)*30)),20);
+ await page.keyboard.press('Shift');
+ await page.waitForFunction(()=>{const p=__game.players[0];return p.anim==='dash'&&p.frameImage===p.recoveredIm&&p.recoveredIm?.naturalWidth>0});
+ await page.waitForFunction(()=>__game.players[0].dashTime===0);
+ await page.locator('#back').click();
+}
+const cr=await page.evaluate(()=>ROSTER.fighters.findIndex(f=>f.id==='chrollo'));
+await page.locator('#p1slot').click();await page.locator('.fighter').nth(cr).click();
+await page.locator('#p2slot').click();await page.locator('.fighter').nth(0).click();
+await page.locator('#mode').selectOption('training');await page.locator('#start').click();
+await page.waitForFunction(()=>__game.players.length===2&&__game.players[0].f.id==='chrollo');
+assert.equal(await page.evaluate(()=>Math.round(__game.players[0].f.actions.downSuper.frames.reduce((n,f)=>n+f[1],0)*30)),303);
+await page.keyboard.down('s');try{await page.keyboard.press('i')}finally{await page.keyboard.up('s')}
+await page.waitForFunction(()=>{const p=__game.players[0];return p.attackKey==='downSuper'&&p.t>9.2&&p.frameImage===p.recoveredIm&&p.recoveredIm?.naturalWidth>0},null,{timeout:15000});
+await page.waitForFunction(()=>__game.players[0].lock===0,null,{timeout:15000});
+await page.locator('#back').click();
+console.log('PASS recovered original dash and 303-frame Chrollo super playback');
 const mobile=await browser.newPage({viewport:{width:390,height:780},isMobile:true,hasTouch:true});mobile.on('pageerror',e=>errors.push(String(e)));await mobile.goto('http://127.0.0.1:8765/');await mobile.locator('#enter').tap();await mobile.locator('#mode').selectOption('training');await mobile.locator('#start').tap();await mobile.waitForFunction(()=>__game.players.length===2);
 await mobile.evaluate(()=>{let [p,q]=__game.players;p.x=180;q.x=670;p.y=q.y=535;p.vy=q.vy=0;});
 await mobile.locator('[data-key="shift"]').tap();
