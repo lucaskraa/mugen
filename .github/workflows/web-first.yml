@@ -1,0 +1,55 @@
+name: Publish native Jump Mugen first resource pack
+on:
+  push:
+    branches: [main]
+    paths: ['web-packs/**','index.html','.github/workflows/web-first.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: anime-pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Assemble exact native resource bundle
+        run: |
+          mkdir -p "$RUNNER_TEMP/site"
+          cat web-packs/first/first-*.bin > "$RUNNER_TEMP/first.zip"
+          echo "5b6631f12d78ed9db6fded8c81e33c8d2e41207c7799ad6d3e9001edfb25744a  $RUNNER_TEMP/first.zip" | sha256sum -c -
+          unzip -tq "$RUNNER_TEMP/first.zip"
+          unzip -q "$RUNNER_TEMP/first.zip" -d "$RUNNER_TEMP/site"
+          mkdir -p "$RUNNER_TEMP/site/assets/ready-audio/music"
+          cp assets/ready-audio/music/*.ogg "$RUNNER_TEMP/site/assets/ready-audio/music/"
+          node --check "$RUNNER_TEMP/site/game.js"
+          touch "$RUNNER_TEMP/site/.nojekyll"
+      - name: Verify actual combat and controls
+        run: |
+          npm install --prefix "$RUNNER_TEMP/browser-test" playwright
+          "$RUNNER_TEMP/browser-test/node_modules/.bin/playwright" install chromium
+          python -m http.server 8765 --bind 127.0.0.1 --directory "$RUNNER_TEMP/site" > "$RUNNER_TEMP/http.log" 2>&1 &
+          server=$!
+          trap 'kill "$server" || true' EXIT
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8765/ > /dev/null && break; sleep 1; done
+          NODE_PATH="$RUNNER_TEMP/browser-test/node_modules" node web-packs/smoke.cjs
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: ${{ runner.temp }}/site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publish the verified native game
+        id: deployment
+        uses: actions/deploy-pages@v4
