@@ -263,3 +263,133 @@ assert 'id="stagePreview"' in h
 h=h.replace('<p id="loadStatus"','<p id="stageQuality" aria-live="polite"></p><p class="quality-note">Conversão em revisão · <a href="conversion-audit.json" target="_blank" rel="noopener">estado técnico das animações</a></p><p id="loadStatus"')
 html.write_text(h)
 css.write_text(css.read_text()+'\n#stageQuality,.quality-note{font-size:11px;color:#bbc6da;margin:4px 8px}.quality-note a{color:#8de8ff}\n')
+
+
+# Combat timing revision: no new invented sprites or projectile art.
+s=game.read_text()
+def region(start,end,body):
+    global s
+    a=s.index(start);b=s.index(end,a)
+    s=s[:a]+body+'\n'+s[b:]
+replace("buffer:null}}","buffer:null,dashFinish:false,dashDuration:0,stepClock:0,hitWindows:new Set()}}")
+replace("p.attackKey=a;p.hit=false;p.hitCount=0;","p.attackKey=a;p.hit=false;p.hitWindows.clear();p.hitCount=0;")
+region("function control(p,c,dt){","function human(n)", """function control(p,c,dt){
+ if(p.hp<=0||p.stun>0){p.dashTime=0;p.dashFinish=false;p.buffer=null;return}
+ if(p.lock>0){if(c.attack&&p.lock<=.35)p.buffer={attack:c.attack,variant:c.variant};return}
+ if(p.dashFinish){p.dashFinish=false;change(p,p.y<GROUND-.1?(p.vy>0?'fall':'jumpLoop'):'idle')}
+ if(p.dashTime>0){
+  if(c.attack)p.buffer={attack:c.attack,variant:c.variant};
+  const elapsed=Math.min(dt,p.dashTime);
+  // Smooth acceleration and deceleration, with exact total distance.
+  const x0=1-p.dashTime/p.dashDuration,x1=x0+elapsed/p.dashDuration;
+  const curve=x=>x-Math.sin(2*Math.PI*x)/(2*Math.PI)*.40;
+  p.x+=p.dashDir*201*(curve(x1)-curve(x0));
+  p.dashTime=Math.max(0,p.dashTime-dt);
+  if(p.dashTime<=1e-8){p.dashTime=0;p.dashFinish=true}
+  return;
+ }
+ if(p.anim==='guardHit'&&p.t<duration(p,'guardHit')){if(c.attack)p.buffer={attack:c.attack,variant:c.variant};return}
+ if(p.buffer){c={...c,...p.buffer};p.buffer=null}
+ if(c.dash&&(!p.airDash||p.y>=GROUND-.1)){
+  p.dashDir=c.dash;
+  const native=!!p.f.actions.dash;
+  p.dashDuration=p.dashTime=native?duration(p,'dash')+1/p.f.sourceFPS:.30;
+  p.airDash=p.y<GROUND-.1||p.vy<0;p.guard=false;p.moveDir=c.dash;
+  p.anim=native?'dash':'walk';p.t=0;p.soundCursor=0;
+  if(c.attack)p.buffer={attack:c.attack,variant:c.variant};
+  return;
+ }
+ const grounded=p.y>=GROUND-.1;
+ p.guard=!!c.guard&&grounded;p.moveDir=c.move||0;
+ if(p.guard){change(p,'guard');return}
+ if(c.attack)attack(p,c.attack,c.variant);if(p.lock>0)return;
+ if(c.jump&&grounded&&p.vy===0){p.vy=-570;p.anim=p.f.actions.jumpStart?'jumpStart':'jump';p.t=0;p.soundCursor=0;if(!p.f.actions[p.anim]?.soundEvents?.length)play('jump')}
+ if(!grounded||p.vy<0){
+  if(c.move)p.x+=c.move*185*dt;
+  const a=p.vy>0?(p.f.actions.jumpLoop?'jumpLoop':'jump'):(p.f.actions.fall?'fall':'jump');
+  if(p.anim!=='jumpStart'||p.t>=duration(p,'jumpStart'))change(p,a);
+ }else if(p.anim==='land'&&p.t<duration(p,'land'))return;
+ else if(c.move){p.x+=c.move*205*dt;change(p,'walk');p.stepClock+=dt;if(p.stepClock>.28){if(!p.f.actions.walk?.soundEvents?.length)play('step');p.stepClock%=.28}}
+ else {p.stepClock=0;change(p,'idle')}
+}""")
+replace("p.t+=dt*(p.dashTime>0&&p.anim==='walk'?1.85:1);","p.t+=dt;")
+# Reuse one frame lookup for drawing and conservative visual collision fallback.
+region("function hitGeometry(p,q){","function tick(p,q,dt)", """function animationFrame(p){
+ const a=p.f.actions[p.anim]||p.f.actions.idle,seq=a.frames,total=duration(p,p.anim)||duration(p,'idle');
+ let time=['idle','walk','jumpLoop'].includes(p.anim)&&!over?p.t%Math.max(.01,total):Math.min(p.t,Math.max(0,total-1e-6));
+ let ix=seq[0][0];for(const [i,d] of seq){ix=i;if(time<d)break;time-=d}return p.f.rects[ix];
+}
+function hitGeometry(p,q){
+ const action=p.f.actions[p.attackKey], rows=action?.hitFrames||[];
+ let boxes=[],window=-1,count=0,active=false;
+ for(const [time,b] of rows){
+  if(b.length&&!active){active=true;count++}else if(!b.length)active=false;
+  if(time<=p.t){boxes=b;window=b.length?count-1:-1}
+ }
+ const idle=q.f.rects[q.f.actions.idle.frames[0][0]],qw=Math.max(8,idle[2]*.36*q.scale),qh=Math.max(18,q.f.height*q.scale);
+ const target=[q.x-qw,q.y-qh,q.x+qw,q.y];
+ const intersects=b=>b[0]<target[2]&&b[2]>target[0]&&b[1]<target[3]&&b[3]>target[1];
+ const overlap=boxes.some(b=>{
+  const ax=p.x+b[0]*p.dir*p.scale,bx=p.x+b[2]*p.dir*p.scale;
+  return intersects([Math.min(ax,bx),p.y+(b[1]-p.f.foot)*p.scale,Math.max(ax,bx),p.y+(b[3]-p.f.foot)*p.scale])
+ });
+ const [, ,w,h,ox,oy]=animationFrame(p),ax=p.x+ox*p.dir*p.scale,bx=p.x+(ox+w)*p.dir*p.scale;
+ const visibleOverlap=intersects([Math.min(ax,bx),p.y+(oy-p.f.foot)*p.scale,Math.max(ax,bx),p.y+(oy+h-p.f.foot)*p.scale]);
+ // No distant invisible hits: if source markers are absent, use the
+ // actual displayed sprite/effect bounds plus limited close-range grace.
+ const close=Math.abs(q.x-p.x)<=55&&Math.abs(q.y-p.y)<70;
+ return {native:count>0,overlap,window,count,visibleOverlap,close};
+}""")
+replace("const overlap=g.native?g.overlap:due&&front&&gap<m[1]&&Math.abs(q.y-p.y)<125;\n  if(a&&!p.hit&&overlap){\n   p.hit=true;let dmg=q.guard?Math.round(m[0]*.16):m[0];","""const overlap=g.native?g.overlap:due&&front&&gap<m[1]&&(g.visibleOverlap||g.close);
+  const window=g.native?g.window:0;
+  if(a&&q.hp>0&&window>=0&&!p.hitWindows.has(window)&&overlap){
+   p.hit=true;p.hitWindows.add(window);p.hitCount++;
+   const base=Math.max(1,Math.round(m[0]/Math.max(1,g.count)));
+   let dmg=q.guard?Math.max(1,Math.round(base*.16)):base;""")
+replace("q.dashTime=0;q.buffer=null;","q.dashTime=0;q.dashFinish=false;q.buffer=null;")
+replace("else if(q.f.actions.guardHit)change(q,'guardHit');","else if(q.f.actions.guardHit){q.anim='guardHit';q.t=0;q.soundCursor=0}")
+replace("if(!p.lock){p.attackKey=null;change(p,p.y<GROUND?(p.vy>0?'fall':'jump'):'idle')}","if(!p.lock){p.attackKey=null;change(p,p.y<GROUND?(p.vy>0?'fall':'jumpLoop'):'idle')}")
+# Dash uses an ordinary walk sequence when a native dash is absent; do not speed it up.
+replace("const facing=p.dashTime>0?p.dashDir:","const facing=(p.dashTime>0||p.dashFinish)?p.dashDir:")
+region("function drawFighter(p){","function drawHUD()", """function drawFighter(p){const [x,y,w,h,ox,oy]=animationFrame(p);ctx.save();ctx.translate(p.x,p.y);
+ const facing=(p.dashTime>0||p.dashFinish)?p.dashDir:p.anim==='walk'&&p.moveDir?p.moveDir:p.dir;
+ ctx.scale(facing*p.scale,p.scale);ctx.imageSmoothingEnabled=false;ctx.drawImage(p.im,x,y,w,h,ox,oy-p.f.foot,w,h);ctx.restore()
+}""")
+# Separate simulation clock from display refresh. Never drop input just
+# because a 120 Hz render frame contains no 60 Hz simulation update.
+region("let generation=0;function loop","async function start()", """let generation=0,accumulator=0;const SIM_DT=1/60;
+function simulate(dt){
+ let [p,q]=players;
+ if(!p.lock&&!p.dashTime&&!p.dashFinish)p.dir=p.x<=q.x?1:-1;
+ if(!q.lock&&!q.dashTime&&!q.dashFinish)q.dir=q.x<=p.x?1:-1;
+ control(p,human(0),dt);if(mode==='local')control(q,human(1),dt);else if(mode==='cpu')control(q,cpu(q,p,dt),dt);
+ tick(p,q,dt);tick(q,p,dt);
+ if(Math.abs(p.x-q.x)<45&&Math.abs(p.y-q.y)<60){
+  const c=Math.max(52.5,Math.min(W-52.5,(p.x+q.x)/2)),side=p.x<=q.x?1:-1;p.x=c-side*22.5;q.x=c+side*22.5;
+ }
+ if(mode!=='training')clock=Math.max(0,clock-dt);
+ flash=Math.max(0,flash-dt);for(const v of vfx)v.age+=dt;vfx=vfx.filter(v=>v.age<v.f.rects.length/25);
+ if(((p.hp<=0||q.hp<=0)&&!p.lock&&!q.lock)||clock<=0){
+  over=p.hp===q.hp?3:p.hp>q.hp?1:2;
+  if(over!==3){players[over-1].wins++;change(players[over-1],'win');change(players[2-over],'lose')}
+  $('status').textContent='Fim do round'
+ }
+}
+function loop(now,gen){
+ if(!playing||gen!==generation)return;
+ const elapsed=Math.max(0,Math.min(.10,(now-last)/1000||0));last=now;
+ if(!paused&&!loading&&!over){
+  accumulator+=elapsed;
+  let steps=0;
+  while(accumulator>=SIM_DT&&steps<6&&!over){
+   simulate(SIM_DT);pressed.clear();doubleTap.clear();accumulator-=SIM_DT;steps++;
+  }
+ }else{accumulator=0;pressed.clear();doubleTap.clear();if(over&&!paused&&!loading)players.forEach(p=>{p.t+=elapsed;frameAudio(p)})}
+ if(players.length===2)draw(elapsed);
+ requestAnimationFrame(t=>loop(t,gen))
+}""")
+replace("camZoom=1;camCenter=400;bg=loaded[2];","camZoom=1;camCenter=400;accumulator=0;aiTimer=0;aiIntent={};bg=loaded[2];")
+replace("if(!playing){playing=true;last=performance.now();","last=performance.now();if(!playing){playing=true;")
+replace("if(playing&&['a','d'","if(playing&&!paused&&!loading&&['a','d'")
+game.write_text(s)
+html.write_text(html.read_text().replace('arcade6','arcade7'))
