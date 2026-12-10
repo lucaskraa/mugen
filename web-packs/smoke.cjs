@@ -1,8 +1,21 @@
 const assert=require('node:assert/strict');const {chromium}=require('playwright');
 (async()=>{const browser=await chromium.launch({headless:true,args:['--no-sandbox','--autoplay-policy=no-user-gesture-required']});try{
-const page=await browser.newPage({viewport:{width:1280,height:800}}),errors=[];page.on('pageerror',e=>errors.push(String(e)));
+const page=await browser.newPage({viewport:{width:1280,height:850}}),errors=[];page.on('pageerror',e=>errors.push(String(e)));
 await page.goto('http://127.0.0.1:8765/',{waitUntil:'domcontentloaded'});await page.locator('#enter').click();
-assert.equal(await page.locator('.fighter').count(),7);assert.equal(await page.locator('#stage option').count(),4);
-for(let n=0;n<7;n++){await page.locator('#p1slot').click();await page.locator('.fighter').nth(n).click();await page.locator('#p2slot').click();await page.locator('.fighter').nth((n+1)%7).click();await page.locator('#stage').selectOption(String(n%4));await page.locator('#mode').selectOption('local');await page.locator('#start').click();await page.waitForFunction(()=>__game.players.length===2,null,{timeout:15000});for(const k of ['j','u','i']){await page.waitForFunction(()=>__game.players[0].lock===0,null,{timeout:7000});await page.evaluate(()=>{let [p,q]=__game.players;p.x=400;q.x=460;p.dir=1;q.dir=-1;p.energy=100;q.hp=1000;p.stun=q.stun=0;});const hp=await page.evaluate(()=>__game.players[1].hp);await page.keyboard.press(k);await page.waitForFunction(h=>__game.players[1].hp<h,hp,{timeout:7000});}await page.locator('#back').click();console.log('PASS fighter',n)}
-assert.deepEqual(errors,[]);console.log('FIRST_PACK_COMBAT_PASS');
+assert.equal(await page.locator('.fighter').count(),8);assert.equal(await page.locator('#stage option').count(),59);
+const decoded=await page.evaluate(async()=>{const p=window.ROSTER.stages.flatMap(s=>[s.image,s.front].filter(Boolean));return Promise.all(p.map(s=>new Promise(resolve=>{const im=new Image();im.onload=()=>resolve(im.naturalWidth===800&&im.naturalHeight===600);im.onerror=()=>resolve(false);im.src=s})))});
+assert.ok(decoded.every(Boolean),'Stage or foreground decode failed');
+const audio=await page.evaluate(async()=>Promise.all(['assets/ready-audio/music/menu-loop.ogg','assets/ready-audio/music/battle-loop.ogg',...window.ROSTER.fighters.map(f=>Object.values(f.actions).flatMap(a=>a.soundEvents||[])[0]?.[1]).filter(Boolean)].map(path=>new Promise(resolve=>{const a=new Audio();const timer=setTimeout(()=>resolve(false),10000);a.oncanplay=()=>{clearTimeout(timer);resolve(true)};a.onerror=()=>{clearTimeout(timer);resolve(false)};a.src=path;a.load()}))));
+assert.ok(audio.every(Boolean),'Original voice or music decode failed');
+for(let n=0;n<8;n++){
+await page.locator('#p1slot').click();await page.locator('.fighter').nth(n).click();await page.locator('#p2slot').click();await page.locator('.fighter').nth((n+1)%8).click();
+await page.locator('#stage').selectOption(String((n*7)%59));await page.locator('#mode').selectOption('local');await page.locator('#start').click();await page.waitForFunction(()=>__game.players.length===2,null,{timeout:15000});
+for(const k of ['j','u','i']){
+await page.waitForFunction(()=>__game.players[0].lock===0,null,{timeout:12000});
+await page.evaluate(()=>{let [p,q]=__game.players;p.x=350;q.x=395;p.dir=1;q.dir=-1;p.energy=100;q.hp=1000;p.stun=q.stun=0;p.y=q.y=535;p.vy=q.vy=0;});
+await page.keyboard.press(k);
+await page.waitForFunction(()=>__game.players[1].hp<1000,null,{timeout:12000});
+}
+console.log('PASS native timing and damage',await page.evaluate(()=>__game.players[0].f.id));await page.locator('#back').click();}
+const mobile=await browser.newPage({viewport:{width:390,height:780},isMobile:true,hasTouch:true});mobile.on('pageerror',e=>errors.push(String(e)));await mobile.goto('http://127.0.0.1:8765/');await mobile.locator('#enter').tap();await mobile.locator('#mode').selectOption('training');await mobile.locator('#start').tap();await mobile.waitForFunction(()=>__game.players.length===2);await mobile.locator('[data-key="j"]').tap();await mobile.waitForFunction(()=>__game.players[0].attackKey==='attack',null,{timeout:3000});assert.deepEqual(errors,[]);console.log('QUALITY_REVISION_COMBAT_AUDIO_MOBILE_PASS');
 }finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1});

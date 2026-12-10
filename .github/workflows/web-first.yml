@@ -1,4 +1,4 @@
-name: Publish native Jump Mugen first resource pack
+name: Publish native Jump Mugen quality revision
 on:
   push:
     branches: [main]
@@ -31,6 +31,14 @@ jobs:
           cp assets/ready-audio/music/*.ogg "$RUNNER_TEMP/site/assets/ready-audio/music/"
           node --check "$RUNNER_TEMP/site/game.js"
           touch "$RUNNER_TEMP/site/.nojekyll"
+      - name: Apply checked original stage, HUD and animation revision
+        run: |
+          cat web-packs/quality/q2-*.bin > "$RUNNER_TEMP/quality.zip"
+          echo "8046e4b0ff14b7a8f4f55f45adcbe32107ec73230ea33a0d34be8efff6615fc4  $RUNNER_TEMP/quality.zip" | sha256sum -c -
+          unzip -tq "$RUNNER_TEMP/quality.zip"
+          unzip -oq "$RUNNER_TEMP/quality.zip" -d "$RUNNER_TEMP/site"
+          node --check "$RUNNER_TEMP/site/game.js"
+          node web-packs/validate-quality.cjs "$RUNNER_TEMP/site"
       - name: Verify actual combat and controls
         run: |
           npm install --prefix "$RUNNER_TEMP/browser-test" playwright
