@@ -1,0 +1,78 @@
+name: Build anime browser edition
+on:
+  push:
+    branches: [main]
+    paths: ['anime/**', 'rebuild/build_anime.py', '.github/workflows/anime-pages.yml', 'index.html', 'assets/ready-audio/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: anime-pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.24'
+          cache: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Get pinned browser engine
+        run: |
+          git init "$RUNNER_TEMP/fiiight"
+          git -C "$RUNNER_TEMP/fiiight" remote add origin https://github.com/Nawaf-AlHussain/FightingGameEngine-Fiiight.git
+          git -C "$RUNNER_TEMP/fiiight" fetch --depth 1 origin 5f4d104c13749376fe6f553ef8e6f682bb82bdcc
+          git -C "$RUNNER_TEMP/fiiight" checkout --detach FETCH_HEAD
+      - name: Validate original fighter manifests and add stages and music
+        run: python3 rebuild/build_anime.py "$GITHUB_WORKSPACE" "$RUNNER_TEMP/fiiight" "$RUNNER_TEMP/character-sources"
+      - name: Build IKEMEN WebAssembly
+        run: bash "$RUNNER_TEMP/fiiight/build/wasm.sh"
+      - name: Validate browser output
+        run: |
+          cd "$RUNNER_TEMP/fiiight/web"
+          node --check main.js
+          node --check anime-packs.js
+          test -s ikemen.wasm
+          test -s content.zip
+          unzip -tq content.zip
+      - name: Test browser boot with original Goku and Naruto
+        run: |
+          cd "$RUNNER_TEMP/fiiight/web"
+          # Test query makes the pack picker automatically choose the first two.
+          cp main.js main.production.js
+          python3 - <<'PY'
+          p='main.js'
+          s=open(p).read().replace('await window.AnimePacks.mount(setStatus, setProgress);','history.replaceState(null, "", "?smoke=1"); await window.AnimePacks.mount(setStatus, setProgress);')
+          open(p,'w').write(s)
+          PY
+          CHROME_BIN="$(command -v google-chrome || command -v chromium)" DURATION=120 KEYS="85:Enter,95:z,100:z" node test/boot/run.mjs
+          mv main.production.js main.js
+          grep -q 'ANIME_PACKS_READY' test/boot/lastlog.txt
+      - name: Prepare full site without removing existing game
+        run: |
+          mkdir -p "$RUNNER_TEMP/site"
+          git archive HEAD | tar -x -C "$RUNNER_TEMP/site"
+          mkdir -p "$RUNNER_TEMP/site/anime"
+          cp -a "$RUNNER_TEMP/fiiight/web/." "$RUNNER_TEMP/site/anime/"
+          rm -rf "$RUNNER_TEMP/site/anime/test" "$RUNNER_TEMP/site/.github" "$RUNNER_TEMP/site/rebuild"
+          touch "$RUNNER_TEMP/site/.nojekyll"
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: ${{ runner.temp }}/site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy validated site
+        id: deployment
+        uses: actions/deploy-pages@v4
