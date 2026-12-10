@@ -45,17 +45,18 @@ await page.waitForFunction(()=>__game.players[0].lock===0,null,{timeout:12000});
 await page.locator('#back').click();
 console.log('PASS shared atlas and full original dash/super duration');
 
-// Markerless one-frame special must not magically damage a distant opponent.
+// Empty special conversion must use a visibly animated original alternate, never a one-frame pose.
 const gaara=await page.evaluate(()=>ROSTER.fighters.findIndex(f=>f.id==='gaara'));
 await page.locator('#p1slot').click();await page.locator('.fighter').nth(gaara).click();
 await page.locator('#p2slot').click();await page.locator('.fighter').nth(0).click();
 await page.locator('#mode').selectOption('local');await page.locator('#start').click();
 await page.waitForFunction(()=>__game.players.length===2&&__game.players[0].f.id==='gaara');
-await page.evaluate(()=>{let [p,q]=__game.players;p.x=200;q.x=360;p.energy=100});
+await page.evaluate(()=>{let [p,q]=__game.players;p.x=200;q.x=245;p.energy=100});
 await page.keyboard.press('u');
-await page.waitForFunction(()=>__game.players[0].attackKey==='skill');
+await page.waitForFunction(()=>__game.players[0].attackKey==='downSkill');
+assert.equal(await page.locator('#commandStatus').textContent(),'Variante original temporária');
+await page.waitForFunction(()=>__game.players[1].hp<1000,null,{timeout:4000});
 await page.waitForFunction(()=>__game.players[0].lock===0);
-assert.equal(await page.evaluate(()=>__game.players[1].hp),1000,'invisible ranged damage');
 await page.locator('#back').click();
 // Attack pressed during a dash must be queued and play only after dash recovery.
 await page.locator('#p1slot').click();await page.locator('.fighter').nth(0).click();
@@ -71,11 +72,18 @@ assert.equal(await page.evaluate(()=>__game.players[0].attackKey),null);
 await page.waitForFunction(()=>__game.players[0].dashTime===0&&__game.players[0].attackKey==='skill',null,{timeout:3000});
 await page.waitForFunction(()=>__game.players[0].lock===0,null,{timeout:12000});
 await page.locator('#back').click();
-console.log('PASS no invisible ranged damage and buffered special after native dash');
+console.log('PASS animated alternate and buffered special after native dash');
 const mobile=await browser.newPage({viewport:{width:390,height:780},isMobile:true,hasTouch:true});mobile.on('pageerror',e=>errors.push(String(e)));await mobile.goto('http://127.0.0.1:8765/');await mobile.locator('#enter').tap();await mobile.locator('#mode').selectOption('training');await mobile.locator('#start').tap();await mobile.waitForFunction(()=>__game.players.length===2);
 await mobile.evaluate(()=>{let [p,q]=__game.players;p.x=180;q.x=670;p.y=q.y=535;p.vy=q.vy=0;});
 await mobile.locator('[data-key="shift"]').tap();
 await mobile.waitForFunction(()=>__game.players[0].x>225&&__game.players[0].dashTime>0,null,{timeout:2500});
 await mobile.waitForFunction(()=>__game.players[0].dashTime===0,null,{timeout:2500});
-await mobile.locator('[data-key="j"]').tap();await mobile.waitForFunction(()=>__game.players[0].attackKey==='attack',null,{timeout:3000});assert.deepEqual(errors,[]);console.log('EXPANSION_19_COMBAT_AUDIO_MOBILE_PASS');
+await mobile.locator('[data-key="u"]').tap();await mobile.waitForFunction(()=>__game.players[0].attackKey==='skill',null,{timeout:3000});
+await mobile.waitForFunction(()=>__game.players[0].lock===0,null,{timeout:12000});
+await mobile.locator('[data-key="i"]').tap();await mobile.waitForFunction(()=>__game.players[0].attackKey==='super',null,{timeout:3000});
+await mobile.waitForFunction(()=>__game.players[0].lock===0,null,{timeout:12000});
+await mobile.locator('[data-key="j"]').tap();await mobile.waitForFunction(()=>__game.players[0].attackKey==='attack',null,{timeout:3000});
+assert.equal(await mobile.locator('.buttons button').count(),6);
+const geometry=await mobile.locator('.buttons button').evaluateAll(bs=>bs.map(b=>{const r=b.getBoundingClientRect();return {w:r.width,h:r.height,left:r.left,right:r.right}}));
+assert.ok(geometry.every(r=>r.w>=43&&r.h>=43&&r.left>=0&&r.right<=390),'mobile controls overflow or undersized');assert.deepEqual(errors,[]);console.log('EXPANSION_19_COMBAT_AUDIO_MOBILE_PASS');
 }finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1});
