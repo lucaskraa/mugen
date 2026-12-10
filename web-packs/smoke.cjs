@@ -29,6 +29,21 @@ await page.keyboard.press(k);
 await page.waitForFunction(()=>__game.players[1].hp<1000,null,{timeout:12000});
 }
 console.log('PASS native timing and damage',await page.evaluate(()=>__game.players[0].f.id));await page.locator('#back').click();}
+
+// Mirror match must load with a shared atlas, including on a fresh browser.
+await page.locator('#p1slot').click();await page.locator('.fighter').nth(0).click();
+await page.locator('#p2slot').click();await page.locator('.fighter').nth(0).click();
+await page.locator('#mode').selectOption('training');await page.locator('#start').click();
+await page.waitForFunction(()=>__game.players.length===2&&__game.players.every(p=>p.f.id==='ace'),null,{timeout:30000});
+await page.evaluate(()=>{let [p,q]=__game.players;p.x=180;q.x=700;});
+await page.keyboard.press('Shift');
+await page.waitForFunction(()=>__game.players[0].anim==='dash'&&__game.players[0].t>.35,null,{timeout:3000});
+await page.waitForFunction(()=>__game.players[0].dashTime===0,null,{timeout:3000});
+await page.keyboard.press('i');
+await page.waitForFunction(()=>{const p=__game.players[0];return p.anim==='super'&&p.t>3.8},null,{timeout:12000});
+await page.waitForFunction(()=>__game.players[0].lock===0,null,{timeout:12000});
+await page.locator('#back').click();
+console.log('PASS shared atlas and full original dash/super duration');
 const mobile=await browser.newPage({viewport:{width:390,height:780},isMobile:true,hasTouch:true});mobile.on('pageerror',e=>errors.push(String(e)));await mobile.goto('http://127.0.0.1:8765/');await mobile.locator('#enter').tap();await mobile.locator('#mode').selectOption('training');await mobile.locator('#start').tap();await mobile.waitForFunction(()=>__game.players.length===2);
 await mobile.evaluate(()=>{let [p,q]=__game.players;p.x=180;q.x=670;p.y=q.y=535;p.vy=q.vy=0;});
 await mobile.locator('[data-key="shift"]').tap();
