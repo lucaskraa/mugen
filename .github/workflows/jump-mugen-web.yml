@@ -1,0 +1,61 @@
+name: Publish complete Jump Mugen web rebuild
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: anime-pages
+  cancel-in-progress: false
+jobs:
+  build:
+    if: github.event_name == 'workflow_dispatch' || github.event.release.tag_name == 'jump-mugen-web-v1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Retrieve exact rebuilt asset archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/jump-mugen"
+          gh release download jump-mugen-web-v1 --pattern Jump_Mugen_Web.zip --dir "$RUNNER_TEMP/jump-mugen"
+      - name: Validate and assemble browser game
+        run: |
+          python -m pip install pillow
+          python web-rebuild/validate.py "$RUNNER_TEMP/jump-mugen/Jump_Mugen_Web.zip" "$RUNNER_TEMP/site"
+          mkdir -p "$RUNNER_TEMP/site/assets/ready-audio/music"
+          cp assets/ready-audio/music/menu-loop.ogg assets/ready-audio/music/battle-loop.ogg "$RUNNER_TEMP/site/assets/ready-audio/music/"
+          node --check "$RUNNER_TEMP/site/game.js"
+          touch "$RUNNER_TEMP/site/.nojekyll"
+      - name: Test actual menu, combat and audio in Chromium
+        run: |
+          npm install --prefix "$RUNNER_TEMP/browser-test" playwright
+          "$RUNNER_TEMP/browser-test/node_modules/.bin/playwright" install --with-deps chromium
+          python -m http.server 8765 --bind 127.0.0.1 --directory "$RUNNER_TEMP/site" > "$RUNNER_TEMP/http.log" 2>&1 &
+          server=$!
+          trap 'kill "$server" || true' EXIT
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8765/ > /dev/null && break; sleep 1; done
+          NODE_PATH="$RUNNER_TEMP/browser-test/node_modules" node web-rebuild/smoke.cjs
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: ${{ runner.temp }}/site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publish the tested reconstruction
+        id: deployment
+        uses: actions/deploy-pages@v4

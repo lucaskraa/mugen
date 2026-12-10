@@ -1,8 +1,5 @@
 name: Build anime browser edition
 on:
-  push:
-    branches: [main]
-    paths: ['anime/**', 'rebuild/build_anime.py', '.github/workflows/anime-pages.yml', 'index.html', 'assets/ready-audio/**', 'flash-packs/**', 'tests/flash-pack.test.mjs']
   workflow_dispatch:
 permissions:
   contents: read
