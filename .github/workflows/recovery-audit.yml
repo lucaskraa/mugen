@@ -47,6 +47,9 @@ jobs:
           python3 web-packs/recovery/restore-chrollo-audio.py "$RUNNER_TEMP/site"
           node --test web-packs/recovery/effect-timeline.test.cjs
           node web-packs/recovery/apply-effect-timing.cjs "$RUNNER_TEMP/site"
+          node --test web-packs/recovery/sprite-contact.test.cjs
+          node web-packs/recovery/apply-sprite-contact.cjs "$RUNNER_TEMP/site"
+          node -e 'const r=require(process.argv[1]); console.log("EFFECT_ATLAS_INVENTORY",JSON.stringify(Object.entries(r.effects).map(([key,f])=>({key,atlas:f.atlas,rects:f.rects.length,sourceSymbol:f.sourceSymbol??null}))))' "$RUNNER_TEMP/site/roster.json"
           node web-packs/validate-quality.cjs "$RUNNER_TEMP/site" 19
           node --check "$RUNNER_TEMP/site/game.js"
       - name: Audit fidelity without certifying incomplete fighters
