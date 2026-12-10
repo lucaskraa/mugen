@@ -171,3 +171,95 @@ assert '<button id="start">LUTAR</button></div>' in h
 h=h.replace('<button id="start">LUTAR</button></div>','<button id="start">LUTAR</button></div><p id="loadStatus" role="status" aria-live="polite"></p>')
 html.write_text(h)
 css.write_text(css.read_text()+'\n#loadStatus{color:#f8da99;font-size:13px;margin:8px 0}#loadStatus:empty{display:none}\n')
+
+
+# Source audit and arcade audio/arena revision.
+# Raw SWF label spans were measured directly from the submitted source files.
+# Terminal lose padding in Bardock is not an actual 509-second animation;
+# it is intentionally marked for ActionScript analysis instead of extended.
+source_audit={
+ 'chopper':{'super':[180,433],'upSuper':[180,433],'downSuper':[180,237]},
+ 'aizen':{'downSuper':[180,228]},
+ 'chad':{'dash':[0,20],'intro':[0,77],'knockdown':[0,9],'rise':[0,22]},
+ 'boa':{'dash':[0,20],'intro':[0,80],'airSuper':[0,119],'guardHit':[0,12],'knockdown':[0,14],'rise':[0,27]},
+ 'buggy':{'dash':[0,20],'intro':[0,80],'knockdown':[0,14],'rise':[0,27]},
+ 'crocodile':{'lose':[30,31],'dash':[0,20],'intro':[0,80],'guardHit':[0,12],'knockdown':[0,14],'rise':[0,24]},
+ 'chrollo':{'downAttack':[12,13],'downSuper':[240,303],'dash':[0,20],'intro':[0,80],'knockdown':[0,9],'rise':[0,25]},
+ 'bardock':{'dash':[0,23],'intro':[0,553],'knockdown':[0,9],'rise':[0,23]},
+ 'deidara_edo':{'downSuper':[234,290],'dash':[0,18],'intro':[0,80],'airSuper':[0,3],'knockdown':[0,9],'rise':[0,23]}
+}
+r=json.loads((p/'roster.json').read_text())
+# The last two source frames of Deidara's down attack exactly match
+# frame 39 in the existing atlas (same source display-list signature).
+deidara=next(f for f in r['fighters'] if f['id']=='deidara_edo')
+a=deidara['actions']['downAttack']
+assert round(sum(t for _,t in a['frames'])*30)==41
+assert 0<=39<len(deidara['rects'])
+if a['frames'][-1][0]==39:a['frames'][-1][1]+=2/30
+else:a['frames'].append([39,2/30])
+a['sourceFrameCount']=43
+for f in r['fighters']:
+ f['review']={'status':'partial','knownTimelineGaps':source_audit.get(f['id'],{}),'actionScriptReproduced':False}
+# SWFs with nested sequences longer than two frames: not yet animated in the web build.
+animated={'city_destroyed':93,'iiwz':43,'lava':21,'mat':9,'matwa':9,'senbonzakura':12,'waterfall':9,'waterfall2':9}
+for stage in r['stages']:
+ stage['sourceFPS']=24
+ stage['sourceNestedFrames']=animated.get(stage['id'],1)
+ stage['bgmReference']='assets/bgm/none.mp3'
+ stage['animationStatus']='pending nested sequence' if stage['id'] in animated else 'static composition'
+(p/'roster.json').write_text(json.dumps(r,ensure_ascii=False))
+(p/'roster.js').write_text('window.ROSTER='+json.dumps(r,ensure_ascii=False)+';\n')
+(p/'conversion-audit.json').write_text(json.dumps({'fighterGaps':source_audit,'repaired':{'deidara_edo.downAttack':[41,43]},'stageNestedSequences':animated,'bgmReference':'assets/bgm/none.mp3','bgmProvided':False,'newFightersCertified':0},ensure_ascii=False,indent=2))
+
+s=game.read_text()
+# Preload/decode using Web Audio, avoid delayed or overlapping voices from
+# previous matches. Keep one source per scheduled event, with native offsets.
+replace("function playFile(path,volume=.5){if(muted||!path)return;let a=new Audio(window.assetUrl?window.assetUrl(path):path);a.volume=volume;a.play().catch(()=>{})}function play(name){playFile(sounds[name])}","""const audioCache=new Map(),activeAudio=new Set();let audioCtx=null,audioEpoch=0,matchLoading=false;
+function unlockAudio(){try{if(!audioCtx){const C=window.AudioContext||window.webkitAudioContext;if(C)audioCtx=new C()}if(audioCtx?.state==='suspended')audioCtx.resume().catch(()=>{})}catch{}}
+function stopAudio(){audioEpoch++;for(const a of activeAudio){try{if(a.stop)a.stop();else{a.pause();a.currentTime=0}}catch{}}activeAudio.clear()}
+function decodeAudio(path){
+ if(!audioCtx||!path)return Promise.resolve(null);
+ if(!audioCache.has(path)){
+  const url=window.assetUrl?window.assetUrl(path):path;
+  audioCache.set(path,fetch(url).then(r=>{if(!r.ok)throw Error('Audio '+r.status);return r.arrayBuffer()}).then(b=>audioCtx.decodeAudioData(b)).catch(()=>{audioCache.delete(path);return null}));
+ }
+ return audioCache.get(path);
+}
+function playFile(path,volume=.5){
+ if(muted||!path)return;
+ const epoch=audioEpoch;
+ if(audioCtx&&audioCtx.state==='running'){
+  decodeAudio(path).then(buf=>{
+   if(!buf||muted||epoch!==audioEpoch)return;
+   const a=audioCtx.createBufferSource(),gain=audioCtx.createGain();a.buffer=buf;gain.gain.value=volume;a.connect(gain);gain.connect(audioCtx.destination);activeAudio.add(a);a.onended=()=>{activeAudio.delete(a);a.disconnect();gain.disconnect()};a.start();
+  });return;
+ }
+ const a=new Audio(window.assetUrl?window.assetUrl(path):path);a.volume=volume;activeAudio.add(a);a.onended=a.onerror=()=>activeAudio.delete(a);a.play().catch(()=>activeAudio.delete(a));
+}
+function play(name){playFile(sounds[name])}""")
+replace("$('enter').onclick=()=>{","$('enter').onclick=()=>{unlockAudio();")
+replace("async function start(){if(loading)return;loading=true;","async function start(){if(loading)return;unlockAudio();stopAudio();loading=true;")
+# No redundant generic jump/landing sound if the source action already has an event.
+replace("p.t=0;p.soundCursor=0;play('jump')","p.t=0;p.soundCursor=0;if(!p.f.actions[p.anim]?.soundEvents?.length)play('jump')")
+replace("change(p,p.f.actions.land?'land':'idle');play('land')","change(p,p.f.actions.land?'land':'idle');if(!p.f.actions.land?.soundEvents?.length)play('land')")
+replace("$('back').onclick=()=>{playing=false;","$('back').onclick=()=>{stopAudio();playing=false;")
+replace("muted=!muted;$('sound').textContent","muted=!muted;if(muted)stopAudio();$('sound').textContent")
+# Start the most-used combat sounds decoding before the first attack.
+replace("players=[fighter(fs[0],230,1,loaded[0]),fighter(fs[1],570,-1,loaded[1])];","""players=[fighter(fs[0],230,1,loaded[0]),fighter(fs[1],570,-1,loaded[1])];
+ if(audioCtx){const common=new Set(Object.values(sounds));for(const f of fs){for(const k of ['attack','skill','super','dash','hurt'])for(const [,path] of f.actions[k]?.soundEvents||[])common.add(path)}for(const path of common)decodeAudio(path);}
+ camZoom=1;camCenter=400;""")
+# Keep camera interpolation independent of the render rate, retain original
+# foreground occlusion, and use the original baked background at full width.
+replace("function draw(){\n ctx.clearRect","function draw(dt=1/60){\n ctx.clearRect")
+replace("camZoom+=(want-camZoom)*.045;","camZoom+=(want-camZoom)*(1-Math.exp(-4*dt));")
+replace("camCenter+=(target-camCenter)*.08;","camCenter+=(target-camCenter)*(1-Math.exp(-7*dt));")
+replace("doubleTap.clear();draw();requestAnimationFrame","doubleTap.clear();draw(dt);requestAnimationFrame")
+# Add explicit status to the map preview and an animation audit link without changing roster navigation.
+replace("$('stage').onchange=()=>{$('stagePreview').src=(R.stages[+$('stage').value].preview||R.stages[+$('stage').value].image)};","""$('stage').onchange=()=>{const stage=R.stages[+$('stage').value];$('stagePreview').src=stage.preview||stage.image;const status=$('stageQuality');if(status)status.textContent=stage.sourceNestedFrames>2?'Cenário original • animação do cenário pendente':'Cenário original • composição estática';};""")
+game.write_text(s)
+h=html.read_text().replace('arcade5','arcade6')
+assert 'id="stagePreview"' in h
+# The preview image is inside the options grid; keep the new audit note outside the grid.
+h=h.replace('<p id="loadStatus"','<p id="stageQuality" aria-live="polite"></p><p class="quality-note">Conversão em revisão · <a href="conversion-audit.json" target="_blank" rel="noopener">estado técnico das animações</a></p><p id="loadStatus"')
+html.write_text(h)
+css.write_text(css.read_text()+'\n#stageQuality,.quality-note{font-size:11px;color:#bbc6da;margin:4px 8px}.quality-note a{color:#8de8ff}\n')
