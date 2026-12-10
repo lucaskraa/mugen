@@ -1,0 +1,33 @@
+name: Character packs
+on:
+  push:
+    branches: [anime-rebuild]
+    paths: ['.gitmodules', 'character-packs/**', '.github/workflows/character-packs.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+          persist-credentials: false
+      - name: Inventory MUGEN files without executing pack code
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import pathlib, os, collections
+          root = pathlib.Path('character-packs')
+          rows = ['# Character pack inventory', '', '| Pack | DEF | SFF | AIR | CMD | CNS | SND |', '|---|---:|---:|---:|---:|---:|---:|']
+          for d in sorted(root.iterdir()):
+              if not d.is_dir(): continue
+              files = [p for p in d.rglob('*') if p.is_file() and not p.is_symlink() and '.git' not in p.parts]
+              counts = collections.Counter(p.suffix.lower() for p in files)
+              rows.append('| ' + d.name + ' | ' + ' | '.join(str(counts[x]) for x in ('.def','.sff','.air','.cmd','.cns','.snd')) + ' |')
+          rows += ['', 'This is a file inventory, not a combat test.']
+          print('\n'.join(rows))
+          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as f: f.write('\n'.join(rows))
+          PY

@@ -1,0 +1,11 @@
+[submodule "character-packs/kid-goku"]
+	path = character-packs/kid-goku
+	url = https://github.com/pizzIA-dev/2D-Kid-Goku-Fighter---M.U.G.E.N..git
+
+[submodule "character-packs/naruto-hokage"]
+	path = character-packs/naruto-hokage
+	url = https://github.com/BillsLasa/2D-Naruto-Hokage-Fighter---M.U.G.E.N..git
+
+[submodule "character-packs/jojo"]
+	path = character-packs/jojo
+	url = https://github.com/amarimono-mugen/products.git
