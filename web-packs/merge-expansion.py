@@ -475,3 +475,45 @@ css.write_text(css.read_text()+'''
 @media(max-width:600px) and (orientation:portrait){#battle .touch{padding:9px 6px;gap:5px;flex-wrap:wrap}#battle .dpad{width:116px;height:116px}#battle .buttons{grid-template-columns:repeat(3,clamp(43px,14vw,58px));grid-template-rows:repeat(2,53px);gap:5px}.control-info{order:3;flex:1 0 100%;flex-direction:row;justify-content:center;min-height:24px}#commandStatus{min-height:0;max-width:none}.direction-control small{font-size:9px}#battle .buttons button img{width:23px;height:23px}#battle .buttons button span{font-size:8px}#battle canvas{max-height:none;height:auto;aspect-ratio:4/3}}
 @media(orientation:landscape) and (max-height:550px){#battle .touch{position:absolute;inset:auto 0 0;pointer-events:none;background:transparent;border:0;opacity:1;padding:6px max(10px,env(safe-area-inset-right)) 6px max(10px,env(safe-area-inset-left))}#battle .dpad,#battle .buttons{pointer-events:auto;opacity:.89}#battle .dpad{width:min(30dvh,112px);height:min(30dvh,112px)}#battle .buttons{grid-template-columns:repeat(3, min(15dvh,57px));grid-template-rows:repeat(2,min(15dvh,57px));gap:5px}#battle .buttons button img{width:24px;height:24px}#battle .buttons button span{font-size:8px}.control-info{align-self:flex-end;opacity:.9}.direction-control small{display:none}#battle .bar{top:0;bottom:auto;left:auto;right:0;transform:none}}
 ''')
+
+
+# Recover native frames directly from original SWF display lists. These
+# lossless assets are checked against their extraction hashes at build time.
+import base64, hashlib
+native=json.loads((pathlib.Path(__file__).parent/'recovered-timelines.json').read_text())
+r=json.loads((p/'roster.json').read_text())
+audit=json.loads((p/'conversion-audit.json').read_text())
+for id,pack in native.items():
+ f=next(f for f in r['fighters'] if f['id']==id)
+ raw=base64.b64decode(pack['data'],validate=True)
+ assert hashlib.sha256(raw).hexdigest()==pack['sha'], id+' recovered atlas checksum'
+ asset='assets/fighters/'+id+'-recovered.webp'
+ (p/asset).write_bytes(raw)
+ f['recoveredAtlas']=asset
+ f['recoveredStart']=len(f['rects'])
+ f['rects']+=pack['rects']
+ seq=[[i if i>=0 else f['recoveredStart']-i-1,n/f['sourceFPS']] for i,n in pack['frames']]
+ action='downSuper' if id=='chrollo' else 'dash'
+ if action=='dash':
+  f['actions'][action]={'label':'瞬步','frames':seq,'soundEvents':[],'sourceFrameCount':20}
+  assert sum(n for _,n in pack['frames'])==20
+ else:
+  assert round(sum(t for _,t in f['actions'][action]['frames'])*f['sourceFPS'])==240
+  f['actions'][action]['frames']+=seq
+  f['actions'][action]['sourceFrameCount']=303
+  assert round(sum(t for _,t in f['actions'][action]['frames'])*f['sourceFPS'])==303
+  f['review']['knownAudioGaps']={action:[242,273,300]}
+ f['review']['knownTimelineGaps'].pop(action,None)
+ audit['fighterGaps'].get(id,{}).pop(action,None)
+ audit['repaired'][id+'.'+action]=[0,20] if action=='dash' else [240,303]
+audit['scope']='Native display-list frame recovery only; original ActionScript and remaining sound events are pending.'
+(p/'roster.json').write_text(json.dumps(r,ensure_ascii=False))
+(p/'roster.js').write_text('window.ROSTER='+json.dumps(r,ensure_ascii=False)+';\n')
+(p/'conversion-audit.json').write_text(json.dumps(audit,ensure_ascii=False,indent=2))
+s=game.read_text()
+replace("let loaded=await Promise.all([...fs.map(f=>load(f.atlas)),load(R.stages[+$('stage').value].image)]);","let loaded=await Promise.all([...fs.map(f=>load(f.atlas)),load(R.stages[+$('stage').value].image),...fs.map(f=>f.recoveredAtlas?load(f.recoveredAtlas):Promise.resolve(null))]);")
+replace("players=[fighter(fs[0],230,1,loaded[0]),fighter(fs[1],570,-1,loaded[1])];","players=[fighter(fs[0],230,1,loaded[0]),fighter(fs[1],570,-1,loaded[1])];players.forEach((p,i)=>p.recoveredIm=loaded[3+i]);")
+replace("return p.f.rects[ix];","p.frameImage=ix>= (p.f.recoveredStart??Infinity)?p.recoveredIm:p.im;return p.f.rects[ix];")
+replace("ctx.drawImage(p.im,x,y,w,h,ox,oy-p.f.foot,w,h);","ctx.drawImage(p.frameImage||p.im,x,y,w,h,ox,oy-p.f.foot,w,h);")
+game.write_text(s)
+html.write_text(html.read_text().replace('arcade8','arcade9'))
