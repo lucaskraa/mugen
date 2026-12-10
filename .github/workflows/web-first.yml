@@ -1,4 +1,4 @@
-name: Publish native Jump Mugen quality revision
+name: Publish Jump Mugen expanded quality revision
 on:
   push:
     branches: [main]
@@ -39,6 +39,15 @@ jobs:
           unzip -oq "$RUNNER_TEMP/quality.zip" -d "$RUNNER_TEMP/site"
           node --check "$RUNNER_TEMP/site/game.js"
           node web-packs/validate-quality.cjs "$RUNNER_TEMP/site"
+      - name: Add exact native-timing expansion bundle
+        run: |
+          cat web-packs/expansion/expand-*.bin > "$RUNNER_TEMP/expansion.zip"
+          echo "97f9412efc4b3f92f9c701d1aac31ea7b7470cce165a30cec8717358f40da44b  $RUNNER_TEMP/expansion.zip" | sha256sum -c -
+          unzip -tq "$RUNNER_TEMP/expansion.zip"
+          unzip -oq "$RUNNER_TEMP/expansion.zip" -d "$RUNNER_TEMP/site"
+          python3 web-packs/merge-expansion.py "$RUNNER_TEMP/site"
+          node web-packs/validate-quality.cjs "$RUNNER_TEMP/site" 19
+          node --check "$RUNNER_TEMP/site/game.js"
       - name: Verify actual combat and controls
         run: |
           npm install --prefix "$RUNNER_TEMP/browser-test" playwright
