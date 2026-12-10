@@ -31,7 +31,8 @@
         "Vegeta",
         "Piccolo"
       ],
-      "source": "https://www.mugendb.com/p/dragon-ball.html"
+      "source": "https://mugenfreeforall.com/collections/page/177-characters-jus/",
+      "note": "Candidate source; archive, combat compatibility and redistribution not verified"
     },
     {
       "series": "Naruto",
@@ -40,7 +41,8 @@
         "Sasuke",
         "Kakashi"
       ],
-      "source": "https://www.mugendb.com/p/anime.html"
+      "source": "https://www.mugendb.com/p/naruto.html",
+      "note": "Candidate source; archive, combat compatibility and redistribution not verified"
     },
     {
       "series": "Black Clover",
@@ -48,7 +50,8 @@
         "Asta",
         "Yuno"
       ],
-      "source": "https://www.youtube.com/watch?v=0bSeG8uEnfQ"
+      "source": "https://www.youtube.com/watch?v=hxCQO2Zw4zw",
+      "note": "Candidate source; archive, combat compatibility and redistribution not verified"
     },
     {
       "series": "Fullmetal Alchemist",
@@ -56,15 +59,16 @@
         "Edward Elric",
         "Alphonse Elric"
       ],
-      "source": "https://www.mugendb.com/2021/06/edward-elric-blackjudai.html"
+      "source": "https://www.mugendb.com/p/anime.html",
+      "note": "Candidate source; archive, combat compatibility and redistribution not verified"
     },
     {
       "series": "Evangelion",
       "targets": [
         "EVA-01"
       ],
-      "source": "https://uu.getuploader.com/zzzz_mugen_char/download/31",
-      "note": "Exact fighter and archive unverified"
+      "source": "https://mugenfreeforall.com/topic/48432-neon-genesis-evangelion/",
+      "note": "Candidate source; archive, combat compatibility and redistribution not verified"
     },
     {
       "series": "One Piece",
@@ -73,7 +77,8 @@
         "Zoro",
         "Sanji"
       ],
-      "source": "https://www.mugendb.com/p/anime.html"
+      "source": "https://www.mugendb.com/p/one-piece.html",
+      "note": "Candidate source; archive, combat compatibility and redistribution not verified"
     },
     {
       "series": "One Punch Man",
@@ -81,7 +86,73 @@
         "Saitama",
         "Genos"
       ],
-      "source": "https://www.mugendb.com/2026/09/saitama-stardust-damaylor.html"
+      "source": "https://www.mugendb.com/p/anime.html",
+      "note": "Candidate source; archive, combat compatibility and redistribution not verified"
+    },
+    {
+      "series": "Shaman King",
+      "targets": [
+        "Yoh Asakura",
+        "Hao Asakura"
+      ],
+      "source": "https://mugenfreeforall.com/topic/25825-shaman-king-hao-asakura-os-spirit-of-fire/",
+      "note": "Hao listing only; Yoh still to locate"
+    }
+  ],
+  "stages": [
+    {
+      "source": "https://www.mugendb.com/p/stages.html",
+      "targets": [
+        "Planet Namek",
+        "One Piece stages"
+      ],
+      "redistribution": "unverified"
+    },
+    {
+      "source": "https://dgmugen.com.br/stages/",
+      "targets": [
+        "Naruto-inspired stages"
+      ],
+      "redistribution": "unverified"
+    },
+    {
+      "source": "https://mugenfreeforall.com/forum/131-stages/",
+      "targets": [
+        "complete stage packs"
+      ],
+      "redistribution": "unverified"
+    }
+  ],
+  "audio": [
+    {
+      "title": "Fast fight / battle music",
+      "creator": "Ville Nousiainen",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/fast-fight-battle-music",
+      "file": "https://opengameart.org/sites/default/files/fight.ogg",
+      "download_verified": false
+    },
+    {
+      "title": "Fast fight / battle music (looped)",
+      "creator": "XCVG / Ville Nousiainen",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/fast-fight-battle-music-looped"
+    },
+    {
+      "title": "Battle Sound Effects",
+      "creator": "artisticdude",
+      "license": "CC0 option",
+      "source": "https://opengameart.org/content/battle-sound-effects"
+    },
+    {
+      "title": "37 hits/punches",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/37-hitspunches"
+    },
+    {
+      "title": "Free Music Pack",
+      "source": "https://opengameart.org/content/free-music-pack",
+      "license": "verify individual terms"
     }
   ]
 }
