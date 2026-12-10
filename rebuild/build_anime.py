@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """Build the browser edition, using pinned original character repositories.
 Only pack metadata is published; the browser downloads fighters from the creators."""
-import json, pathlib, re, shutil, subprocess, sys
+import json, pathlib, re, shutil, subprocess, sys, urllib.request, urllib.parse
 ROOT=pathlib.Path(sys.argv[1]).resolve()
 ENGINE=pathlib.Path(sys.argv[2]).resolve()
 SOURCES=pathlib.Path(sys.argv[3]).resolve()
 CONTENT=ENGINE/"content"
 WEB=ENGINE/"web"
 SPECS=[
- ("goku","Kid Goku","Dragon Ball","goku","","Kid_Goku.def"),
+ ("goku","Son Goku","Dragon Ball","dbz","chars/songoku","songoku.def"),
  ("naruto","Naruto Hokage","Naruto","naruto","","Naruto Nanadaime.def"),
  ("jonathan","Jonathan Joestar","JoJo","jojo","jonathan_asb","jonathan_asb.def"),
  ("jolyne","Jolyne Cujoh","JoJo","jojo","jolyne_asb","jolyne_asb.def"),
@@ -20,9 +20,12 @@ SPECS=[
  ("diavolo","Diavolo","JoJo","jojo","diavolo_daibouken",""),
  ("fugo","Pannacotta Fugo","JoJo","jojo","fugo",""),
  ("zeppeli","Will A. Zeppeli","JoJo","jojo","zeppeli",""),
+ ("vegeta","Vegeta","Dragon Ball","dbz","chars/Vegeta","Vegeta.def"),
+ ("piccolo","Piccolo","Dragon Ball","dbz","chars/piccolo","piccolo.def"),
+ ("kidgoku","Kid Goku","Dragon Ball","dbz","chars/kid goku","kid goku.def"),
 ]
 REPOS={
- "goku":("pizzIA-dev/2D-Kid-Goku-Fighter---M.U.G.E.N.","4f1eb68d06ebc4f58004577825a176ecd3aa59fb"),
+ "dbz":("FightingGameEngine/Assets","680d198c25879818cabea45555eafab15a551baa"),
  "naruto":("BillsLasa/2D-Naruto-Hokage-Fighter---M.U.G.E.N.","0ec89010d7e1a02205418070d9cc4be5710d7344"),
  "jojo":("amarimono-mugen/products","7951fc472705de6ab32b976798bf8f3f3c9c6736")
 }
@@ -62,7 +65,9 @@ def inspect(spec, roots):
             elif key=="stcommon" and val.lower() in ("common1.cns","common1.cns.zss"): continue
             elif key=="ai": continue
             else: missing.append(val)
-        if missing: continue
+        if missing:
+            print("Missing references for",name,missing)
+            continue
         for k,p in allfiles.items():
             if p.suffix.lower() in {".def",".cns",".cmd",".air",".sff",".snd",".act",".zss",".st",".txt",".fnt",".png",".wav",".ogg",".mp3"}: wanted.add(k)
         files=[]
@@ -75,7 +80,30 @@ def inspect(spec, roots):
         repo,ref=REPOS[source]
         return {"id":id,"name":name,"anime":anime,"repo":repo,"ref":ref,"definition":definition.name,"files":files,"size":size}
     raise ValueError("no complete character DEF")
-roots={k:clone(k,*v) for k,v in REPOS.items()}
+def download_dbz(repo, ref):
+    dst=SOURCES/"dbz"
+    dst.mkdir(parents=True,exist_ok=True)
+    base="https://raw.githubusercontent.com/"+repo+"/"+ref+"/"
+    with urllib.request.urlopen(base+"manifest.json",timeout=60) as resp:
+        manifest=json.load(resp)
+    ids={"songoku","Vegeta","piccolo","kid goku"}
+    for c in manifest["characters"]:
+        if c["source"]!="chars" or c["id"] not in ids: continue
+        for f in c["files"]:
+            rel=pathlib.PurePosixPath("chars",c["id"],f)
+            if ".." in rel.parts or rel.is_absolute(): raise ValueError("unsafe source path")
+            out=dst.joinpath(*rel.parts)
+            out.parent.mkdir(parents=True,exist_ok=True)
+            url=base+"/".join(urllib.parse.quote(x,safe="") for x in rel.parts)
+            try:
+                with urllib.request.urlopen(url,timeout=90) as resp:
+                    data=resp.read(64*1024*1024+1)
+                    if len(data)>64*1024*1024: raise ValueError("asset too large")
+                out.write_bytes(data)
+            except Exception as e:
+                print("Missing source",rel,e)
+    return dst
+roots={k:(download_dbz(*v) if k=="dbz" else clone(k,*v)) for k,v in REPOS.items()}
 packs=[]; failures=[]
 for spec in SPECS:
     try: packs.append(inspect(spec,roots))
