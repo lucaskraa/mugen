@@ -1,0 +1,23 @@
+{
+  "path": "assets/effect.swf",
+  "apkPath": "assets/assets/effect.swf",
+  "bytes": 11727976,
+  "sha256": "d33f00d3cce2320838d006d8a146a7bdc5dc3e16fd4a883e8384c409d43eb0d1",
+  "swfVersion": 15,
+  "bitmapTags": 481,
+  "spriteTags": 71,
+  "soundTags": 30,
+  "exportedSymbols": 88,
+  "examples": {
+    "fire": "XG_fire",
+    "ice": "XG_ice",
+    "lightning": "XG_leidian",
+    "slash": "XG_kan",
+    "landing": "XG_luodi",
+    "jump": "XG_jump",
+    "dash": "XG_xdash",
+    "impact": "XG_hitfloor",
+    "rush": "XG_rush"
+  },
+  "combatTested": false
+}

@@ -1,0 +1,2 @@
+# Shared effect.swf
+Original attachment validated by SWF decompression and tag traversal: 481 lossless bitmap definitions, 71 sprites, 30 sound tags, 88 exported symbols. The separate local importer verifies exact SHA-256 and persists assets/effect.swf; it survives reimport of the original fighter ZIP. Bitmap preview uses the existing decoder. The binary remains in the user's supplied attachment, not the public repository. No ActionScript execution or combat mapping is claimed.
