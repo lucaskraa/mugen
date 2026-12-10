@@ -393,3 +393,85 @@ replace("if(!playing){playing=true;last=performance.now();","last=performance.no
 replace("if(playing&&['a','d'","if(playing&&!paused&&!loading&&['a','d'")
 game.write_text(s)
 html.write_text(html.read_text().replace('arcade6','arcade7'))
+
+
+# Input responsiveness and arcade control revision, using only existing art.
+s=game.read_text()
+replace("function attack(p,k,dir){","""const incompleteMoves={gaara:{skill:'downSkill'},byakuya:{super:'upSuper'}};
+function commandNotice(p,message){if(p===players[0]){$('commandStatus').textContent=message;p.noticeUntil=performance.now()+2500}}
+function attack(p,k,dir){""")
+replace("if(!p.f.actions[a])return;\n const cost=k==='i'?45:k==='u'?12:0;if(p.energy<cost)return;","""if(!p.f.actions[a]){commandNotice(p,'Golpe indisponível');return}
+ const requested=a,alt=incompleteMoves[p.f.id]?.[a];
+ if(alt&&p.f.actions[alt])a=alt;
+ const frames=p.f.actions[a].frames;
+ if(new Set(frames.map(f=>f[0])).size<2){commandNotice(p,'Animação ainda não convertida');return}
+ const cost=k==='i'?45:k==='u'?12:0;
+ if(p.energy+1e-6<cost){commandNotice(p,'Energia insuficiente: '+cost);return}
+ if(alt&&a!==requested)commandNotice(p,'Variante original temporária');else commandNotice(p,k==='i'?'SUPER':k==='u'?'ESPECIAL':'ATAQUE');""")
+replace("if(p.lock>0){if(c.attack&&p.lock<=.35)p.buffer={attack:c.attack,variant:c.variant};return}","if(p.lock>0){if(c.attack){p.buffer={attack:c.attack,variant:c.variant};if(p.lock>.35)commandNotice(p,'Comando registrado')}return}")
+# Source markerless extended sprites should hit during the visible active
+# portion, not only at an arbitrary percentage of the animation.
+replace("return {native:count>0,overlap,window,count,visibleOverlap,close};","""const reach=(p.dir>0?Math.max(ax,bx)-p.x:p.x-Math.min(ax,bx));
+ const idleReach=Math.max(18,p.f.rects[p.f.actions.idle.frames[0][0]][2]*p.scale*.65);
+ return {native:count>0,overlap,window,count,visibleOverlap,close,extended:reach>idleReach+12};""")
+replace("const overlap=g.native?g.overlap:due&&front&&gap<m[1]&&(g.visibleOverlap||g.close);","""const overlap=g.native?g.overlap:front&&(
+ (g.visibleOverlap&&g.extended&&p.t>=1/p.f.sourceFPS)||
+ (due&&gap<m[1]&&(g.visibleOverlap||g.close))
+ );""")
+# Preserve the ability to hit with a command made after direction is released
+# between display/simulation frames. Each attack button records its own variant.
+replace("const keys=new Set(),pressed=new Set(),assets=new Map(),assetLoads=new Map(),lastTap=new Map(),doubleTap=new Set();","const keys=new Set(),pressed=new Set(),assets=new Map(),assetLoads=new Map(),lastTap=new Map(),doubleTap=new Set(),attackVariants=new Map();")
+replace("if(!keys.has(k)){pressed.add(k);if(['a','d','arrowleft','arrowright'].includes(k))","if(!keys.has(k)){pressed.add(k);if(['j','u','i','1','2','3'].includes(k)){const p1=['j','u','i'].includes(k);attackVariants.set(k,keys.has(p1?'w':'arrowup')?1:keys.has(p1?'s':'arrowdown')?-1:0)}if(['a','d','arrowleft','arrowright'].includes(k))")
+replace("return{move,dash,variant:keys.has(a[2])?1:keys.has(a[3])?-1:0,attack:pressed.has(a[6])?'i':pressed.has(a[5])?'u':pressed.has(a[4])?'j':null,jump:pressed.has(a[7]),guard:keys.has(a[8])}","const ak=[a[6],a[5],a[4]].find(k=>pressed.has(k));return{move,dash,variant:ak?(attackVariants.get(ak)??0):keys.has(a[2])?1:keys.has(a[3])?-1:0,attack:ak===a[6]?'i':ak===a[5]?'u':ak===a[4]?'j':null,jump:pressed.has(a[7]),guard:keys.has(a[8])}")
+replace("document.querySelectorAll('[data-key]').forEach(b=>{let k=b.dataset.key;b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);down(k);b.classList.add('held')};const stop=()=>{up(k);b.classList.remove('held')};b.onpointerup=stop;b.onpointercancel=stop;b.onlostpointercapture=stop});","""const touchKeys=new Map();
+function touchSet(id,next){const old=touchKeys.get(id);if(old===next)return;if(old){touchKeys.delete(id);if(![...touchKeys.values()].includes(old))up(old)}if(next){touchKeys.set(id,next);down(next)}document.querySelectorAll('[data-key]').forEach(b=>b.classList.toggle('held',[...touchKeys.values()].includes(b.dataset.key)))}
+function clearTouch(){touchKeys.clear();keys.clear();pressed.clear();doubleTap.clear();attackVariants.clear();document.querySelectorAll('.held').forEach(b=>b.classList.remove('held'))}
+const pad=document.querySelector('.dpad');
+function padKey(e){const r=pad.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;if(Math.hypot(x,y)<.12)return null;return Math.abs(x)>Math.abs(y)?(x>0?'d':'a'):(y>0?'s':'w')}
+pad.addEventListener('pointerdown',e=>{e.preventDefault();pad.setPointerCapture(e.pointerId);touchSet(e.pointerId,padKey(e))});
+pad.addEventListener('pointermove',e=>{if(pad.hasPointerCapture(e.pointerId))touchSet(e.pointerId,padKey(e))});
+for(const event of ['pointerup','pointercancel','lostpointercapture'])pad.addEventListener(event,e=>touchSet(e.pointerId,null));
+document.querySelectorAll('.buttons [data-key]').forEach(b=>{b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);touchSet(e.pointerId,b.dataset.key)};for(const event of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(event,e=>touchSet(e.pointerId,null))});
+window.addEventListener('blur',clearTouch);document.addEventListener('visibilitychange',()=>{if(document.hidden)clearTouch()});""")
+replace("if(players.length===2)draw(elapsed);","""if(players.length===2){
+ draw(elapsed);
+ const p=players[0],energy=$('touchEnergy'),skillBtn=document.querySelector('[data-key="u"]'),superBtn=document.querySelector('[data-key="i"]');
+ energy.textContent=Math.floor(p.energy)+' / 100';energy.style.setProperty('--energy',p.energy+'%');
+ skillBtn.classList.toggle('low-energy',p.energy<12);superBtn.classList.toggle('low-energy',p.energy<45);
+ if(p.noticeUntil&&performance.now()>p.noticeUntil){$('commandStatus').textContent='';p.noticeUntil=0}
+ }""")
+replace("$('pause').onclick=()=>{paused=!paused;","$('pause').onclick=()=>{clearTouch();paused=!paused;")
+replace("$('back').onclick=()=>{stopAudio();","$('back').onclick=()=>{clearTouch();stopAudio();")
+replace("async function start(){if(loading)return;unlockAudio();","async function start(){if(loading)return;clearTouch();$('commandStatus').textContent='';unlockAudio();")
+game.write_text(s)
+h=html.read_text().replace('arcade7','arcade8')
+start=h.index('<div class="touch">');end=h.index('<p class="note">P2:',start)
+h=h[:start]+'''<div class="touch"><div class="direction-control"><small>MOVIMENTO</small><div class="dpad" aria-label="Direcional"><button data-key="w" aria-label="Cima">▲</button><button data-key="a" aria-label="Esquerda">◀</button><button data-key="s" aria-label="Baixo">▼</button><button data-key="d" aria-label="Direita">▶</button><span class="pad-center" aria-hidden="true"></span></div></div><div class="control-info"><small>ENERGIA P1</small><div id="touchEnergy">100 / 100</div><div id="commandStatus" aria-live="polite"></div></div><div class="buttons" aria-label="Comandos de combate"><button data-key="k" class="utility" aria-label="Pular"><img src="assets/native-ui/jump_png.png" alt=""><span>PULO</span></button><button data-key="shift" class="dash utility" aria-label="Dash"><img src="assets/native-ui/dash_png.png" alt=""><span>DASH</span></button><button data-key="l" class="guard utility" aria-label="Defender"><span>DEF</span></button><button data-key="j" class="action basic" aria-label="Ataque"><img src="assets/native-ui/attack_png.png" alt=""><span>ATAQUE</span></button><button data-key="u" class="action skill" aria-label="Especial"><img src="assets/native-ui/skill_png.png" alt=""><span>ESPECIAL</span></button><button data-key="i" class="action super" aria-label="Super"><img src="assets/native-ui/spskill_png.png" alt=""><span>SUPER</span></button></div></div>'''+h[end:]
+h=h.replace('J ataque • U especial • I super • W/S variações','J ataque • U especial (12 de energia) • I super (45 de energia) • W/S + golpe: variações')
+html.write_text(h)
+css.write_text(css.read_text()+'''
+/* Mobile fight deck, large labeled targets with consistent geometry. */
+#battle .touch{box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:10px;background:linear-gradient(180deg,#11172b,#070912);border-top:1px solid #34415d;padding:12px 16px;max-width:none;margin:0;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.direction-control{display:flex;flex-direction:column;align-items:center;gap:5px;flex:none}
+.direction-control small,.control-info small{font:700 10px Arial;letter-spacing:1.4px;color:#b3bed4}
+#battle .dpad{position:relative;width:132px;height:132px;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);gap:2px;background:#0b101e;border:1px solid #46546d;border-radius:20px;padding:4px;touch-action:none}
+#battle .dpad button{width:100%;height:100%;min-height:0;border:1px solid #536481;border-radius:9px;background:linear-gradient(#2d3c54,#161f31);color:#eef7ff;font-size:19px;box-shadow:0 2px #070a12;padding:0}
+#battle .dpad button.held{background:#2b6f99;box-shadow:0 0 8px #58b9f8}
+.pad-center{grid-row:2;grid-column:2;background:#202b40;border:1px solid #45536a;border-radius:50%;margin:5px}
+#battle .buttons{display:grid;grid-template-columns:repeat(3,64px);grid-template-rows:repeat(2,62px);gap:8px;max-width:none;flex:none;touch-action:none}
+#battle .buttons button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:100%;height:100%;min-height:0;padding:4px 2px;border-radius:15px;border:1px solid #63718c;background:linear-gradient(#303a4e,#151c2a);box-shadow:0 3px 0 #080c17;touch-action:none;color:white;filter:none;transform:none}
+#battle .buttons button img{width:29px;height:29px;object-fit:contain;padding:0}
+#battle .buttons button span{font:900 9px Arial;letter-spacing:.3px;text-shadow:0 1px #000}
+#battle .buttons .basic{background:linear-gradient(#355d8a,#152a4a);border-color:#75a7df}
+#battle .buttons .skill{background:linear-gradient(#236f62,#12392f);border-color:#63ceb0}
+#battle .buttons .super{background:linear-gradient(#965125,#4c2615);border-color:#e8b16b}
+#battle .buttons .guard{background:linear-gradient(#63415f,#302437);border-color:#c89abf;box-shadow:0 3px #080c17}
+#battle .buttons button.held{transform:translateY(2px);box-shadow:0 0 0 2px #fff8 inset;filter:brightness(1.35)}
+#battle .buttons .low-energy{opacity:.48}
+.control-info{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:90px}
+#touchEnergy{position:relative;isolation:isolate;min-width:90px;text-align:center;padding:5px;border:1px solid #5489b5;border-radius:5px;background:#0c1425;font:700 12px Arial;overflow:hidden}
+#touchEnergy:before{content:'';position:absolute;inset:0 auto 0 0;width:var(--energy,100%);background:#21668b;z-index:-1}
+#commandStatus{font-size:10px;color:#e4d1a9;text-align:center;min-height:25px;max-width:130px}
+@media(max-width:600px) and (orientation:portrait){#battle .touch{padding:9px 6px;gap:5px;flex-wrap:wrap}#battle .dpad{width:116px;height:116px}#battle .buttons{grid-template-columns:repeat(3,clamp(43px,14vw,58px));grid-template-rows:repeat(2,53px);gap:5px}.control-info{order:3;flex:1 0 100%;flex-direction:row;justify-content:center;min-height:24px}#commandStatus{min-height:0;max-width:none}.direction-control small{font-size:9px}#battle .buttons button img{width:23px;height:23px}#battle .buttons button span{font-size:8px}#battle canvas{max-height:none;height:auto;aspect-ratio:4/3}}
+@media(orientation:landscape) and (max-height:550px){#battle .touch{position:absolute;inset:auto 0 0;pointer-events:none;background:transparent;border:0;opacity:1;padding:6px max(10px,env(safe-area-inset-right)) 6px max(10px,env(safe-area-inset-left))}#battle .dpad,#battle .buttons{pointer-events:auto;opacity:.89}#battle .dpad{width:min(30dvh,112px);height:min(30dvh,112px)}#battle .buttons{grid-template-columns:repeat(3, min(15dvh,57px));grid-template-rows:repeat(2,min(15dvh,57px));gap:5px}#battle .buttons button img{width:24px;height:24px}#battle .buttons button span{font-size:8px}.control-info{align-self:flex-end;opacity:.9}.direction-control small{display:none}#battle .bar{top:0;bottom:auto;left:auto;right:0;transform:none}}
+''')
