@@ -44,6 +44,34 @@ await page.waitForFunction(()=>{const p=__game.players[0];return p.anim==='super
 await page.waitForFunction(()=>__game.players[0].lock===0,null,{timeout:12000});
 await page.locator('#back').click();
 console.log('PASS shared atlas and full original dash/super duration');
+
+// Markerless one-frame special must not magically damage a distant opponent.
+const gaara=await page.evaluate(()=>ROSTER.fighters.findIndex(f=>f.id==='gaara'));
+await page.locator('#p1slot').click();await page.locator('.fighter').nth(gaara).click();
+await page.locator('#p2slot').click();await page.locator('.fighter').nth(0).click();
+await page.locator('#mode').selectOption('local');await page.locator('#start').click();
+await page.waitForFunction(()=>__game.players.length===2&&__game.players[0].f.id==='gaara');
+await page.evaluate(()=>{let [p,q]=__game.players;p.x=200;q.x=360;p.energy=100});
+await page.keyboard.press('u');
+await page.waitForFunction(()=>__game.players[0].attackKey==='skill');
+await page.waitForFunction(()=>__game.players[0].lock===0);
+assert.equal(await page.evaluate(()=>__game.players[1].hp),1000,'invisible ranged damage');
+await page.locator('#back').click();
+// Attack pressed during a dash must be queued and play only after dash recovery.
+await page.locator('#p1slot').click();await page.locator('.fighter').nth(0).click();
+await page.locator('#p2slot').click();await page.locator('.fighter').nth(1).click();
+await page.locator('#mode').selectOption('training');await page.locator('#start').click();
+await page.waitForFunction(()=>__game.players.length===2&&__game.players[0].f.id==='ace');
+await page.evaluate(()=>{let [p,q]=__game.players;p.x=150;q.x=700});
+await page.keyboard.press('Shift');
+await page.waitForFunction(()=>__game.players[0].dashTime>0);
+await page.keyboard.press('u');
+await page.waitForFunction(()=>__game.players[0].buffer?.attack==='u');
+assert.equal(await page.evaluate(()=>__game.players[0].attackKey),null);
+await page.waitForFunction(()=>__game.players[0].dashTime===0&&__game.players[0].attackKey==='skill',null,{timeout:3000});
+await page.waitForFunction(()=>__game.players[0].lock===0,null,{timeout:12000});
+await page.locator('#back').click();
+console.log('PASS no invisible ranged damage and buffered special after native dash');
 const mobile=await browser.newPage({viewport:{width:390,height:780},isMobile:true,hasTouch:true});mobile.on('pageerror',e=>errors.push(String(e)));await mobile.goto('http://127.0.0.1:8765/');await mobile.locator('#enter').tap();await mobile.locator('#mode').selectOption('training');await mobile.locator('#start').tap();await mobile.waitForFunction(()=>__game.players.length===2);
 await mobile.evaluate(()=>{let [p,q]=__game.players;p.x=180;q.x=670;p.y=q.y=535;p.vy=q.vy=0;});
 await mobile.locator('[data-key="shift"]').tap();
