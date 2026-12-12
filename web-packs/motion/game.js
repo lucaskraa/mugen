@@ -1154,7 +1154,11 @@
         danger &&
         Math.random() < [0.12, 0.3, 0.48, 0.64][level];
       aiIntent = {
-        move: guard ? 0 : dist > 52 ? direction : 0,
+        move: guard
+          ? 0
+          : dist > pushRadius(p) + pushRadius(q) + 0.5
+            ? direction
+            : 0,
         dash: dist > 285 && !p.lock && Math.random() < 0.38 ? direction : 0,
         variant: Math.random() < 0.24 ? (Math.random() < 0.5 ? 1 : -1) : 0,
         attack: guard
@@ -1277,6 +1281,23 @@
     }
     return { areas, count, window, overlap: areas.some(intersects) };
   }
+  // Short fighters should not be separated by an adult-sized body.
+  // Cap the radius at the previous value to keep existing reach intact.
+  function pushRadius(p) {
+    return Math.min(22.5, p.f.height * p.scale * 0.25);
+  }
+  function separate(p, q) {
+    const gap = pushRadius(p) + pushRadius(q);
+    if (Math.abs(p.x - q.x) >= gap || Math.abs(p.y - q.y) >= 60) return;
+    const half = gap / 2;
+    const center = Math.max(
+      30 + half,
+      Math.min(W - 30 - half, (p.x + q.x) / 2),
+    );
+    const side = p.x <= q.x ? 1 : -1;
+    p.x = center - side * half;
+    q.x = center + side * half;
+  }
   function hurtbox(q) {
     const idle = q.f.rects[q.f.actions.idle.frames[0][0]];
     const w = Math.max(8, Math.min(18, idle[2] * 0.46) * q.scale);
@@ -1293,7 +1314,8 @@
     ctx.lineWidth = 1.5;
     players.forEach((p, i) => {
       outline(hurtbox(p), "#45eaff");
-      outline([p.x - 22.5, p.y - 60, p.x + 22.5, p.y], "#ffde61");
+      const radius = pushRadius(p);
+      outline([p.x - radius, p.y - 60, p.x + radius, p.y], "#ffde61");
       if (p.attackKey)
         hitGeometry(p, players[1 - i]).areas.forEach((b) =>
           outline(b, "#ff395f"),
@@ -1311,7 +1333,7 @@
       const step = Math.min(
         p.walkIn,
         dt * 108,
-        Math.max(0, (q.x - p.x) * p.dir - 45),
+        Math.max(0, (q.x - p.x) * p.dir - pushRadius(p) - pushRadius(q)),
       );
       p.x += p.dir * step;
       p.walkIn -= step;
@@ -1691,12 +1713,7 @@
     else control(q, { guard: $("dummy").value === "guard" }, dt);
     tick(p, q, dt);
     tick(q, p, dt);
-    if (Math.abs(p.x - q.x) < 45 && Math.abs(p.y - q.y) < 60) {
-      const c = Math.max(52.5, Math.min(W - 52.5, (p.x + q.x) / 2)),
-        side = p.x <= q.x ? 1 : -1;
-      p.x = c - side * 22.5;
-      q.x = c + side * 22.5;
-    }
+    separate(p, q);
     if (mode !== "training") clock = Math.max(0, clock - dt);
     flash = Math.max(0, flash - dt);
     for (const v of vfx) v.age += dt;

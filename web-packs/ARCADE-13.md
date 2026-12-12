@@ -25,3 +25,7 @@ Base auditada em 12/12/2026, main a417ae5. O HTML de produção correspondia ao 
 - Byakuya, Goku, Ichigo, Naruto e Aizen têm registro transform sem mapeamento completo de destino, comandos, voz e retorno. O rótulo isolado não habilita um botão. Nenhuma transformação, assistência ou invocação nova foi liberada.
 - Ainda faltam entidades independentes para projéteis controlados por ActionScript, animações aninhadas de cenários, análise visual dos efeitos originais, seleção circular, equipes, sobrevivência e campanha. Não há medição sustentada de 60 FPS em Android.
 - As faixas inclusas são alternativas do projeto. Não foram incorporadas músicas comerciais de anime.
+
+### Ajuste de aproximação
+
+No ensaio adicional de 1.350 ataques contra Chopper, Goku e Crocodile, nos dois sentidos, a separação fixa de 45 unidades deixava 22 golpes fora de alcance. A nova meia largura da caixa de empurrão é o menor valor entre 22,5 e 25% da altura renderizada. A regra é aplicada também à aproximação da CPU, ao passo do combo e à visualização do treino. Com as caixas encostadas, houve 1.346 acertos e quatro golpes altos sem contato. O especial inferior e o super superior de Ichigo passam acima de Chopper dos dois lados. Todos os golpes devolveram o controle. Essa regra é uma adaptação web.

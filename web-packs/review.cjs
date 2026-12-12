@@ -8,7 +8,7 @@ const { chromium } = require("playwright"),
       const response = await route.fetch();
       const body = (await response.text()).replace(
         "window.__game = {",
-        "window.__game = {fighter,control,tick,animationFrame,drawFighter,",
+        "window.__game = {fighter,control,tick,animationFrame,drawFighter,separate,",
       );
       await route.fulfill({ response, body });
     });
@@ -16,7 +16,8 @@ const { chromium } = require("playwright"),
     await page.click("#enter");
     await page.click("#sound");
     const results = await page.evaluate(async () => {
-      const { fighter, control, tick, animationFrame, drawFighter } = __game,
+      const { fighter, control, tick, animationFrame, drawFighter, separate } =
+          __game,
         dt = 1 / 60;
       const result = [];
       const context = document.createElement("canvas").getContext("2d");
@@ -127,6 +128,36 @@ const { chromium } = require("playwright"),
           }
         }
         [p, q] = pair();
+        // Test at true pushbox contact from both sides. Two high moves
+        // pass over Chopper and must not be made to hit by proximity.
+        for (const target of ROSTER.fighters.filter((t) =>
+          ["chopper", "goku", "crocodile"].includes(t.id),
+        )) {
+          for (const dir of [-1, 1]) {
+            for (const attack of ["j", "u", "i"]) {
+              for (const variant of [-1, 0, 1]) {
+                const a = fighter(f, 400, dir, imgs[0]);
+                const b = fighter(target, 400 + dir, -dir, null);
+                separate(a, b);
+                if ((b.x - a.x) * dir <= 1) throw Error("pushbox crossing");
+                control(a, { attack, variant }, dt);
+                if (!a.lock) throw Error("missing variant " + f.id);
+                for (let i = 0; i < 1800 && a.lock; i++) {
+                  tick(a, b, dt);
+                  tick(b, a, dt);
+                }
+                const high =
+                  f.id === "ichigo" &&
+                  target.id === "chopper" &&
+                  ["u-1", "i1"].includes(attack + variant);
+                if (a.lock || (b.hp === 1000) !== high)
+                  failed.push(
+                    "contact " + target.id + " " + dir + " " + attack + variant,
+                  );
+              }
+            }
+          }
+        }
         let prev = "";
         const length = Object.keys(f.actions).filter(
           (k) =>
