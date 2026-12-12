@@ -998,3 +998,451 @@ dialog small {
     max-height: calc(100dvh - 240px);
   }
 }
+
+/* Arcade cabinet */
+body {
+  background:
+    linear-gradient(120deg, #006bac26, transparent 42% 58%, #bd225528),
+    repeating-linear-gradient(120deg, #ffffff04 0 1px, transparent 1px 12px),
+    radial-gradient(ellipse at top, #243257, #080d1d 80%);
+  background-attachment: fixed;
+}
+.title-screen {
+  grid-template-columns: minmax(0, 1.85fr) minmax(280px, 1fr);
+  gap: 4vw;
+  align-items: center;
+  padding: 5vw;
+  background:
+    radial-gradient(circle at 25% 50%, #cd382777, transparent 60%), #090a18;
+}
+.title-screen:before {
+  background:
+    repeating-linear-gradient(-56deg, #e93a180d 0 2px, transparent 2px 13px),
+    linear-gradient(
+      122deg,
+      transparent 48%,
+      #fc393e 48% 49%,
+      #fbb721 49% 49.3%,
+      #151934 49.3% 85%,
+      #0f1125 85%
+    );
+  filter: none;
+}
+.title-screen:after {
+  background: radial-gradient(#fff2 1px, transparent 1px) 0 0/6px 6px;
+  mask-image: linear-gradient(30deg, black, transparent 48%, black);
+  bottom: 0;
+}
+.poster {
+  width: min(100%, 106dvh);
+  aspect-ratio: 4/3;
+  background: url(assets/ui/startup_png.jpg) center/cover;
+  border: 3px solid #ffce5a;
+  box-shadow:
+    6px 6px 0 #f23624,
+    12px 12px 0 #0b0a16,
+    0 0 70px #f638123d;
+  transform: rotate(-2deg);
+}
+.title-bottom {
+  padding: 0;
+  width: min(100%, 380px);
+}
+.edition {
+  font: italic 1000 clamp(21px, 3.2vw, 46px)/1 Arial;
+  letter-spacing: -1.3px;
+  text-shadow: 3px 3px #c22434;
+  color: #fff4ce;
+  white-space: nowrap;
+}
+.strips {
+  display: grid;
+  gap: 5px;
+  transform: skew(-10deg);
+  margin: 6% auto 9%;
+  width: 91%;
+}
+.strips img {
+  width: 100%;
+  max-height: 11dvh;
+  object-fit: cover;
+  border: 2px solid #f7f9ff;
+  box-shadow: 4px 4px #060916;
+}
+.strips img:first-child {
+  transform: translateX(-6%);
+}
+.strips img:last-child {
+  transform: translateX(6%);
+}
+#enter,
+.quick {
+  width: 100%;
+  padding-inline: 0;
+}
+#enter {
+  border-radius: 2px;
+  box-shadow:
+    0 5px #d74a18,
+    0 0 26px #ffad2233;
+  white-space: nowrap;
+}
+.quick {
+  display: flex;
+  gap: 6px;
+  margin-top: 15px;
+}
+.quick button {
+  flex: 1;
+  background: #0f162e;
+  border: 1px solid #68769e;
+  font-style: italic;
+  transform: skew(-6deg);
+}
+.title-bottom small {
+  letter-spacing: 2px;
+  color: #c5d1eb;
+}
+@media (orientation: portrait) {
+  .title-screen {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5dvh;
+    padding: 4vw;
+  }
+  .poster {
+    width: min(100%, 53dvh);
+  }
+  .title-bottom {
+    width: min(90%, 42dvh);
+  }
+  .strips {
+    grid-template-columns: repeat(3, 1fr);
+    height: 8dvh;
+    margin: 4% auto 6%;
+  }
+  .strips img {
+    height: 100%;
+    min-width: 0;
+    overflow: hidden;
+  }
+  .strips img:first-child,
+  .strips img:last-child {
+    transform: none;
+  }
+  .edition {
+    font-size: clamp(24px, 7vw, 39px);
+  }
+  .quick button {
+    padding-inline: 3px;
+    font-size: 14px;
+  }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .title-screen {
+    padding: 4vw;
+    grid-template-columns: 1.6fr 1fr;
+  }
+  .strips img {
+    max-height: 9dvh;
+  }
+  .strips {
+    margin: 4% auto 6%;
+  }
+  #enter,
+  .quick button {
+    font-size: 14px;
+    padding: 7px 1px;
+  }
+  .title-bottom small {
+    font-size: 8px;
+    letter-spacing: 1px;
+    margin-top: 8px;
+  }
+}
+#topbar {
+  padding: 12px 0;
+}
+#openLab {
+  margin-right: auto;
+  color: var(--ice);
+  border-color: #286786;
+  background: #0e1c34;
+  font-style: italic;
+}
+#score {
+  font-size: 13px;
+  color: var(--gold);
+  padding: 9px 6px;
+}
+.head {
+  margin: 14px 0;
+}
+.slot {
+  border-color: color-mix(in srgb, var(--accent) 55%, #13142b);
+  background:
+    repeating-linear-gradient(-55deg, #ffffff05 0 2px, transparent 2px 9px),
+    radial-gradient(
+      ellipse at center,
+      color-mix(in srgb, var(--accent) 20%, #0b1224),
+      #090c1e
+    );
+}
+.fighter,
+.slot {
+  border-radius: 3px;
+}
+.fighter img {
+  transition: transform 0.14s;
+}
+.fighter:hover img {
+  transform: scale(1.09);
+}
+.fighter.sel1,
+.fighter.sel2 {
+  outline: 1px solid white;
+  outline-offset: 0;
+}
+.fighter.sel1:before,
+.fighter.sel2:after {
+  z-index: 1;
+}
+.stand {
+  display: none;
+}
+@media (min-width: 761px) and (min-height: 551px) {
+  .stand {
+    display: block;
+    position: relative;
+    z-index: 1;
+    width: 90%;
+    max-height: 23dvh;
+    object-fit: contain;
+    image-rendering: pixelated;
+    background: radial-gradient(
+      ellipse 48% 9% at center 92%,
+      #fff9,
+      var(--accent) 27%,
+      transparent 75%
+    );
+  }
+  .slot strong {
+    position: absolute;
+    top: 10px;
+    left: 12px;
+    font-size: clamp(20px, 3vw, 34px);
+    text-shadow: 2px 3px 1px #0b1020;
+    z-index: 1;
+  }
+  .slot-face {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 55%;
+    border: none;
+    transform: none;
+    mask-image: linear-gradient(black 33%, transparent);
+  }
+  .slot-face img {
+    opacity: 0.82;
+  }
+  .slot span {
+    z-index: 1;
+    line-height: 1;
+    text-shadow: 1px 2px #000;
+  }
+  .slot {
+    justify-content: flex-end;
+    gap: 8px;
+    min-height: 40dvh;
+  }
+  .slot-banner {
+    height: min(6dvh, 55px);
+    object-fit: cover;
+    border-block: 1px solid var(--accent);
+  }
+  .roster {
+    max-height: none;
+  }
+  .fighter {
+    aspect-ratio: auto;
+    height: min(10.3dvh, 108px);
+  }
+  .options {
+    margin-top: 10px;
+    padding: 10px 0;
+  }
+}
+@media (max-width: 760px) {
+  #topbar {
+    gap: 6px;
+    padding: 6px 0;
+  }
+  #openLab {
+    padding: 6px 10px;
+    margin-right: 0;
+    font-size: 12px;
+  }
+  #score {
+    padding: 7px 1px;
+    font-size: 11px;
+  }
+  .audio-controls {
+    flex: 1;
+    justify-content: flex-end;
+    gap: 4px;
+  }
+  .audio-controls button {
+    padding: 8px 4px;
+    font-size: 11px;
+  }
+  #volume {
+    width: clamp(32px, 10vw, 55px);
+  }
+  .head {
+    margin: 8px 0;
+  }
+}
+@media (max-width: 600px) and (orientation: portrait) {
+  .audio-controls {
+    flex: 1 0 100%;
+    justify-content: space-between;
+  }
+  .roster {
+    max-height: 45dvh;
+  }
+  .fighter {
+    aspect-ratio: auto;
+    height: min(8.25dvh, 18vw);
+  }
+}
+@media (orientation: landscape) and (max-height: 550px) {
+  #topbar {
+    gap: 4px;
+    padding: 5px 0;
+    flex-wrap: nowrap;
+  }
+  #home {
+    font-size: 16px;
+    white-space: nowrap;
+  }
+  #openLab,
+  #score,
+  .audio-controls button {
+    font-size: 10px;
+    white-space: nowrap;
+    padding: 6px 3px;
+  }
+  #volume {
+    width: 36px;
+  }
+  .head {
+    margin: 0;
+  }
+  .audio-controls {
+    gap: 3px;
+    width: auto;
+  }
+  .roster {
+    max-height: calc(100dvh - 179px);
+  }
+}
+#lab {
+  width: min(660px, 96%);
+  padding: 16px;
+  border-top: 3px solid var(--ice);
+  background: #0f1529;
+}
+.labrow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 7px;
+}
+.picks {
+  margin: 12px 0;
+}
+.picks select {
+  width: 50%;
+}
+#demo {
+  display: block;
+  width: 100%;
+  max-height: 46dvh;
+  object-fit: contain;
+  background:
+    linear-gradient(#5281ae21 1px, transparent 1px) center / 24px 24px,
+    linear-gradient(90deg, #5281ae21 1px, transparent 1px) center / 24px 24px,
+    radial-gradient(#344877, #070d1a);
+  margin-bottom: 8px;
+  image-rendering: pixelated;
+}
+#readout {
+  font: 700 13px monospace;
+  color: var(--ice);
+}
+#scrub {
+  padding: 0;
+  width: 100%;
+  margin: 12px 0;
+  accent-color: var(--gold);
+}
+#runDemo {
+  flex: 1;
+  background: var(--gold);
+  color: #101629;
+}
+@media (max-width: 480px), (max-height: 550px) {
+  #lab {
+    padding: 9px;
+  }
+  #lab button,
+  #lab select {
+    font-size: 12px;
+    padding: 9px 6px;
+  }
+  #readout {
+    font-size: 11px;
+  }
+}
+@media (orientation: landscape) and (max-height: 550px) {
+  #lab {
+    width: 97%;
+    max-width: none;
+  }
+  #demo {
+    float: left;
+    width: 50%;
+    margin: 0 10px 0 0;
+    max-height: 52dvh;
+  }
+  #scrub {
+    width: 47%;
+  }
+  .picks {
+    margin: 5px 0;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 550px) {
+  .roster {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 3px;
+    max-height: calc(100dvh - 156px);
+  }
+  .fighter {
+    aspect-ratio: auto;
+    height: clamp(35px, calc(20dvh - 36px), 64px);
+  }
+}
+@media (max-width: 360px) {
+  .audio-controls button {
+    padding-inline: 3px;
+    font-size: 10px;
+  }
+  #score {
+    width: 59px;
+  }
+}

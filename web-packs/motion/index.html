@@ -7,19 +7,36 @@
       content="width=device-width,initial-scale=1,viewport-fit=cover"
     />
     <title>Jump Mugen — Web Arcade</title>
-    <link rel="stylesheet" href="style.css?v=rush11" />
+    <link rel="stylesheet" href="style.css?v=arcade12" />
   </head>
   <body>
     <main>
       <section id="titleScreen" class="title-screen">
+        <div class="poster" role="img" aria-label="Jump Mugen"></div>
         <div class="title-bottom">
-          <button id="enter">INICIAR JOGO <b>▶</b></button
-          ><small>ARCADE / VERSUS / TREINO</small>
+          <div class="edition">ARCADE EDITION</div>
+          <div class="strips" aria-hidden="true">
+            <img src="assets/face/tanjiro_b.png" alt="" /><img
+              src="assets/face/zoro_b.png"
+              alt=""
+            /><img src="assets/face/kakashi_b.png" alt="" />
+          </div>
+          <button id="enter">INICIAR JOGO <b>▶</b></button>
+          <div class="quick">
+            <button id="vs">Versus local</button
+            ><button id="train">Treino</button>
+          </div>
+          <small>25 LUTADORES / 59 ARENAS</small>
         </div>
       </section>
       <header id="topbar" hidden>
         <button id="home" aria-label="Voltar à capa">JUMP <b>MUGEN</b></button>
+        <button id="openLab">Ver golpes</button>
         <div class="audio-controls">
+          <select id="score" aria-label="Escolher trilha sonora">
+            <option value="neon">Neon</option>
+            <option value="classic">Clássica</option>
+          </select>
           <button id="sound">Efeitos ligados</button>
           <button data-bgm aria-pressed="true">♫ Música</button>
           <input
@@ -50,7 +67,14 @@
           <button id="p1slot" class="slot active">
             <strong>P1</strong><img id="p1Banner" class="slot-banner" alt="" />
             <div class="slot-face"><img id="p1Portrait" alt="" /></div>
-            <span id="p1Name">P1</span>
+            <canvas
+              class="stand"
+              id="p1Idle"
+              width="300"
+              height="220"
+              hidden
+            ></canvas
+            ><span id="p1Name">P1</span>
           </button>
           <div class="center">
             <div id="roster" class="roster"></div>
@@ -61,7 +85,14 @@
             <strong id="side2">CPU</strong
             ><img id="p2Banner" class="slot-banner" alt="" />
             <div class="slot-face"><img id="p2Portrait" alt="" /></div>
-            <span id="p2Name">P2 / CPU</span>
+            <canvas
+              class="stand"
+              id="p2Idle"
+              width="300"
+              height="220"
+              hidden
+            ></canvas
+            ><span id="p2Name">P2 / CPU</span>
           </button>
         </div>
         <div class="options">
@@ -77,6 +108,32 @@
         </div>
         <p id="loadStatus" role="status" aria-live="polite"></p>
       </section>
+      <dialog id="lab" aria-labelledby="labTitle">
+        <div class="labrow">
+          <h2 id="labTitle">Animações</h2>
+          <button id="closeLab">Fechar</button>
+        </div>
+        <div class="labrow picks">
+          <select id="who" aria-label="Personagem"></select
+          ><select id="move" aria-label="Movimento"></select>
+        </div>
+        <canvas id="demo" width="720" height="360"></canvas>
+        <div class="labrow">
+          <output id="readout"></output
+          ><button id="nextMove">Próximo golpe ›</button>
+        </div>
+        <input type="range" id="scrub" aria-label="Quadro" min="0" value="0" />
+        <div class="labrow">
+          <button id="prevFrame" aria-label="Quadro anterior">◀</button
+          ><button id="runDemo">Pausar</button
+          ><button id="nextFrame" aria-label="Próximo quadro">▶</button
+          ><select id="speed" aria-label="Velocidade">
+            <option value="1">1×</option>
+            <option value=".5">0,5×</option>
+            <option value=".25">0,25×</option>
+          </select>
+        </div>
+      </dialog>
       <dialog id="guide">
         <button id="closeGuide">Fechar</button>
         <h2>Comandos</h2>
@@ -202,7 +259,7 @@
         </p>
       </section>
     </main>
-    <script src="roster.js?v=rush11"></script>
-    <script src="game.js?v=rush11"></script>
+    <script src="roster.js?v=arcade12"></script>
+    <script src="game.js?v=arcade12"></script>
   </body>
 </html>

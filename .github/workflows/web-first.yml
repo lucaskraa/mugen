@@ -46,7 +46,7 @@ jobs:
           unzip -tq "$RUNNER_TEMP/expansion.zip"
           unzip -oq "$RUNNER_TEMP/expansion.zip" -d "$RUNNER_TEMP/site"
           python3 web-packs/merge-expansion.py "$RUNNER_TEMP/site"
-          node web-packs/validate-quality.cjs "$RUNNER_TEMP/site" 20
+          node web-packs/validate-quality.cjs "$RUNNER_TEMP/site" 25
           node --check "$RUNNER_TEMP/site/game.js"
       - name: Verify actual combat and controls
         run: |

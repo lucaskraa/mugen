@@ -8,7 +8,7 @@ const { chromium } = require("playwright"),
       const response = await route.fetch();
       const body = (await response.text()).replace(
         "window.__game = {",
-        "window.__game = {fighter,control,tick,animationFrame,",
+        "window.__game = {fighter,control,tick,animationFrame,drawFighter,",
       );
       await route.fulfill({ response, body });
     });
@@ -16,24 +16,30 @@ const { chromium } = require("playwright"),
     await page.click("#enter");
     await page.click("#sound");
     const results = await page.evaluate(async () => {
-      const { fighter, control, tick, animationFrame } = __game,
+      const { fighter, control, tick, animationFrame, drawFighter } = __game,
         dt = 1 / 60;
       const result = [];
+      const context = document.createElement("canvas").getContext("2d");
+      context.canvas.width = 800;
+      context.canvas.height = 600;
       for (const f of ROSTER.fighters) {
         const imgs = await Promise.all(
-          [f.atlas, f.recoveredAtlas, f.motionAtlas].map(async (path) => {
-            if (!path) return null;
-            const img = new Image();
-            img.src = path;
-            await img.decode();
-            return img;
-          }),
+          [f.atlas, f.recoveredAtlas, f.motionAtlas, f.bonusAtlas].map(
+            async (path) => {
+              if (!path) return null;
+              const img = new Image();
+              img.src = path;
+              await img.decode();
+              return img;
+            },
+          ),
         );
         function pair(gap = 45) {
           const p = fighter(f, 260, 1, imgs[0]),
             q = fighter(ROSTER.fighters[0], 260 + gap, -1, null);
           p.recoveredIm = imgs[1];
           p.motionIm = imgs[2];
+          p.bonusIm = imgs[3];
           return [p, q];
         }
         let [p, q] = pair(),
@@ -56,8 +62,8 @@ const { chromium } = require("playwright"),
                 if (
                   sx < 0 ||
                   sy < 0 ||
-                  sx + sw > imgs[0].naturalWidth ||
-                  sy + sh > imgs[0].naturalHeight
+                  sx + sw > p.frameImage.naturalWidth ||
+                  sy + sh > p.frameImage.naturalHeight
                 )
                   throw Error("bad layer " + j);
               }
@@ -67,10 +73,13 @@ const { chromium } = require("playwright"),
               y < 0 ||
               w <= 0 ||
               h <= 0 ||
-              x + w > p.frameImage.naturalWidth ||
-              y + h > p.frameImage.naturalHeight
+              (!p.layers &&
+                (x + w > p.frameImage.naturalWidth ||
+                  y + h > p.frameImage.naturalHeight))
             )
               throw Error(f.id + " " + anim + " invalid frame " + i);
+            context.clearRect(0, 0, 800, 600);
+            drawFighter(p, context);
             frames += Math.round(d * f.sourceFPS);
           }
         }

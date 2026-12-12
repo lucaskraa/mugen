@@ -197,8 +197,13 @@
         im.loading = "lazy";
         const label = document.createElement("span");
         label.textContent =
-          { ace: "Ace", boa: "Hancock", chad: "Chad", luffy: "Luffy" }[f.id] ||
-          f.name.split(" ")[0];
+          {
+            ace: "Ace",
+            boa: "Hancock",
+            chad: "Chad",
+            luffy: "Luffy",
+            zoro: "Zoro",
+          }[f.id] || f.name.split(" ")[0];
         b.setAttribute("aria-label", f.name);
         b.append(im, label);
         b.onclick = () => {
@@ -232,6 +237,7 @@
       $(side + "slot").classList.toggle("active", slot === n);
     }
     syncSelection();
+    if (!$("menu").hidden) previewSlots();
   }
   function syncSelection() {
     const opponent =
@@ -261,6 +267,7 @@
   $("help").onclick = () => $("guide").showModal();
   $("closeGuide").onclick = () => $("guide").close();
   $("home").onclick = () => {
+    slotVersion++;
     $("menu").hidden = $("topbar").hidden = true;
     $("titleScreen").hidden = false;
     playMusic(null);
@@ -271,6 +278,7 @@
       loading ||
       playing ||
       $("guide").open ||
+      $("lab").open ||
       e.target.matches("input,select,button")
     )
       return;
@@ -300,9 +308,20 @@
   };
   $("stage").onchange();
   select();
+  const scores = {
+    neon: ["assets/music/selection.ogg", "assets/music/battle.ogg"],
+    classic: [
+      "assets/ready-audio/music/menu-loop.ogg",
+      "assets/ready-audio/music/battle-loop.ogg",
+    ],
+  };
+  try {
+    if (localStorage.getItem("jump-score") === "classic")
+      $("score").value = "classic";
+  } catch {}
   const music = {
-    menu: new Audio("assets/ready-audio/music/menu-loop.ogg"),
-    battle: new Audio("assets/ready-audio/music/battle-loop.ogg"),
+    menu: new Audio(scores[$("score").value][0]),
+    battle: new Audio(scores[$("score").value][1]),
   };
   for (const a of Object.values(music)) {
     a.loop = true;
@@ -329,6 +348,14 @@
     } catch {}
   }
   syncMusic();
+  $("score").onchange = () => {
+    const value = $("score").value;
+    [music.menu.src, music.battle.src] = scores[value];
+    try {
+      localStorage.setItem("jump-score", value);
+    } catch {}
+    playMusic(currentMusic);
+  };
   $("volume").oninput = () => {
     const off = !bgmEnabled;
     bgmEnabled = Number($("volume").value) > 0;
@@ -355,8 +382,19 @@
     $("topbar").hidden = false;
     $("menu").hidden = false;
     play("confirm");
+    previewSlots();
     playMusic("menu");
   };
+  for (const [id, mode] of [
+    ["vs", "local"],
+    ["train", "training"],
+  ]) {
+    $(id).onclick = () => {
+      $("mode").value = mode;
+      syncSelection();
+      $("enter").click();
+    };
+  }
   const keyboard = new Map();
   function down(k) {
     if (!playing || loading || paused || over) return;
@@ -598,7 +636,6 @@
     downSuper: [300, 370, 0.45],
   };
   const incompleteMoves = {
-    gaara: { skill: "downSkill" },
     byakuya: { super: "upSuper" },
   };
   function commandNotice(p, message) {
@@ -609,7 +646,7 @@
   }
   // Recovery may be cancelled by input. Never retime the source frames.
   const normal = (key) => /^attack[2-6]?$/.test(key);
-  const DASH_MOVE = 0.235;
+  const DASH_MOVE = 0.2;
   function attack(p, k, dir) {
     if (p.lock > 0 || p.stun > 0) return;
     const airborne = p.y < GROUND - 4;
@@ -693,7 +730,8 @@
       return;
     }
     if (p.lock > 0) {
-      const basic = normal(p.attackKey);
+      const basic =
+        normal(p.attackKey) || (p.attackKey === "airAttack" && p.y >= GROUND);
       if ((basic || p.lock <= 0.2) && (c.attack || c.jump || c.dash))
         p.buffer = c.attack
           ? { attack: c.attack, variant: c.variant }
@@ -703,7 +741,7 @@
       const follow = p.buffer?.attack && p.link && !c.guard;
       const connected = p.firstHit != null && p.t >= p.firstHit + 0.075;
       const canChain =
-        follow && p.t >= 0.2 && (connected || (!p.hit && p.t >= 0.32));
+        follow && p.t >= 0.18 && (connected || (!p.hit && p.t >= 0.3));
       const recover =
         basic &&
         (c.guard || c.move || p.buffer) &&
@@ -734,7 +772,7 @@
       const ease = (x) => x * x * (3 - 2 * x);
       p.x += p.dashDir * 201 * (ease(after) - ease(before));
       p.dashTime = Math.max(0, p.dashTime - dt);
-      if (after === 1 && (p.buffer || c.guard || c.move)) p.dashTime = 0;
+      if (after >= 1 - 1e-8 && (p.buffer || c.guard || c.move)) p.dashTime = 0;
       if (p.dashTime <= 1e-8) {
         p.dashTime = 0;
         p.dashFinish = true;
@@ -902,11 +940,13 @@
     }
     p.layers = p.f.layers?.[ix];
     p.frameImage =
-      ix >= (p.f.motionStart ?? Infinity)
-        ? p.motionIm
-        : ix >= (p.f.recoveredStart ?? Infinity)
-          ? p.recoveredIm
-          : p.im;
+      ix >= (p.f.bonusStart ?? Infinity)
+        ? p.bonusIm
+        : ix >= (p.f.motionStart ?? Infinity)
+          ? p.motionIm
+          : ix >= (p.f.recoveredStart ?? Infinity)
+            ? p.recoveredIm
+            : p.im;
     return p.f.rects[ix];
   }
   function hitGeometry(p, q) {
@@ -1158,8 +1198,25 @@
     }
     p.x = Math.max(30, Math.min(W - 30, p.x));
   }
-  function drawFighter(p) {
-    const [x, y, w, h, ox, oy] = animationFrame(p);
+  function drawFighter(p, ctx = canvas.getContext("2d")) {
+    const box = animationFrame(p);
+    if (box[2] === 1 && box[3] === 1 && p.anim !== "intro") {
+      // Preserve the timing of blink frames. Show fading motion without
+      // enlarging the invisible part of an attack's collision geometry.
+      const prior = { ...p };
+      while (prior.t > 0) {
+        prior.t = Math.max(0, prior.t - 1 / p.f.sourceFPS);
+        if (animationFrame(prior)[2] > 1) {
+          ctx.save();
+          ctx.globalAlpha *= 0.46;
+          drawFighter(prior, ctx);
+          ctx.restore();
+          break;
+        }
+      }
+      return;
+    }
+    const [x, y, w, h, ox, oy] = box;
     ctx.save();
     ctx.translate(p.x, p.y);
     const facing =
@@ -1173,7 +1230,7 @@
     if (p.layers) {
       for (const [i, dx, dy] of p.layers) {
         const [sx, sy, sw, sh] = p.f.sprites[i];
-        ctx.drawImage(p.im, sx, sy, sw, sh, dx, dy - p.f.foot, sw, sh);
+        ctx.drawImage(p.frameImage, sx, sy, sw, sh, dx, dy - p.f.foot, sw, sh);
       }
     } else
       ctx.drawImage(p.frameImage || p.im, x, y, w, h, ox, oy - p.f.foot, w, h);
@@ -1273,7 +1330,7 @@
       ctx.ellipse(p.x, GROUND + 2, 21, 5, 0, 0, Math.PI * 2);
       ctx.fill();
     }
-    players.forEach(drawFighter);
+    players.forEach((p) => drawFighter(p));
     drawFx();
     if (foreground) ctx.drawImage(foreground, 0, 0, W, H);
     ctx.restore();
@@ -1281,6 +1338,16 @@
     if (flash > 0) {
       ctx.fillStyle = "rgba(255,235,170,.07)";
       ctx.fillRect(0, 68, W, H - 68);
+    }
+    if (entrance && !paused) {
+      ctx.save();
+      ctx.fillStyle = "#060c20d9";
+      ctx.fillRect(189, 93, 422, 39);
+      ctx.textAlign = "center";
+      ctx.font = "bold italic 19px Arial";
+      ctx.fillStyle = "#ffda52";
+      ctx.fillText("ENTRADA   /   Use um comando para lutar", W / 2, 119);
+      ctx.restore();
     }
     if (paused || over) {
       ctx.fillStyle = "#07101baa";
@@ -1294,11 +1361,30 @@
       } else ctx.fillText(paused ? "PAUSA" : "EMPATE", W / 2, H / 2 + 10);
     }
   }
+  let entrance = false;
   let generation = 0,
     accumulator = 0;
   const SIM_DT = 1 / 60;
   function simulate(dt) {
     let [p, q] = players;
+    if (entrance) {
+      const skip = pressed.size || keys.size;
+      if (
+        !skip &&
+        players.some((o) => o.anim === "intro" && o.t < duration(o, "intro"))
+      ) {
+        for (const o of players) {
+          if (o.anim === "intro" && o.t >= duration(o, "intro"))
+            change(o, "idle");
+          o.t += dt;
+          frameAudio(o);
+        }
+        return;
+      }
+      if (skip) stopAudio();
+      entrance = false;
+      for (const o of players) change(o, "idle");
+    }
     if (!p.lock && !p.dashTime && !p.dashFinish) p.dir = p.x <= q.x ? 1 : -1;
     if (!q.lock && !q.dashTime && !q.dashFinish) q.dir = q.x <= p.x ? 1 : -1;
     control(p, human(0), dt);
@@ -1393,6 +1479,7 @@
           f.recoveredAtlas ? load(f.recoveredAtlas) : Promise.resolve(null),
         ),
         ...fs.map((f) => (f.motionAtlas ? load(f.motionAtlas) : null)),
+        ...fs.map((f) => (f.bonusAtlas ? load(f.bonusAtlas) : null)),
       ]);
       $("loadStatus").textContent = "Preparando efeitos…";
       for (const name of ["XG_kan2", "XG_fykan", "XG_baoqi"]) {
@@ -1409,6 +1496,7 @@
       players.forEach((p, i) => {
         p.recoveredIm = loaded[3 + i];
         p.motionIm = loaded[5 + i];
+        p.bonusIm = loaded[7 + i];
       });
       if (audioCtx) {
         const common = new Set(Object.values(sounds));
@@ -1432,6 +1520,8 @@
           foreground = await load(stage.front);
         } catch {}
       mode = $("mode").value;
+      entrance = mode === "cpu" && !playing;
+      if (entrance) players.forEach((p) => change(p, "intro"));
       clock = 99;
       over = 0;
       paused = false;
@@ -1490,6 +1580,7 @@
     assetLoads.clear();
     fxImages.clear();
     vfx = [];
+    previewSlots();
     playMusic("menu");
   };
   $("pause").onclick = () => {
@@ -1515,6 +1606,216 @@
   document
     .querySelectorAll("[data-bgm]")
     .forEach((b) => (b.onclick = toggleBgm));
+  // Independent previews let the browser release atlases when the selection changes.
+  async function preview(f, full) {
+    const images = await Promise.all(
+      [
+        f.atlas,
+        ...(full ? [f.recoveredAtlas, f.motionAtlas, f.bonusAtlas] : []),
+      ].map(async (path) => {
+        if (!path) return null;
+        const im = new Image();
+        im.src = window.assetUrl ? window.assetUrl(path) : path;
+        await im.decode();
+        return im;
+      }),
+    );
+    const p = fighter(f, 0, 1, images[0]);
+    [p.recoveredIm, p.motionIm, p.bonusIm] = images.slice(1);
+    return p;
+  }
+  function fitPose(p, surface, key) {
+    p.anim = key;
+    p.t = 0;
+    const rects = p.f.actions[key].frames.map(([i]) => p.f.rects[i]);
+    const left = Math.min(...rects.map((r) => r[4])),
+      right = Math.max(...rects.map((r) => r[4] + r[2]));
+    const top = Math.min(...rects.map((r) => r[5])),
+      bottom = Math.max(...rects.map((r) => r[5] + r[3]));
+    p.scale = Math.min(
+      5,
+      (surface.width * 0.91) / (right - left),
+      (surface.height * 0.84) / (bottom - top),
+    );
+    p.x = (surface.width - p.dir * p.scale * (left + right)) / 2;
+    p.y = surface.height * 0.92 - (bottom - p.f.foot) * p.scale;
+  }
+  function paintPreview(p, surface) {
+    const context = surface.getContext("2d");
+    context.clearRect(0, 0, surface.width, surface.height);
+    drawFighter(p, context);
+  }
+  const portraitLayout = matchMedia("(max-width:760px), (max-height:550px)");
+  let slotVersion = 0;
+  function previewSlots() {
+    const version = ++slotVersion;
+    if (portraitLayout.matches || $("menu").hidden) return;
+    slots.forEach(async (index, n) => {
+      const surface = $(n ? "p2Idle" : "p1Idle");
+      surface.hidden = true;
+      try {
+        const p = await preview(R.fighters[index], false);
+        if (version !== slotVersion || $("menu").hidden) return;
+        p.dir = n ? -1 : 1;
+        fitPose(p, surface, "idle");
+        surface.hidden = false;
+        let previous = -100;
+        function animate(now) {
+          if (version !== slotVersion || $("menu").hidden) return;
+          if (now - previous >= 32 && !$("lab").open) {
+            previous = now;
+            p.t = (now / 1000) % duration(p, "idle");
+            paintPreview(p, surface);
+          }
+          if (!matchMedia("(prefers-reduced-motion:reduce)").matches)
+            requestAnimationFrame(animate);
+        }
+        animate(performance.now());
+      } catch {
+        /* Keep the portrait visible if the preview is unavailable. */
+      }
+    });
+  }
+  portraitLayout.addEventListener("change", previewSlots);
+  const movesPT = {
+    idle: "Em guarda",
+    walk: "Caminhada",
+    jump: "Salto",
+    guard: "Defesa",
+    hurt: "Dano",
+    attack: "Ataque · J",
+    upAttack: "Ataque ↑ + J",
+    downAttack: "Ataque ↓ + J",
+    skill: "Especial · U",
+    upSkill: "Especial ↑ + U",
+    downSkill: "Especial ↓ + U",
+    super: "Super · I",
+    upSuper: "Super ↑ + I",
+    downSuper: "Super ↓ + I",
+    win: "Vitória",
+    lose: "Derrota",
+    jumpStart: "Impulso",
+    jumpLoop: "No ar",
+    fall: "Descida",
+    land: "Aterrissagem",
+    dash: "Dash · Shift",
+    airAttack: "Ataque aéreo",
+    airSkill: "Especial aéreo",
+    guardHit: "Bloqueio",
+    knockdown: "Queda",
+    rise: "Recuperação",
+    intro: "Entrada",
+    airSuper: "Super aéreo",
+    transform: "Transformação",
+  };
+  const lab = $("lab"),
+    who = $("who"),
+    move = $("move"),
+    surface = $("demo"),
+    scrub = $("scrub");
+  R.fighters.forEach((f, i) => who.add(new Option(f.name, i)));
+  let model = null,
+    request = 0,
+    frameId,
+    autoplay = true,
+    position = 0,
+    total = 0;
+  function renderDemo() {
+    if (!model) return;
+    const index = Math.floor(position);
+    scrub.value = index;
+    model.t = (index + 0.5) / model.f.sourceFPS;
+    $("readout").textContent =
+      index + 1 + " / " + total + " · " + model.f.sourceFPS + " FPS";
+    paintPreview(model, surface);
+  }
+  function runDemo(play) {
+    autoplay = play;
+    $("runDemo").textContent = play ? "Pausar" : "Reproduzir";
+    cancelAnimationFrame(frameId);
+    if (!play || !model) return;
+    let last = performance.now();
+    function update(now) {
+      position =
+        (position +
+          (Math.min(100, now - last) *
+            model.f.sourceFPS *
+            Number($("speed").value)) /
+            1000) %
+        total;
+      last = now;
+      renderDemo();
+      frameId = requestAnimationFrame(update);
+    }
+    frameId = requestAnimationFrame(update);
+  }
+  move.onchange = () => {
+    if (!model) return;
+    fitPose(model, surface, move.value);
+    total = Math.max(
+      1,
+      Math.round(duration(model, move.value) * model.f.sourceFPS),
+    );
+    scrub.max = total - 1;
+    position = 0;
+    renderDemo();
+    runDemo(true);
+  };
+  who.onchange = async () => {
+    const ticket = ++request,
+      f = R.fighters[+who.value];
+    runDemo(false);
+    model = null;
+    surface.getContext("2d").clearRect(0, 0, surface.width, surface.height);
+    $("readout").textContent = "Carregando…";
+    const current = move.value;
+    move.replaceChildren();
+    for (const key of Object.keys(f.actions)) {
+      if (f.id === "byakuya" && key === "super") continue;
+      move.add(
+        new Option(movesPT[key] || key.replace("attack", "Ataque "), key),
+      );
+    }
+    move.value =
+      current && [...move.options].some((o) => o.value === current)
+        ? current
+        : "attack";
+    try {
+      const p = await preview(f, true);
+      if (ticket !== request) return;
+      model = p;
+      move.onchange();
+    } catch {
+      if (ticket === request)
+        $("readout").textContent = "Erro ao carregar. Selecione novamente.";
+    }
+  };
+  $("openLab").onclick = () => {
+    who.value = slots[0];
+    lab.showModal();
+    who.onchange();
+  };
+  $("closeLab").onclick = () => lab.close();
+  lab.onclose = () => {
+    request++;
+    runDemo(false);
+    model = null;
+  };
+  $("nextMove").onclick = () => {
+    move.selectedIndex = (move.selectedIndex + 1) % move.length;
+    move.onchange();
+  };
+  $("runDemo").onclick = () => runDemo(!autoplay);
+  function seek(index) {
+    if (!model) return;
+    runDemo(false);
+    position = (index + total) % total;
+    renderDemo();
+  }
+  scrub.oninput = () => seek(+scrub.value);
+  $("prevFrame").onclick = () => seek(Math.floor(position) - 1);
+  $("nextFrame").onclick = () => seek(Math.floor(position) + 1);
+
   window.__game = {
     get players() {
       return players;
