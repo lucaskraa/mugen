@@ -111,6 +111,26 @@ for f in roster['fighters']:
         audit['fighterGaps'].get(name, {}).pop(key, None)
         f['review']['knownTimelineGaps'].pop(key, None)
 
+# Append only the individually reviewed package. Its sprite layers use source offsets.
+import io, zipfile
+folder = source.parent / 'akaza'
+payload = b''.join(part.read_bytes() for part in sorted(folder.glob('part-*.bin')))
+assert hashlib.sha256(payload).hexdigest() == (folder / 'sha256').read_text().strip()
+with zipfile.ZipFile(io.BytesIO(payload)) as archive:
+    fighter = json.loads(archive.read('akaza.json'))
+    assert fighter['id'] == 'akaza' and not any(f['id']=='akaza' for f in roster['fighters'])
+    for member in archive.namelist():
+        if member == 'akaza.json':
+            continue
+        target = site / member
+        assert member.startswith('assets/') and '..' not in target.parts
+        target.parent.mkdir(exist_ok=True, parents=True)
+        target.write_bytes(archive.read(member))
+    for key,action in fighter['actions'].items():
+        assert round(sum(t for _,t in action['frames'])*fighter['sourceFPS']) == action['sourceFrameCount'],key
+    roster['fighters'].append(fighter)
+audit['reviewedAdditions'] = ['akaza']
+audit['scope'] = 'Visual timelines and browser combat. Damage, cancel windows and collision fallback are adapted. ActionScript is not emulated.'
 assert all(f['actions']['dash']['frames'] for f in roster['fighters'])
 payload = json.dumps(roster, ensure_ascii=False)
 (site / 'roster.json').write_text(payload)

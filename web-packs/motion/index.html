@@ -7,48 +7,59 @@
       content="width=device-width,initial-scale=1,viewport-fit=cover"
     />
     <title>Jump Mugen — Web Arcade</title>
-    <link rel="stylesheet" href="style.css?v=motion10" />
+    <link rel="stylesheet" href="style.css?v=rush11" />
   </head>
   <body>
     <main>
       <section id="titleScreen" class="title-screen">
         <div class="title-bottom">
-          <small>JUMP MUGEN • ARCADE</small
-          ><button id="enter">INICIAR JOGO</button>
-          <p>Lutadores e cenários originais • PC e celular</p>
+          <button id="enter">INICIAR JOGO <b>▶</b></button
+          ><small>ARCADE / VERSUS / TREINO</small>
         </div>
       </section>
       <header id="topbar" hidden>
-        <div>
-          <small>JUMP MUGEN</small>
-          <h1>SELECT YOUR CHARACTER</h1>
-        </div>
+        <button id="home" aria-label="Voltar à capa">JUMP <b>MUGEN</b></button>
         <div class="audio-controls">
-          <button id="sound">Som: ON</button
-          ><button data-bgm aria-pressed="false">BGM alternativa: OFF</button>
+          <button id="sound">Efeitos ligados</button>
+          <button data-bgm aria-pressed="true">♫ Música</button>
+          <input
+            type="range"
+            id="volume"
+            aria-label="Volume da música"
+            min="0"
+            max="100"
+            value="30"
+          />
+          <button id="help">Comandos</button>
         </div>
       </header>
       <section id="menu" hidden>
+        <div class="head">
+          <h1>Escolha seu lutador</h1>
+          <div class="search">
+            <input
+              id="filter"
+              type="search"
+              placeholder="Buscar lutador"
+              aria-label="Buscar lutador"
+            />
+            <button id="random">Aleatório</button>
+          </div>
+        </div>
         <div class="selection">
           <button id="p1slot" class="slot active">
-            <img id="p1Banner" class="slot-banner" alt="" />
+            <strong>P1</strong><img id="p1Banner" class="slot-banner" alt="" />
             <div class="slot-face"><img id="p1Portrait" alt="" /></div>
             <span id="p1Name">P1</span>
           </button>
           <div class="center">
-            <div class="search">
-              <label for="filter">LUTADORES · 19</label
-              ><input
-                id="filter"
-                type="search"
-                placeholder="Buscar personagem…"
-                autocomplete="off"
-              />
-            </div>
             <div id="roster" class="roster"></div>
+            <p id="empty" hidden>Nenhum lutador encontrado.</p>
+            <div id="hint" aria-live="polite"></div>
           </div>
           <button id="p2slot" class="slot">
-            <img id="p2Banner" class="slot-banner" alt="" />
+            <strong id="side2">CPU</strong
+            ><img id="p2Banner" class="slot-banner" alt="" />
             <div class="slot-face"><img id="p2Portrait" alt="" /></div>
             <span id="p2Name">P2 / CPU</span>
           </button>
@@ -58,39 +69,80 @@
             >ARENA<select id="stage"></select></label
           ><label
             >MODO<select id="mode">
-              <option value="cpu">Arcade • CPU</option>
-              <option value="local">Versus • 2 jogadores</option>
+              <option value="cpu">Contra a CPU</option>
+              <option value="local">Versus local</option>
               <option value="training">Treino</option>
             </select></label
           ><button id="start">LUTAR</button>
         </div>
-        <p id="stageQuality" aria-live="polite"></p>
-        <p class="quality-note">
-          Conversão em revisão ·
-          <a href="conversion-audit.json" target="_blank" rel="noopener"
-            >estado técnico das animações</a
-          >
-        </p>
         <p id="loadStatus" role="status" aria-live="polite"></p>
-        <details>
-          <summary>Lista de comandos</summary>
-          <img
-            class="moves"
-            src="assets/movelist.jpg"
-            alt="Lista de comandos original"
-          />
-          <p>
-            J ataque • U especial (12 de energia) • I super (45 de energia) •
-            W/S + golpe: variações • A/D mover • K ou espaço para pular • L
-            defender • Shift ou duplo A/D: dash • Esc para pausar.
-          </p>
-        </details>
-        <p class="note">
-          19 lutadores · 59 arenas · sprites e efeitos sonoros originais. Trilha
-          original não fornecida; música alternativa opcional. Colisões e dano
-          adaptados. Projeto de fã, não oficial.
-        </p>
       </section>
+      <dialog id="guide">
+        <button id="closeGuide">Fechar</button>
+        <h2>Comandos</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Ação</th>
+              <th>P1</th>
+              <th>P2</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Mover</td>
+              <td>A / D</td>
+              <td>← / →</td>
+            </tr>
+            <tr>
+              <td>Variação + golpe</td>
+              <td>W / S</td>
+              <td>↑ / ↓</td>
+            </tr>
+            <tr>
+              <td>Ataque</td>
+              <td>J</td>
+              <td>1</td>
+            </tr>
+            <tr>
+              <td>Especial · 12</td>
+              <td>U</td>
+              <td>2</td>
+            </tr>
+            <tr>
+              <td>Super · 45</td>
+              <td>I</td>
+              <td>3</td>
+            </tr>
+            <tr>
+              <td>Pular</td>
+              <td>K / Espaço</td>
+              <td>4</td>
+            </tr>
+            <tr>
+              <td>Defender</td>
+              <td>L</td>
+              <td>5</td>
+            </tr>
+            <tr>
+              <td>Dash</td>
+              <td>Shift</td>
+              <td>6</td>
+            </tr>
+          </tbody>
+        </table>
+        <p>
+          Toque duas vezes na direção para dar um dash. Para continuar o combo,
+          aperte ataque de novo durante o golpe. Esc pausa a partida.
+        </p>
+        <small
+          >Projeto de fã com trilha alternativa de menu e batalha. O combate foi
+          adaptado para o navegador.
+          <a href="conversion-audit.json" target="_blank" rel="noopener"
+            >Ver conversões</a
+          ></small
+        >
+      </dialog>
       <section id="battle" hidden>
         <div class="bar">
           <button id="back">
@@ -98,7 +150,7 @@
           ><button id="reset">Revanche</button
           ><button id="pause">
             <img src="assets/native-ui/pause_png.png" alt="" /> Pausa</button
-          ><button data-bgm aria-pressed="false">BGM alternativa: OFF</button
+          ><button data-bgm aria-pressed="true">♫ Música</button
           ><span id="status"></span>
         </div>
         <canvas id="arena" width="800" height="600"></canvas>
@@ -150,7 +202,7 @@
         </p>
       </section>
     </main>
-    <script src="roster.js?v=motion10"></script>
-    <script src="game.js?v=motion10"></script>
+    <script src="roster.js?v=rush11"></script>
+    <script src="game.js?v=rush11"></script>
   </body>
 </html>

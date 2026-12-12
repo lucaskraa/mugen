@@ -196,7 +196,10 @@
         im.alt = f.name;
         im.loading = "lazy";
         const label = document.createElement("span");
-        label.textContent = f.name;
+        label.textContent =
+          { ace: "Ace", boa: "Hancock", chad: "Chad", luffy: "Luffy" }[f.id] ||
+          f.name.split(" ")[0];
+        b.setAttribute("aria-label", f.name);
         b.append(im, label);
         b.onclick = () => {
           slots[slot] = i;
@@ -212,20 +215,70 @@
     portraitButtons.forEach((b, i) => {
       const f = R.fighters[i];
       b.hidden =
-        !!q && !f.name.toLocaleLowerCase().includes(q) && !f.id.includes(q);
+        !!q &&
+        !f.name.toLocaleLowerCase().includes(q) &&
+        !f.id.includes(q) &&
+        !b.textContent.toLowerCase().includes(q);
       b.classList.toggle("sel1", slots[0] === i);
       b.classList.toggle("sel2", slots[1] === i);
     });
     for (let n = 0; n < 2; n++) {
       const f = R.fighters[slots[n]],
         side = n === 0 ? "p1" : "p2";
-      $(side + "Name").textContent = (n === 0 ? "P1 • " : "P2 • ") + f.name;
+      $(side + "Name").textContent = f.name.replace(/ \(.*\)/, "");
+      $(side + "slot").setAttribute("aria-pressed", String(slot === n));
       $(side + "Portrait").src = f.portrait;
       $(side + "Banner").src = f.bigPortrait || f.portrait;
       $(side + "slot").classList.toggle("active", slot === n);
     }
+    syncSelection();
+  }
+  function syncSelection() {
+    const opponent =
+      $("mode").value === "cpu"
+        ? "CPU"
+        : $("mode").value === "training"
+          ? "ALVO"
+          : "P2";
+    $("side2").textContent = opponent;
+    const count = portraitButtons.filter((b) => !b.hidden).length;
+    $("hint").textContent =
+      (slot ? opponent : "P1") +
+      "  /  " +
+      count +
+      " de " +
+      R.fighters.length +
+      " lutadores";
+    $("empty").hidden = !!count;
+    $("random").disabled = !count;
   }
   $("filter").oninput = select;
+  $("mode").onchange = syncSelection;
+  $("random").onclick = () => {
+    const pool = portraitButtons.filter((b) => !b.hidden);
+    pool[Math.floor(Math.random() * pool.length)]?.click();
+  };
+  $("help").onclick = () => $("guide").showModal();
+  $("closeGuide").onclick = () => $("guide").close();
+  $("home").onclick = () => {
+    $("menu").hidden = $("topbar").hidden = true;
+    $("titleScreen").hidden = false;
+    playMusic(null);
+  };
+  window.addEventListener("keydown", (e) => {
+    if (
+      e.repeat ||
+      loading ||
+      playing ||
+      $("guide").open ||
+      e.target.matches("input,select,button")
+    )
+      return;
+    if (e.key === "Enter") {
+      e.preventDefault();
+      ($("titleScreen").hidden ? $("start") : $("enter")).click();
+    }
+  });
   $("p1slot").onclick = () => {
     slot = 0;
     select();
@@ -257,12 +310,45 @@
     a.preload = "none";
   }
   let currentMusic = null,
-    bgmEnabled = false;
+    bgmEnabled = true;
+  try {
+    bgmEnabled = localStorage.getItem("jump-music") !== "off";
+    $("volume").value = localStorage.getItem("jump-volume") ?? 30;
+  } catch {}
+  function syncMusic() {
+    for (const track of Object.values(music))
+      track.volume = Number($("volume").value) / 100;
+    document.querySelectorAll("[data-bgm]").forEach((b) => {
+      b.textContent = bgmEnabled ? "♫ Música" : "♫ Desligada";
+      b.setAttribute("aria-pressed", String(bgmEnabled));
+      b.title = "Trilha alternativa";
+    });
+    try {
+      localStorage.setItem("jump-music", bgmEnabled ? "on" : "off");
+      localStorage.setItem("jump-volume", $("volume").value);
+    } catch {}
+  }
+  syncMusic();
+  $("volume").oninput = () => {
+    const off = !bgmEnabled;
+    bgmEnabled = Number($("volume").value) > 0;
+    syncMusic();
+    if (off || !bgmEnabled) playMusic(currentMusic);
+  };
   function playMusic(kind) {
     for (const a of Object.values(music)) a.pause();
     currentMusic = kind;
-    if (bgmEnabled && kind && !paused) music[kind].play().catch(() => {});
+    if (bgmEnabled && kind && !paused && !document.hidden)
+      music[kind].play().catch((err) => {
+        if (err.name !== "AbortError" && kind === currentMusic && bgmEnabled) {
+          document.querySelectorAll("[data-bgm]").forEach((b) => {
+            b.textContent = "▶ Música";
+            b.setAttribute("aria-pressed", "false");
+          });
+        }
+      });
   }
+  document.addEventListener("visibilitychange", () => playMusic(currentMusic));
   $("enter").onclick = () => {
     unlockAudio();
     $("titleScreen").hidden = true;
@@ -443,6 +529,12 @@
       guard: false,
       stun: 0,
       combo: 0,
+      hits: 0,
+      hitTimer: 0,
+      link: false,
+      walkIn: 0,
+      dashElapsed: 0,
+      dashCooldown: 0,
       comboTime: 0,
       wins: 0,
       scale: 1.65,
@@ -515,6 +607,9 @@
       p.noticeUntil = performance.now() + 2500;
     }
   }
+  // Recovery may be cancelled by input. Never retime the source frames.
+  const normal = (key) => /^attack[2-6]?$/.test(key);
+  const DASH_MOVE = 0.235;
   function attack(p, k, dir) {
     if (p.lock > 0 || p.stun > 0) return;
     const airborne = p.y < GROUND - 4;
@@ -532,8 +627,8 @@
           ? "upAttack"
           : dir === -1
             ? "downAttack"
-            : p.comboTime > 0
-              ? chain[p.combo % chain.length]
+            : p.comboTime > 0 && p.combo < chain.length
+              ? chain[p.combo]
               : "attack"
         : k === "u"
           ? dir === 1
@@ -581,10 +676,12 @@
     p.anim = a;
     p.t = 0;
     p.soundCursor = 0;
-    // Play the original timeline without the old 3.8 second cutoff.
-    p.lock = Math.max(1 / p.f.sourceFPS, duration(p, a)) + 1 / p.f.sourceFPS;
-    p.combo = k === "j" ? (p.comboTime > 0 ? p.combo + 1 : 1) : 0;
-    p.comboTime = p.lock + 0.45;
+    p.lock = duration(p, a);
+    p.combo = normal(a) ? chain.indexOf(a) + 1 : 0;
+    p.link = normal(a) && p.combo < chain.length;
+    p.comboTime = p.link ? p.lock + 0.18 : 0;
+    p.walkIn = normal(a) ? (p.combo > 1 ? 10 : 5) : 0;
+    p.firstHit = null;
     if (!p.f.actions[a].soundEvents?.length)
       play(k === "i" ? "super" : "slash");
   }
@@ -596,35 +693,58 @@
       return;
     }
     if (p.lock > 0) {
-      if (p.lock <= 0.24 && (c.attack || c.jump || c.dash))
+      const basic = normal(p.attackKey);
+      if ((basic || p.lock <= 0.2) && (c.attack || c.jump || c.dash))
         p.buffer = c.attack
           ? { attack: c.attack, variant: c.variant }
           : c.jump
             ? { jump: true }
             : { dash: c.dash };
-      return;
+      const follow = p.buffer?.attack && p.link && !c.guard;
+      const connected = p.firstHit != null && p.t >= p.firstHit + 0.075;
+      const canChain =
+        follow && p.t >= 0.2 && (connected || (!p.hit && p.t >= 0.32));
+      const recover =
+        basic &&
+        (c.guard || c.move || p.buffer) &&
+        p.t >= (p.link ? 0.36 : 0.48) &&
+        (p.hit || p.lock <= 0.2);
+      if (!canChain && !recover) return;
+      p.lock = 0;
+      p.attackKey = null;
+      p.walkIn = 0;
+      if (!canChain) {
+        p.comboTime = 0;
+        p.combo = 0;
+      }
+      change(p, "idle");
     }
     if (p.dashFinish) {
       p.dashFinish = false;
       change(p, p.y < GROUND - 0.1 ? (p.vy > 0 ? "fall" : "jumpLoop") : "idle");
     }
     if (p.dashTime > 0) {
-      if (c.attack) p.buffer = { attack: c.attack, variant: c.variant };
-      const elapsed = Math.min(dt, p.dashTime);
-      // Smooth acceleration and deceleration, with exact total distance.
-      const x0 = 1 - p.dashTime / p.dashDuration,
-        x1 = x0 + elapsed / p.dashDuration;
-      const curve = (x) =>
-        x - (Math.sin(2 * Math.PI * x) / (2 * Math.PI)) * 0.4;
-      p.x += p.dashDir * 201 * (curve(x1) - curve(x0));
+      if (c.attack || c.jump)
+        p.buffer = c.attack
+          ? { attack: c.attack, variant: c.variant }
+          : { jump: true };
+      const before = Math.min(1, p.dashElapsed / DASH_MOVE);
+      p.dashElapsed += dt;
+      const after = Math.min(1, p.dashElapsed / DASH_MOVE);
+      const ease = (x) => x * x * (3 - 2 * x);
+      p.x += p.dashDir * 201 * (ease(after) - ease(before));
       p.dashTime = Math.max(0, p.dashTime - dt);
+      if (after === 1 && (p.buffer || c.guard || c.move)) p.dashTime = 0;
       if (p.dashTime <= 1e-8) {
         p.dashTime = 0;
         p.dashFinish = true;
       }
       return;
     }
-    if (p.anim === "guardHit" && p.t < duration(p, "guardHit")) {
+    if (
+      p.anim === "guardHit" &&
+      p.t < Math.min(0.17, duration(p, "guardHit"))
+    ) {
       if (c.attack) p.buffer = { attack: c.attack, variant: c.variant };
       return;
     }
@@ -633,8 +753,11 @@
         c = { ...c, ...p.buffer };
       p.buffer = null;
     }
-    if (c.dash && (!p.airDash || p.y >= GROUND - 0.1)) {
+    if (c.dash && !p.dashCooldown && (!p.airDash || p.y >= GROUND - 0.1)) {
       p.dashDir = c.dash;
+      p.comboTime = 0;
+      p.dashElapsed = 0;
+      p.dashCooldown = 0.36;
 
       p.dashDuration = p.dashTime = duration(p, "dash");
       p.airDash = p.y < GROUND - 0.1 || p.vy < 0;
@@ -650,6 +773,7 @@
     p.guard = !!c.guard && grounded;
     p.moveDir = c.move || 0;
     if (p.guard) {
+      p.comboTime = 0;
       change(p, "guard");
       return;
     }
@@ -673,7 +797,8 @@
             : "jump";
       if (p.anim !== "jumpStart" || p.t >= duration(p, "jumpStart"))
         change(p, a);
-    } else if (p.anim === "land" && p.t < duration(p, "land")) return;
+    } else if (p.anim === "land" && !c.move && p.t < duration(p, "land"))
+      return;
     else if (c.move) {
       p.x += c.move * 205 * dt;
       change(p, "walk");
@@ -733,7 +858,8 @@
     if (aiTimer <= 0) {
       aiTimer = 0.14 + Math.random() * 0.27;
       aiIntent = {
-        move: dist > 105 ? direction : 0,
+        move: dist > 52 ? direction : 0,
+        dash: dist > 285 && !p.lock && Math.random() < 0.38 ? direction : 0,
         variant: Math.random() < 0.24 ? (Math.random() < 0.5 ? 1 : -1) : 0,
         attack:
           dist < 270
@@ -750,7 +876,7 @@
       };
     }
     let c = aiIntent;
-    aiIntent = { ...c, attack: null, jump: false };
+    aiIntent = { ...c, attack: null, jump: false, dash: 0 };
     return c;
   }
   function frameAudio(p) {
@@ -774,6 +900,7 @@
       if (time < d) break;
       time -= d;
     }
+    p.layers = p.f.layers?.[ix];
     p.frameImage =
       ix >= (p.f.motionStart ?? Infinity)
         ? p.motionIm
@@ -821,15 +948,37 @@
     const [, , w, h, ox, oy] = animationFrame(p),
       ax = p.x + ox * p.dir * p.scale,
       bx = p.x + (ox + w) * p.dir * p.scale;
-    const visibleOverlap = intersects([
-      Math.min(ax, bx),
-      p.y + (oy - p.f.foot) * p.scale,
-      Math.max(ax, bx),
-      p.y + (oy + h - p.f.foot) * p.scale,
-    ]);
+    const visibleOverlap = p.layers
+      ? p.layers.some(([i, dx, dy]) => {
+          const [, , sw, sh] = p.f.sprites[i],
+            left = p.x + dx * p.dir * p.scale,
+            right = left + sw * p.dir * p.scale;
+          return intersects([
+            Math.min(left, right),
+            p.y + (dy - p.f.foot) * p.scale,
+            Math.max(left, right),
+            p.y + (dy + sh - p.f.foot) * p.scale,
+          ]);
+        })
+      : intersects([
+          Math.min(ax, bx),
+          p.y + (oy - p.f.foot) * p.scale,
+          Math.max(ax, bx),
+          p.y + (oy + h - p.f.foot) * p.scale,
+        ]);
     // No distant invisible hits: if source markers are absent, use the
     // actual displayed sprite/effect bounds plus limited close-range grace.
-    const close = Math.abs(q.x - p.x) <= 55 && Math.abs(q.y - p.y) < 70;
+    const close =
+      Math.abs(q.x - p.x) <= 55 &&
+      Math.abs(q.y - p.y) < 45 &&
+      w > 1 &&
+      h > 1 &&
+      intersects([
+        Math.min(ax, bx) - 5,
+        p.y + (oy - p.f.foot) * p.scale,
+        Math.max(ax, bx) + 5,
+        p.y + (oy + h - p.f.foot) * p.scale,
+      ]);
     const reach = p.dir > 0 ? Math.max(ax, bx) - p.x : p.x - Math.min(ax, bx);
     const idleReach = Math.max(
       18,
@@ -847,6 +996,18 @@
   }
   function tick(p, q, dt) {
     p.t += dt;
+    p.dashCooldown = Math.max(0, p.dashCooldown - dt);
+    p.hitTimer = Math.max(0, p.hitTimer - dt);
+    if (!p.hitTimer) p.hits = 0;
+    if (p.lock && p.walkIn > 0) {
+      const step = Math.min(
+        p.walkIn,
+        dt * 108,
+        Math.max(0, (q.x - p.x) * p.dir - 45),
+      );
+      p.x += p.dir * step;
+      p.walkIn -= step;
+    }
     p.comboTime = Math.max(0, p.comboTime - dt);
     p.recentHit = Math.max(0, p.recentHit - dt);
     p.energy = mode === "training" ? 100 : Math.min(100, p.energy + 8 * dt);
@@ -893,7 +1054,7 @@
           p.t >=
           Math.min(
             Math.max(0, duration(p, a) - 1 / p.f.sourceFPS),
-            Math.max(0.015, duration(p, a) * m[2]),
+            normal(a) ? 0.1 : Math.max(0.015, duration(p, a) * m[2]),
           ),
         gap = Math.abs(q.x - p.x),
         front = (q.x - p.x) * p.dir >= -8;
@@ -905,6 +1066,7 @@
             (due && gap < m[1] && (g.visibleOverlap || g.close)));
       const window = g.native ? g.window : 0;
       if (
+        p.t <= duration(p, a) + 1e-6 &&
         a &&
         q.hp > 0 &&
         window >= 0 &&
@@ -912,13 +1074,22 @@
         overlap
       ) {
         p.hit = true;
+        p.firstHit ??= p.t;
+        if (!q.guard) {
+          p.hits++;
+          p.hitTimer = 0.68;
+          q.hits = 0;
+        }
         p.hitWindows.add(window);
         p.hitCount++;
         const base = Math.max(1, Math.round(m[0] / Math.max(1, g.count)));
         let dmg = q.guard ? Math.max(1, Math.round(base * 0.16)) : base;
         if (mode === "training" && q === players[1]) q.hp = 1000;
         else q.hp = Math.max(0, q.hp - dmg);
-        q.x = Math.max(30, Math.min(W - 30, q.x + p.dir * (q.guard ? 8 : 15)));
+        q.x = Math.max(
+          30,
+          Math.min(W - 30, q.x + p.dir * (q.guard ? 8 : p.link ? 4 : 15)),
+        );
         p.energy = Math.min(100, p.energy + 4);
         if (!q.guard) {
           q.lock = 0;
@@ -934,7 +1105,11 @@
             q.f.actions.knockdown &&
             q.f.actions.rise
           );
-          q.stun = Math.max(0.23, duration(q, "hurt") + 1 / q.f.sourceFPS);
+          q.stun = normal(a)
+            ? p.link
+              ? 0.34
+              : 0.26
+            : Math.max(0.23, duration(q, "hurt"));
           q.anim = q.f.actions.hurt ? "hurt" : "idle";
           q.t = 0;
           q.soundCursor = 0;
@@ -995,7 +1170,13 @@
           : p.dir;
     ctx.scale(facing * p.scale, p.scale);
     ctx.imageSmoothingEnabled = false;
-    ctx.drawImage(p.frameImage || p.im, x, y, w, h, ox, oy - p.f.foot, w, h);
+    if (p.layers) {
+      for (const [i, dx, dy] of p.layers) {
+        const [sx, sy, sw, sh] = p.f.sprites[i];
+        ctx.drawImage(p.im, sx, sy, sw, sh, dx, dy - p.f.foot, sw, sh);
+      }
+    } else
+      ctx.drawImage(p.frameImage || p.im, x, y, w, h, ox, oy - p.f.foot, w, h);
     ctx.restore();
   }
   function drawHUD() {
@@ -1054,6 +1235,12 @@
       ctx.fillText(p.f.name.slice(0, 35), tx, 17);
       ctx.fillStyle = "#ffdf65";
       ctx.fillText("●".repeat(p.wins), tx, 65);
+      if (p.hits > 1) {
+        ctx.font = "italic 900 30px Arial";
+        ctx.lineWidth = 5;
+        ctx.strokeText(p.hits + " HITS", tx, 110);
+        ctx.fillText(p.hits + " HITS", tx, 110);
+      }
     }
     if (mode === "training") tex("infinite", 379, 22, 42, 26);
     else {
@@ -1257,6 +1444,7 @@
       $("menu").hidden = true;
       $("topbar").hidden = true;
       $("battle").hidden = false;
+      window.scrollTo(0, 0);
       $("status").textContent =
         mode === "training" ? "Treino" : mode === "cpu" ? "CPU" : "2 jogadores";
       $("loadStatus").textContent = "";
@@ -1316,14 +1504,12 @@
   $("sound").onclick = () => {
     muted = !muted;
     if (muted) stopAudio();
-    $("sound").textContent = "Som: " + (muted ? "OFF" : "ON");
+    $("sound").textContent = muted ? "Efeitos desligados" : "Efeitos ligados";
   };
-  function toggleBgm() {
-    bgmEnabled = !bgmEnabled;
-    document.querySelectorAll("[data-bgm]").forEach((b) => {
-      b.textContent = "BGM alternativa: " + (bgmEnabled ? "ON" : "OFF");
-      b.setAttribute("aria-pressed", String(bgmEnabled));
-    });
+  function toggleBgm(e) {
+    bgmEnabled = e.currentTarget.getAttribute("aria-pressed") !== "true";
+    if (bgmEnabled && !Number($("volume").value)) $("volume").value = 30;
+    syncMusic();
     playMusic(currentMusic);
   }
   document

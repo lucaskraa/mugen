@@ -2,13 +2,18 @@ const assert=require('node:assert/strict');const {chromium}=require('playwright'
 (async()=>{const browser=await chromium.launch({headless:true,args:['--no-sandbox','--autoplay-policy=no-user-gesture-required']});try{
 const page=await browser.newPage({viewport:{width:1280,height:850}}),errors=[];page.on('pageerror',e=>errors.push(String(e)));
 await page.goto('http://127.0.0.1:8765/',{waitUntil:'domcontentloaded'});await page.locator('#enter').click();
-assert.equal(await page.locator('.fighter').count(),19);assert.equal(await page.locator('#topbar [data-bgm]').getAttribute('aria-pressed'),'false');assert.equal(await page.locator('#stage option').count(),59);
+assert.equal(await page.locator('.fighter').count(),20);assert.equal(await page.locator('#topbar [data-bgm]').getAttribute('aria-pressed'),'true');assert.equal(await page.locator('#stage option').count(),59);
 const decoded=await page.evaluate(async()=>{const p=window.ROSTER.stages.flatMap(s=>[s.image,s.front].filter(Boolean));return Promise.all(p.map(s=>new Promise(resolve=>{const im=new Image();im.onload=()=>resolve(im.naturalWidth===800&&im.naturalHeight===600);im.onerror=()=>resolve(false);im.src=s})))});
 assert.ok(decoded.every(Boolean),'Stage or foreground decode failed');
 const audio=await page.evaluate(async()=>Promise.all(['assets/ready-audio/music/menu-loop.ogg','assets/ready-audio/music/battle-loop.ogg',...window.ROSTER.fighters.map(f=>Object.values(f.actions).flatMap(a=>a.soundEvents||[])[0]?.[1]).filter(Boolean)].map(path=>new Promise(resolve=>{const a=new Audio();const timer=setTimeout(()=>resolve(false),10000);a.oncanplay=()=>{clearTimeout(timer);resolve(true)};a.onerror=()=>{clearTimeout(timer);resolve(false)};a.src=path;a.load()}))));
+
+await page.click('#help');await page.waitForSelector('#guide[open]');await page.click('#closeGuide');
+await page.fill('#filter','Akaza');assert.equal(await page.locator('.fighter:visible').count(),1);
+await page.click('#random');assert.equal(await page.textContent('#p1Name'),'Akaza');
+await page.fill('#filter','');
 assert.ok(audio.every(Boolean),'Original voice or music decode failed');
-for(let n=0;n<19;n++){
-await page.locator('#p1slot').click();await page.locator('.fighter').nth(n).click();await page.locator('#p2slot').click();await page.locator('.fighter').nth((n+1)%19).click();
+for(let n=0;n<20;n++){
+await page.locator('#p1slot').click();await page.locator('.fighter').nth(n).click();await page.locator('#p2slot').click();await page.locator('.fighter').nth((n+1)%20).click();
 await page.locator('#stage').selectOption(String((n*7)%59));await page.locator('#mode').selectOption('local');await page.locator('#start').click();await page.waitForFunction(()=>__game.players.length===2,null,{timeout:15000});
 await page.evaluate(()=>{let [p,q]=__game.players;p.x=180;q.x=670;p.y=q.y=535;p.vy=q.vy=0;p.dir=1;q.dir=-1;p.stun=p.lock=0;});
 await page.keyboard.press('Shift');
@@ -136,7 +141,7 @@ await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
 console.log('PASS multitouch directional special');
 assert.equal(await mobile.locator('.buttons button').count(),6);
 const geometry=await mobile.locator('.buttons button').evaluateAll(bs=>bs.map(b=>{const r=b.getBoundingClientRect();return {w:r.width,h:r.height,left:r.left,right:r.right}}));
-assert.ok(geometry.every(r=>r.w>=43&&r.h>=43&&r.left>=0&&r.right<=390),'mobile controls overflow or undersized');assert.deepEqual(errors,[]);console.log('EXPANSION_19_COMBAT_AUDIO_MOBILE_PASS');
+assert.ok(geometry.every(r=>r.w>=43&&r.h>=43&&r.left>=0&&r.right<=390),'mobile controls overflow or undersized');assert.deepEqual(errors,[]);console.log('EXPANSION_20_COMBAT_AUDIO_MOBILE_PASS');
 await page.setViewportSize({width:1280,height:720});
 await page.selectOption('#mode','local');
 await page.click('#start');

@@ -46,7 +46,7 @@ jobs:
           unzip -tq "$RUNNER_TEMP/expansion.zip"
           unzip -oq "$RUNNER_TEMP/expansion.zip" -d "$RUNNER_TEMP/site"
           python3 web-packs/merge-expansion.py "$RUNNER_TEMP/site"
-          node web-packs/validate-quality.cjs "$RUNNER_TEMP/site" 19
+          node web-packs/validate-quality.cjs "$RUNNER_TEMP/site" 20
           node --check "$RUNNER_TEMP/site/game.js"
       - name: Verify actual combat and controls
         run: |
@@ -56,6 +56,7 @@ jobs:
           server=$!
           trap 'kill "$server" || true' EXIT
           for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8765/ > /dev/null && break; sleep 1; done
+          NODE_PATH="$RUNNER_TEMP/browser-test/node_modules" node web-packs/review.cjs
           NODE_PATH="$RUNNER_TEMP/browser-test/node_modules" node web-packs/smoke.cjs
       - uses: actions/upload-pages-artifact@v3
         with:
