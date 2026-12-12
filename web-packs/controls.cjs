@@ -33,7 +33,7 @@ const { chromium } = require("playwright"),
     await page.tap("#start");
     await page.waitForSelector("#practice");
     await page.tap("#adjust");
-    await page.selectOption("#stick", "joy");
+    assert.equal(await page.locator(".joystick,#stick").count(), 0);
     await page.fill("#alpha", "70");
     await page.tap("#moveKeys");
     const button = page.locator('[data-key="j"]');
@@ -46,7 +46,8 @@ const { chromium } = require("playwright"),
     await page.reload();
     await page.tap("#train");
     await page.tap("#start");
-    await page.waitForSelector(".joystick");
+    await page.waitForSelector(".dpad");
+    assert.ok(await page.locator("#transform").isHidden());
     assert.equal(await page.inputValue("#voice"), "27");
     assert.equal(await page.inputValue("#alpha"), "70");
     assert.ok(
@@ -76,19 +77,17 @@ const { chromium } = require("playwright"),
     const cdp = await page.context().newCDPSession(page);
     const touch = (type, touchPoints) =>
       cdp.send("Input.dispatchTouchEvent", { type, touchPoints });
-    const pad = await page.locator(".dpad").boundingBox();
-    const diag = {
-      id: 1,
-      x: pad.x + pad.width * 0.73,
-      y: pad.y + pad.height * 0.27,
+    const point = async (key, id) => {
+      const b = await page.locator('[data-key="' + key + '"]').boundingBox();
+      return { id, x: b.x + b.width / 2, y: b.y + b.height / 2 };
     };
-    const u = await page.locator('[data-key="u"]').boundingBox();
-    await touch("touchStart", [diag]);
+    const right = await point("d", 1),
+      up = await point("w", 3),
+      special = await point("u", 2);
+    await touch("touchStart", [right]);
     await page.waitForFunction(() => __game.players[0].x > 235);
-    await touch("touchStart", [
-      diag,
-      { id: 2, x: u.x + u.width / 2, y: u.y + u.height / 2 },
-    ]);
+    await touch("touchStart", [right, up]);
+    await touch("touchStart", [right, up, special]);
     await page.waitForFunction(() => __game.players[0].attackKey === "upSkill");
     await touch("touchCancel", []);
     await page.waitForFunction(() => !document.querySelector(".held"));
@@ -110,6 +109,7 @@ const { chromium } = require("playwright"),
           ),
         ]
           .filter((b) => {
+            if (!b.getClientRects().length) return false;
             const r = b.getBoundingClientRect();
             return (
               r.left < 0 ||

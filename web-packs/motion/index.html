@@ -7,14 +7,14 @@
       content="width=device-width,initial-scale=1,viewport-fit=cover"
     />
     <title>Jump Mugen — Web Arcade</title>
-    <link rel="stylesheet" href="style.css?v=arcade13b" />
+    <link rel="stylesheet" href="style.css?v=arcade14" />
   </head>
   <body>
     <main>
       <section id="titleScreen" class="title-screen">
         <div class="poster" role="img" aria-label="Jump Mugen"></div>
         <div class="title-bottom">
-          <small class="serial">対戦 / ARCADE SERIES &nbsp; 13</small>
+          <small class="serial">対戦 / ARCADE SERIES &nbsp; 14</small>
           <div class="edition">JUMP <em>MUGEN</em></div>
           <div class="strips" aria-hidden="true">
             <img src="assets/face/tanjiro_b.png" alt="" /><img
@@ -28,7 +28,7 @@
             ><button id="tournament">Torneio</button
             ><button id="train">Treino</button>
           </div>
-          <small>25 LUTADORES / 59 ARENAS</small>
+          <small id="total"></small>
         </div>
       </section>
       <header id="topbar" hidden>
@@ -99,6 +99,10 @@
             ></canvas
             ><span id="p2Name">P2 / CPU</span>
           </button>
+        </div>
+        <div class="variants">
+          <select id="form0" aria-label="Forma inicial de P1" hidden></select
+          ><select id="form1" aria-label="Forma inicial de P2" hidden></select>
         </div>
         <div class="options">
           <img id="stagePreview" alt="Cenário escolhido" /><label
@@ -205,13 +209,7 @@
             <option value="3">Especialista</option>
           </select></label
         >
-        <label
-          >Direcional
-          <select id="stick">
-            <option value="pad">D-pad</option>
-            <option value="joy">Joystick</option>
-          </select></label
-        >
+
         <label
           >Escala <input id="size" type="range" min="85" max="125" value="100"
         /></label>
@@ -229,6 +227,10 @@
       <dialog id="guide">
         <button id="closeGuide">Fechar</button>
         <h2>Comandos</h2>
+        <p>
+          Transformar • P1 usa T, P2 usa 7. Disponível em pé, fora de outro
+          golpe. A forma dura até o fim do round.
+        </p>
         <table>
           <thead>
             <tr>
@@ -300,8 +302,14 @@
           ><button id="pause">
             <img src="assets/native-ui/pause_png.png" alt="" /> Pausa</button
           ><button data-bgm aria-pressed="true">♫ Música</button
-          ><button id="adjust" aria-label="Ajustar controles">⚙</button
-          ><span id="status"></span>
+          ><button id="adjust" aria-label="Ajustar controles">
+            <svg viewBox="0 0 32 32" aria-hidden="true" fill="currentColor">
+              <path
+                fill-rule="evenodd"
+                d="M2 7H8V4H13V7H30V10H13V13H8V10H2ZM2 15H19V12H24V15H30V18H24V21H19V18H2ZM2 23H10V20H15V23H30V26H15V29H10V26H2Z"
+              />
+            </svg></button
+          ><span id="status"></span><span id="formHint"></span>
         </div>
         <div id="practice" hidden>
           <select id="dummy" aria-label="Adversário de treino">
@@ -325,11 +333,23 @@
           <div class="direction-control">
             <small>MOVIMENTO</small>
             <div class="dpad" aria-label="Direcional">
-              <button data-key="w" aria-label="Cima">▲</button
-              ><button data-key="a" aria-label="Esquerda">◀</button
-              ><button data-key="s" aria-label="Baixo">▼</button
-              ><button data-key="d" aria-label="Direita">▶</button
-              ><span class="pad-center" aria-hidden="true"></span>
+              <button data-key="w" aria-label="Cima">
+                <svg viewBox="0 0 32 32" aria-hidden="true" fill="currentColor">
+                  <path fill-rule="evenodd" d="M16 2 30 17H22V29H10V17H2Z" />
+                </svg></button
+              ><button data-key="a" aria-label="Esquerda">
+                <svg viewBox="0 0 32 32" aria-hidden="true" fill="currentColor">
+                  <path fill-rule="evenodd" d="M16 2 30 17H22V29H10V17H2Z" />
+                </svg></button
+              ><button data-key="s" aria-label="Baixo">
+                <svg viewBox="0 0 32 32" aria-hidden="true" fill="currentColor">
+                  <path fill-rule="evenodd" d="M16 2 30 17H22V29H10V17H2Z" />
+                </svg></button
+              ><button data-key="d" aria-label="Direita">
+                <svg viewBox="0 0 32 32" aria-hidden="true" fill="currentColor">
+                  <path fill-rule="evenodd" d="M16 2 30 17H22V29H10V17H2Z" />
+                </svg>
+              </button>
             </div>
           </div>
           <div class="control-info">
@@ -338,28 +358,55 @@
             <div id="commandStatus" aria-live="polite"></div>
           </div>
           <div class="buttons" aria-label="Comandos de combate">
-            <button data-key="k" class="utility" aria-label="Pular">
-              <img src="assets/native-ui/jump_png.png" alt="" /><span
-                >PULO</span
-              ></button
-            ><button data-key="shift" class="dash utility" aria-label="Dash">
-              <img src="assets/native-ui/dash_png.png" alt="" /><span
-                >DASH</span
-              ></button
-            ><button data-key="l" class="guard utility" aria-label="Defender">
-              <span>DEFESA</span></button
-            ><button data-key="j" class="action basic" aria-label="Ataque">
-              <img src="assets/native-ui/attack_png.png" alt="" /><span
-                >ATAQUE</span
-              ></button
-            ><button data-key="u" class="action skill" aria-label="Especial">
-              <img src="assets/native-ui/skill_png.png" alt="" /><span
-                >ESPECIAL</span
-              ></button
-            ><button data-key="i" class="action super" aria-label="Super">
-              <img src="assets/native-ui/spskill_png.png" alt="" /><span
-                >SUPER</span
-              >
+            <button data-key="k" aria-label="Pulo">
+              <svg viewBox="0 0 32 32" aria-hidden="true" fill="currentColor">
+                <path
+                  fill-rule="evenodd"
+                  d="M2 17 16 3 30 17H22L16 11 10 17ZM2 29 16 15 30 29H22L16 23 10 29Z"
+                /></svg
+              ><span>PULO</span></button
+            ><button data-key="shift" aria-label="Dash">
+              <svg viewBox="0 0 32 32" aria-hidden="true" fill="currentColor">
+                <path
+                  fill-rule="evenodd"
+                  d="M2 4H10L19 16 10 28H2L11 16ZM14 4H22L31 16 22 28H14L23 16Z"
+                /></svg
+              ><span>DASH</span></button
+            ><button data-key="l" aria-label="Defesa">
+              <svg viewBox="0 0 32 32" aria-hidden="true" fill="currentColor">
+                <path
+                  fill-rule="evenodd"
+                  d="M16 1 29 6V15Q29 24 16 31 3 24 3 15V6ZM16 6 7 9V15Q7 21 16 26Z"
+                /></svg
+              ><span>DEFESA</span></button
+            ><button data-key="j" aria-label="Ataque">
+              <svg viewBox="0 0 32 32" aria-hidden="true" fill="currentColor">
+                <path
+                  fill-rule="evenodd"
+                  d="M3 14 6 6H11V13H12V3H17V12H18V4H23V13H24V7H29V18L23 25V29H8V24L2 18V15H16L18 18H10L8 21H19L21 17L18 14Z"
+                /></svg
+              ><span>ATAQUE</span></button
+            ><button data-key="u" aria-label="Especial">
+              <svg viewBox="0 0 32 32" aria-hidden="true" fill="currentColor">
+                <path
+                  fill-rule="evenodd"
+                  d="M18 1H29L18 13H27L6 31 13 18H4Z"
+                /></svg
+              ><span>ESPECIAL</span></button
+            ><button data-key="i" aria-label="Super">
+              <svg viewBox="0 0 32 32" aria-hidden="true" fill="currentColor">
+                <path
+                  fill-rule="evenodd"
+                  d="M16 0 20 10 30 4 24 15 32 19 21 21 22 31 15 24 6 30 9 20 0 15 11 12 5 2 14 8Z M16 10 12 16 16 22 20 16Z"
+                /></svg
+              ><span>SUPER</span></button
+            ><button id="transform" hidden data-key="t" aria-label="Forma">
+              <svg viewBox="0 0 32 32" aria-hidden="true" fill="currentColor">
+                <path
+                  fill-rule="evenodd"
+                  d="M16 1 24 15 28 9Q37 29 16 31 0 30 3 11L9 17ZM16 13 10 24 16 28 22 24Z"
+                /></svg
+              ><span>FORMA</span>
             </button>
           </div>
         </div>
@@ -369,7 +416,7 @@
         </p>
       </section>
     </main>
-    <script src="roster.js?v=arcade13b"></script>
-    <script src="game.js?v=arcade13b"></script>
+    <script src="roster.js?v=arcade14"></script>
+    <script src="game.js?v=arcade14"></script>
   </body>
 </html>

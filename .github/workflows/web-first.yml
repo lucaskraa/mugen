@@ -46,7 +46,8 @@ jobs:
           unzip -tq "$RUNNER_TEMP/expansion.zip"
           unzip -oq "$RUNNER_TEMP/expansion.zip" -d "$RUNNER_TEMP/site"
           python3 web-packs/merge-expansion.py "$RUNNER_TEMP/site"
-          node web-packs/validate-quality.cjs "$RUNNER_TEMP/site" 25
+          python3 web-packs/merge14.py "$RUNNER_TEMP/site"
+          node web-packs/validate-quality.cjs "$RUNNER_TEMP/site" 40
           node --check "$RUNNER_TEMP/site/game.js"
       - name: Verify actual combat and controls
         run: |
@@ -59,6 +60,7 @@ jobs:
           NODE_PATH="$RUNNER_TEMP/browser-test/node_modules" node web-packs/review.cjs
           NODE_PATH="$RUNNER_TEMP/browser-test/node_modules" node web-packs/controls.cjs
           NODE_PATH="$RUNNER_TEMP/browser-test/node_modules" node web-packs/tournament.cjs
+          NODE_PATH="$RUNNER_TEMP/browser-test/node_modules" node web-packs/arcade14.cjs
           NODE_PATH="$RUNNER_TEMP/browser-test/node_modules" node web-packs/smoke.cjs
       - uses: actions/upload-pages-artifact@v3
         with:

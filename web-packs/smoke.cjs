@@ -2,7 +2,7 @@ const assert=require('node:assert/strict');const {chromium}=require('playwright'
 (async()=>{const browser=await chromium.launch({headless:true,args:['--no-sandbox','--autoplay-policy=no-user-gesture-required']});try{
 const page=await browser.newPage({viewport:{width:1280,height:850}}),errors=[];page.on('pageerror',e=>errors.push(String(e)));
 await page.goto('http://127.0.0.1:8765/',{waitUntil:'domcontentloaded'});await page.locator('#enter').click();
-assert.equal(await page.locator('.fighter').count(),25);assert.equal(await page.locator('#topbar [data-bgm]').getAttribute('aria-pressed'),'true');assert.equal(await page.locator('#stage option').count(),59);
+assert.equal(await page.locator('.fighter').count(),40);assert.equal(await page.locator('#topbar [data-bgm]').getAttribute('aria-pressed'),'true');assert.equal(await page.locator('#stage option').count(),59);
 const decoded=await page.evaluate(async()=>{const p=window.ROSTER.stages.flatMap(s=>[s.image,s.front].filter(Boolean));return Promise.all(p.map(s=>new Promise(resolve=>{const im=new Image();im.onload=()=>resolve(im.naturalWidth===800&&im.naturalHeight===600);im.onerror=()=>resolve(false);im.src=s})))});
 assert.ok(decoded.every(Boolean),'Stage or foreground decode failed');
 const audio=await page.evaluate(async()=>Promise.all(['assets/music/selection.ogg','assets/music/battle.ogg','assets/ready-audio/music/menu-loop.ogg','assets/ready-audio/music/battle-loop.ogg',...window.ROSTER.fighters.map(f=>Object.values(f.actions).flatMap(a=>a.soundEvents||[])[0]?.[1]).filter(Boolean)].map(path=>new Promise(resolve=>{const a=new Audio();const timer=setTimeout(()=>resolve(false),10000);a.oncanplay=()=>{clearTimeout(timer);resolve(true)};a.onerror=()=>{clearTimeout(timer);resolve(false)};a.src=path;a.load()}))));
@@ -31,8 +31,8 @@ await page.keyboard.press('j');
 await page.waitForFunction(()=>__game.players[0]?.attackKey==='attack');
 await page.click('#back');
 console.log('PASS gallery, frame advance and skippable entrance');
-for(let n=0;n<25;n++){
-await page.locator('#p1slot').click();await page.locator('.fighter').nth(n).click();await page.locator('#p2slot').click();await page.locator('.fighter').nth((n+1)%25).click();
+for(let n=0;n<40;n++){
+await page.locator('#p1slot').click();await page.locator('.fighter').nth(n).click();await page.locator('#p2slot').click();await page.locator('.fighter').nth((n+1)%40).click();
 await page.locator('#stage').selectOption(String((n*7)%59));await page.locator('#mode').selectOption('local');await page.locator('#start').click();await page.waitForFunction(()=>__game.players.length===2,null,{timeout:15000});
 await page.evaluate(()=>{let [p,q]=__game.players;p.x=180;q.x=670;p.y=q.y=535;p.vy=q.vy=0;p.dir=1;q.dir=-1;p.stun=p.lock=0;});
 await page.keyboard.press('Shift');
@@ -48,7 +48,7 @@ console.log('PASS dash animation and displacement',await page.evaluate(()=>__gam
 
 for(const k of ['j','u','i']){
 await page.waitForFunction(()=>__game.players[0].lock===0,null,{timeout:12000});
-await page.evaluate(()=>{let [p,q]=__game.players;p.x=350;q.x=395;p.dir=1;q.dir=-1;p.energy=100;q.hp=1000;p.stun=q.stun=0;p.y=q.y=535;p.vy=q.vy=0;});
+await page.evaluate(k=>{let [p,q]=__game.players;p.x=350;q.x=p.f.id==='aizen'&&k==='i'?520:395;p.dir=1;q.dir=-1;p.energy=100;q.hp=1000;p.stun=q.stun=0;p.y=q.y=535;p.vy=q.vy=0;},k);
 await page.keyboard.press(k);
 await page.waitForFunction(()=>__game.players[1].hp<1000,null,{timeout:12000});
 }
@@ -158,9 +158,9 @@ await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[point(
 await mobile.waitForFunction(()=>__game.players[0].attackKey==='upSkill',null,{timeout:3000});
 await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
 console.log('PASS multitouch directional special');
-assert.equal(await mobile.locator('.buttons button').count(),6);
-const geometry=await mobile.locator('.buttons button').evaluateAll(bs=>bs.map(b=>{const r=b.getBoundingClientRect();return {w:r.width,h:r.height,left:r.left,right:r.right}}));
-assert.ok(geometry.every(r=>r.w>=43&&r.h>=43&&r.left>=0&&r.right<=390),'mobile controls overflow or undersized');assert.deepEqual(errors,[]);console.log('EXPANSION_25_COMBAT_AUDIO_MOBILE_PASS');
+assert.equal(await mobile.locator('.buttons button:visible').count(),6);
+const geometry=await mobile.locator('.buttons button:visible').evaluateAll(bs=>bs.map(b=>{const r=b.getBoundingClientRect();return {w:r.width,h:r.height,left:r.left,right:r.right}}));
+assert.ok(geometry.every(r=>r.w>=43&&r.h>=43&&r.left>=0&&r.right<=390),'mobile controls overflow or undersized');assert.deepEqual(errors,[]);console.log('EXPANSION_40_COMBAT_AUDIO_MOBILE_PASS');
 await page.setViewportSize({width:1280,height:720});
 await page.selectOption('#mode','local');
 await page.click('#start');
@@ -171,7 +171,7 @@ await page.waitForFunction(()=>__game.players[0].vy>0 && __game.players[0].anim=
 await page.waitForFunction(()=>__game.players[0].anim==='idle');
 await page.keyboard.press('Escape');
 assert.equal(await page.textContent('#pause'),'Continuar');
-await page.locator('[data-key="shift"]').click();
+assert.ok(await page.locator('.touch').first().isHidden());await page.keyboard.press('Shift');
 await page.keyboard.press('Escape');
 await page.keyboard.down('5');
 await page.waitForFunction(()=>__game.players[1].guard);
@@ -183,7 +183,7 @@ await page.waitForFunction(()=>!document.getElementById('reset').disabled);
 await page.click('#back');
 for(const [width,height] of [[320,640],[360,740],[640,360],[800,360],[1280,720]]){
  await mobile.setViewportSize({width,height});
- assert.ok(await mobile.evaluate(()=>[...document.querySelectorAll('#battle [data-key]')].every(b=>{
+ assert.ok(await mobile.evaluate(()=>[...document.querySelectorAll('#battle [data-key]')].every(b=>{if(!b.getClientRects().length)return true;
   const r=b.getBoundingClientRect();
   return r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight&&b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))
  })), 'covered control at '+width);

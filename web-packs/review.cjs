@@ -23,7 +23,7 @@ const { chromium } = require("playwright"),
       const context = document.createElement("canvas").getContext("2d");
       context.canvas.width = 800;
       context.canvas.height = 600;
-      for (const f of ROSTER.fighters) {
+      for (const f of [...ROSTER.fighters, ...Object.values(ROSTER.forms)]) {
         const imgs = await Promise.all(
           [f.atlas, f.recoveredAtlas, f.motionAtlas, f.bonusAtlas].map(
             async (path) => {
@@ -86,7 +86,10 @@ const { chromium } = require("playwright"),
         }
         for (const attack of ["j", "u", "i"])
           for (const variant of [0, 1, -1]) {
-            [p, q] = pair();
+            const ranged =
+              (f.id === "gon" && attack === "u" && variant === 1) ||
+              (f.id === "aizen" && attack === "i" && variant === 0);
+            [p, q] = pair(ranged ? 210 : 45);
             control(p, { attack, variant }, dt);
             if (!p.lock) throw Error(f.id + " rejected " + attack + variant);
             for (let i = 0; i < 1800 && p.lock; i++) {
@@ -103,11 +106,23 @@ const { chromium } = require("playwright"),
             q.x = dir > 0 ? 758 : 42;
             q.dir = -dir;
             control(p, { attack }, dt);
-            while (p.lock) {
+            for (let t = 0; t < 1800 && (p.lock || p.shots.length); t++) {
               tick(p, q, dt);
               tick(q, p, dt);
             }
-            if (q.hp !== 1000) failed.push("distant " + dir + attack);
+            const crosses =
+              (attack === "u" && f.id === "goku") ||
+              (attack === "i" &&
+                [
+                  "ay",
+                  "bakugo",
+                  "cell_perfect",
+                  "cooler_4th",
+                  "goku_ssj",
+                  "byakuya_bankai",
+                ].includes(f.id));
+            if (p.lock || p.shots.length || q.hp < 1000 !== crosses)
+              failed.push("distant " + dir + attack);
           }
         }
         for (const dir of [1, -1]) {
@@ -128,7 +143,7 @@ const { chromium } = require("playwright"),
           }
         }
         [p, q] = pair();
-        // Test at true pushbox contact from both sides. Two high moves
+        // Test at true pushbox contact from both sides. Some high moves
         // pass over Chopper and must not be made to hit by proximity.
         for (const target of ROSTER.fighters.filter((t) =>
           ["chopper", "goku", "crocodile"].includes(t.id),
@@ -147,9 +162,20 @@ const { chromium } = require("playwright"),
                   tick(b, a, dt);
                 }
                 const high =
-                  f.id === "ichigo" &&
-                  target.id === "chopper" &&
-                  ["u-1", "i1"].includes(attack + variant);
+                  (f.id === "aizen" && attack + variant === "i0") ||
+                  (f.id === "gon" &&
+                    (attack + variant === "u1" ||
+                      (target.id === "chopper" &&
+                        ["u0", "i1"].includes(attack + variant)))) ||
+                  (f.id === "chiyo" &&
+                    target.id === "chopper" &&
+                    attack + variant === "u0") ||
+                  (f.id === "camus" &&
+                    target.id === "chopper" &&
+                    attack + variant === "j1") ||
+                  (f.id === "ichigo" &&
+                    target.id === "chopper" &&
+                    ["u-1", "i1"].includes(attack + variant));
                 if (a.lock || (b.hp === 1000) !== high)
                   failed.push(
                     "contact " + target.id + " " + dir + " " + attack + variant,

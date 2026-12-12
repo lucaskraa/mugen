@@ -114,6 +114,8 @@
   function decodeAudio(path) {
     if (!audioCtx || !path) return Promise.resolve(null);
     if (!audioCache.has(path)) {
+      if (audioCache.size >= 170)
+        audioCache.delete(audioCache.keys().next().value);
       const url = window.assetUrl ? window.assetUrl(path) : path;
       audioCache.set(
         path,
@@ -131,21 +133,60 @@
     }
     return audioCache.get(path);
   }
-  function playFile(path, volume = 0.5) {
+  function silenceActor(p) {
+    p.voiceVersion++;
+    for (const a of activeAudio) {
+      if (a.actor !== p) continue;
+      try {
+        if (a.stop) a.stop();
+        else a.pause();
+      } catch {}
+      activeAudio.delete(a);
+    }
+  }
+  function playFile(path, volume = 0.5, actor = null) {
     if (muted || !path) return;
-    volume *= +$(path.includes("voices/") ? "voice" : "effects").value / 100;
+    volume *=
+      +$(
+        actor || path.includes("voices/") || path.includes("arc14/")
+          ? "voice"
+          : "effects",
+      ).value / 100;
     if (!volume) return;
-    const epoch = audioEpoch;
+    const epoch = audioEpoch,
+      version = actor?.voiceVersion;
+    if (
+      actor &&
+      [...activeAudio].some(
+        (a) =>
+          a.actor === actor &&
+          a.clip === path &&
+          performance.now() - a.since < 110,
+      )
+    )
+      return;
+    const track = (a) => {
+      a.actor = actor;
+      a.clip = path;
+      a.since = performance.now();
+      activeAudio.add(a);
+    };
     if (audioCtx && audioCtx.state === "running") {
       decodeAudio(path).then((buf) => {
-        if (!buf || muted || epoch !== audioEpoch) return;
+        if (
+          !buf ||
+          muted ||
+          epoch !== audioEpoch ||
+          version !== actor?.voiceVersion
+        )
+          return;
         const a = audioCtx.createBufferSource(),
           gain = audioCtx.createGain();
         a.buffer = buf;
         gain.gain.value = volume;
         a.connect(gain);
         gain.connect(audioCtx.destination);
-        activeAudio.add(a);
+        track(a);
         a.onended = () => {
           activeAudio.delete(a);
           a.disconnect();
@@ -157,7 +198,7 @@
     }
     const a = new Audio(window.assetUrl ? window.assetUrl(path) : path);
     a.volume = volume;
-    activeAudio.add(a);
+    track(a);
     a.onended = a.onerror = () => activeAudio.delete(a);
     a.play().catch(() => activeAudio.delete(a));
   }
@@ -192,11 +233,17 @@
   const portraitButtons = [];
   const series = {
     Bleach: "byakuya ichigo aizen chad rukia",
-    "Dragon Ball": "goku vegeta bardock",
-    "Hunter × Hunter": "killua chrollo",
+    "Dragon Ball": "goku vegeta bardock cell_perfect cooler_4th",
+    "Black Clover": "asta",
+    "My Hero Academia": "bakugo dabi",
+    "One Punch Man": "genos bad",
+    JoJo: "dio",
+    "Saint Seiya": "camus",
+    "Yu Yu Hakusho": "yusuke",
+    "Hunter × Hunter": "killua chrollo gon",
     "Demon Slayer": "akaza tanjiro",
-    Naruto: "new_naruto sasuke gaara itachi deidara_edo kakashi",
-    "One Piece": "ace chopper luffy boa buggy crocodile zoro",
+    Naruto: "new_naruto sasuke gaara itachi deidara_edo kakashi ay chiyo choji",
+    "One Piece": "ace chopper luffy boa buggy crocodile zoro blackbeard",
   };
   for (const name of Object.keys(series))
     $("series").add(new Option(name, name));
@@ -216,6 +263,8 @@
         label.textContent =
           {
             ace: "Ace",
+            bakugo: "Bakugo",
+            camus: "Camus",
             boa: "Hancock",
             chad: "Chad",
             luffy: "Luffy",
@@ -249,10 +298,21 @@
     for (let n = 0; n < 2; n++) {
       const f = R.fighters[slots[n]],
         side = n === 0 ? "p1" : "p2";
-      $(side + "Name").textContent = f.name.replace(/ \(.*\)/, "");
+      const options = $("form" + n);
+      if (options.dataset.id !== f.id) {
+        options.dataset.id = f.id;
+        options.replaceChildren(
+          new Option((n ? "P2" : "P1") + " • " + f.name, ""),
+        );
+        if (f.alternate)
+          options.add(new Option(R.forms[f.alternate].name, f.alternate));
+        options.hidden = !f.alternate;
+      }
+      const selected = R.forms?.[options.value] || f;
+      $(side + "Name").textContent = selected.name;
       $(side + "slot").setAttribute("aria-pressed", String(slot === n));
-      $(side + "Portrait").src = f.portrait;
-      $(side + "Banner").src = f.bigPortrait || f.portrait;
+      $(side + "Portrait").src = selected.portrait;
+      $(side + "Banner").src = selected.bigPortrait || selected.portrait;
       $(side + "slot").classList.toggle("active", slot === n);
     }
     syncSelection();
@@ -277,6 +337,7 @@
     $("empty").hidden = !!count;
     $("random").disabled = !count;
   }
+  $("form0").onchange = $("form1").onchange = select;
   $("filter").oninput = select;
   $("mode").onchange = syncSelection;
   $("random").onclick = () => {
@@ -306,6 +367,7 @@
       ($("titleScreen").hidden ? $("start") : $("enter")).click();
     }
   });
+  $("arena").setAttribute("aria-label", "Arena de combate");
   $("p1slot").onclick = () => {
     slot = 0;
     select();
@@ -444,6 +506,18 @@
     };
   }
   const keyboard = new Map();
+  $("total").textContent =
+    R.fighters.length + " LUTADORES / " + R.stages.length + " ARENAS";
+  const touchDevice =
+    matchMedia("(pointer:coarse)").matches ||
+    (navigator.maxTouchPoints > 0 &&
+      /Android|iPhone|iPad/i.test(navigator.userAgent));
+  document.documentElement.classList.toggle("mobile", touchDevice);
+  $("moveKeys").hidden = !touchDevice;
+  for (const el of document.querySelectorAll("#settings label")) {
+    if (el.querySelector("#size,#alpha,#vibrate")) el.hidden = !touchDevice;
+  }
+
   function down(k) {
     if (!playing || loading || paused || over) return;
     if (!keys.has(k)) {
@@ -491,7 +565,7 @@
       $("pause").click();
       return;
     }
-    let k = /^(Digit|Numpad)[1-6]$/.test(e.code)
+    let k = /^(Digit|Numpad)[1-7]$/.test(e.code)
       ? e.code.slice(-1)
       : e.key.toLowerCase();
     if (k === " ") k = "k";
@@ -521,6 +595,8 @@
         " ",
         "shift",
         "6",
+        "7",
+        "t",
       ].includes(k)
     ) {
       e.preventDefault();
@@ -560,7 +636,7 @@
     lastTap.clear();
     keyboard.clear();
     touchKeys.clear();
-    pad.querySelector(".pad-center").style.translate = "0px 0px";
+
     keys.clear();
     pressed.clear();
     doubleTap.clear();
@@ -579,7 +655,7 @@
     "size",
     "vibrate",
     "reduce",
-    "stick",
+
     "voice",
     "effects",
     "level",
@@ -597,7 +673,7 @@
     } catch {}
   }
   function layoutKey() {
-    return "controls:" + innerWidth + "x" + innerHeight;
+    return "arrows14:" + innerWidth + "x" + innerHeight;
   }
   function moveControl(el, x, y) {
     el.style.translate = x + "px " + y + "px";
@@ -605,7 +681,7 @@
   function layout() {
     const offsets = read(layoutKey(), {});
     const scale = +$("size").value / 100;
-    pad.classList.toggle("joystick", $("stick").value === "joy");
+
     for (const el of parts) {
       el.style.opacity = +$("alpha").value / 100;
       el.style.scale = scale;
@@ -620,7 +696,9 @@
     }
   }
   function validLayout() {
-    const rects = parts.map((el) => el.getBoundingClientRect());
+    const rects = parts
+      .filter((el) => !el.hidden)
+      .map((el) => el.getBoundingClientRect());
     return rects.every((r, i) =>
       rects
         .slice(i + 1)
@@ -671,10 +749,10 @@
   };
   $("defaults").onclick = () => {
     save(layoutKey(), {});
-    for (const id of fields.slice(0, 5)) {
+    for (const id of fields.slice(0, 4)) {
       const el = $(id);
       if (el.type === "checkbox") el.checked = false;
-      else el.value = id === "stick" ? "pad" : el.defaultValue;
+      else el.value = el.defaultValue;
       el.oninput();
     }
   };
@@ -743,33 +821,23 @@
     fitDeck();
   });
   $("battle").oncontextmenu = (e) => e.preventDefault();
-  function padInput(e, release = false) {
-    if (editing || (paused && !release)) return;
-    const r = pad.getBoundingClientRect(),
-      x = (e.clientX - r.left) / r.width - 0.5,
-      y = (e.clientY - r.top) / r.height - 0.5;
-    const len = Math.hypot(x, y);
-    const active =
-      !release && len > 0.1 && Math.max(Math.abs(x), Math.abs(y)) < 0.8;
-    const h = active && Math.abs(x) > len * 0.39 ? (x > 0 ? "d" : "a") : null;
-    const v = active && Math.abs(y) > len * 0.39 ? (y > 0 ? "s" : "w") : null;
-    touchSet("h" + e.pointerId, h);
-    touchSet("v" + e.pointerId, v);
-    pad.querySelector(".pad-center").style.translate = active
-      ? (x / len) * 65 + "% " + (y / len) * 65 + "%"
-      : "0px 0px";
-  }
+  // Each pointer owns its arrow. Sliding across keys releases only that
+  // pointer, including when two fingers hold the same direction.
+  const arrowAt = (e) =>
+    document.elementFromPoint(e.clientX, e.clientY)?.closest(".dpad [data-key]")
+      ?.dataset.key || null;
   pad.onpointerdown = (e) => {
     e.preventDefault();
-    if (editing) return;
+    if (editing || paused || over || loading) return;
     pad.setPointerCapture(e.pointerId);
-    padInput(e);
+    touchSet(e.pointerId, arrowAt(e));
   };
   pad.onpointermove = (e) => {
-    if (pad.hasPointerCapture(e.pointerId)) padInput(e);
+    if (!editing && pad.hasPointerCapture(e.pointerId))
+      touchSet(e.pointerId, arrowAt(e));
   };
   for (const event of ["pointerup", "pointercancel", "lostpointercapture"])
-    pad.addEventListener(event, (e) => padInput(e, true));
+    pad.addEventListener(event, (e) => touchSet(e.pointerId, null));
   document.querySelectorAll(".buttons [data-key]").forEach((b) => {
     b.onpointerdown = (e) => {
       e.preventDefault();
@@ -796,6 +864,12 @@
       vy: 0,
       dir,
       im,
+      recoil: 0,
+      voiceVersion: 0,
+      shots: [],
+      nextForm: null,
+      transforming: false,
+      shotCursor: 0,
       hp: 1000,
       energy: 100,
       anim: "idle",
@@ -849,11 +923,14 @@
     const f = R.effects?.[name];
     if (!f) return;
     const im = fxImages.get(name);
-    if (im) vfx.push({ f, im, x, y, dir, age: 0 });
+    if (im && !$("reduce").checked) vfx.push({ f, im, x, y, dir, age: 0 });
   }
   function drawFx() {
     for (const v of vfx) {
-      const ix = Math.min(v.f.rects.length - 1, Math.floor(v.age * 25)),
+      const ix = Math.min(
+          v.f.rects.length - 1,
+          Math.floor(v.age * (v.f.fps || 25)),
+        ),
         [x, y, w, h, ox, oy] = v.f.rects[ix];
       ctx.save();
       ctx.translate(v.x, v.y);
@@ -875,9 +952,7 @@
     upSuper: [280, 350, 0.4],
     downSuper: [300, 370, 0.45],
   };
-  const incompleteMoves = {
-    byakuya: { super: "upSuper" },
-  };
+  const incompleteMoves = {};
   function commandNotice(p, message) {
     if (p === players[0]) {
       $("commandStatus").textContent = message;
@@ -944,6 +1019,7 @@
     else
       commandNotice(p, k === "i" ? "SUPER" : k === "u" ? "ESPECIAL" : "ATAQUE");
     p.energy -= cost;
+    p.shotCursor = 0;
     p.attackKey = a;
     p.hit = false;
     p.hitWindows.clear();
@@ -954,6 +1030,7 @@
     p.t = 0;
     p.soundCursor = 0;
     p.lock = duration(p, a);
+    frameAudio(p);
     p.combo = normal(a) ? chain.indexOf(a) + 1 : 0;
     p.link = normal(a) && p.combo < chain.length;
     p.comboTime = p.link ? p.lock + 0.18 : 0;
@@ -962,11 +1039,59 @@
     if (!p.f.actions[a].soundEvents?.length)
       play(k === "i" ? "super" : "slash");
   }
+  function updateFormButton() {
+    const p = players[0];
+    const visible = !!(p?.nextForm && !p.transforming && p.f.actions.transform);
+    $("transform").hidden = !visible;
+    $("transform").title = visible ? p.nextForm.f.name : "";
+    $("formHint").textContent = visible ? "T  /  " + p.nextForm.f.name : "";
+    fitDeck();
+  }
+  function transform(p) {
+    if (!p.nextForm || !p.f.actions.transform || p.vy || p.y !== GROUND) return;
+    p.transforming = true;
+    p.guard = false;
+    p.combo = p.comboTime = p.walkIn = 0;
+    p.attackKey = p.buffer = null;
+    change(p, "transform");
+    p.lock = duration(p, "transform");
+    frameAudio(p);
+    if (p === players[0]) updateFormButton();
+  }
+  function finishForm(p) {
+    const next = p.nextForm;
+    p.f = next.f;
+    p.im = next.im;
+    p.recoveredIm = p.motionIm = p.bonusIm = null;
+    p.face = next.face;
+    p.nextForm = null;
+    p.transforming = false;
+    p.lock = 0;
+    p.hitWindows.clear();
+    change(p, "idle");
+    frameAudio(p);
+    if (p === players[0]) updateFormButton();
+  }
   function control(p, c, dt) {
+    if (p.transforming) return;
     if (p.hp <= 0 || players.some((o) => o.hp <= 0) || p.stun > 0) {
       p.dashTime = 0;
       p.dashFinish = false;
       p.buffer = null;
+      return;
+    }
+    if (
+      c.transform &&
+      p.nextForm &&
+      !p.lock &&
+      !p.stun &&
+      !p.block &&
+      !p.dashTime &&
+      !p.dashFinish &&
+      p.y === GROUND &&
+      !p.vy
+    ) {
+      transform(p);
       return;
     }
     if (p.block > 0) {
@@ -1046,13 +1171,14 @@
       p.guard = false;
       p.moveDir = c.dash;
       p.anim = "dash";
+      if (players.includes(p)) addFx("XG_xdash", p.x, p.y, p.dashDir);
       p.t = 0;
       p.soundCursor = 0;
       if (c.attack) p.buffer = { attack: c.attack, variant: c.variant };
       return;
     }
     const grounded = p.y >= GROUND - 0.1;
-    p.guard = !!c.guard && grounded && p.vy === 0;
+    p.guard = !!c.guard && !c.attack && !c.jump && grounded && p.vy === 0;
     p.moveDir = c.move || 0;
     if (p.guard) {
       p.comboTime = 0;
@@ -1066,6 +1192,7 @@
     if (p.lock > 0) return;
     if (c.jump && grounded && p.vy === 0) {
       p.vy = -570;
+      if (players.includes(p)) addFx("XG_jump", p.x, p.y, p.dir);
       p.anim = p.f.actions.jumpStart ? "jumpStart" : "jump";
       p.t = 0;
       p.soundCursor = 0;
@@ -1132,6 +1259,7 @@
             ? -1
             : 0,
       attack: ak === a[6] ? "i" : ak === a[5] ? "u" : ak === a[4] ? "j" : null,
+      transform: pressed.has(n === 0 ? "t" : "7"),
       jump: pressed.has(a[7]),
       guard: keys.has(a[8]) || pressed.has(a[8]),
     };
@@ -1185,7 +1313,7 @@
   function frameAudio(p) {
     const ev = p.f.actions[p.anim]?.soundEvents || [];
     while (p.soundCursor < ev.length && ev[p.soundCursor][0] <= p.t) {
-      playFile(ev[p.soundCursor][1], 0.48);
+      playFile(ev[p.soundCursor][1], 0.48, p);
       p.soundCursor++;
     }
   }
@@ -1215,6 +1343,8 @@
     return p.f.rects[ix];
   }
   function hitGeometry(p, q) {
+    if (p.f.actions[p.attackKey]?.projectile)
+      return { areas: [], count: 0, window: -1, overlap: false };
     const action = p.f.actions[p.attackKey],
       rows = action?.hitFrames || [];
     let boxes = [],
@@ -1248,12 +1378,43 @@
       b[1] < target[3] &&
       b[3] > target[1];
     let areas = boxes.map(project);
+    // Some exported beam triggers span the stage before the tip has
+    // reached the target. Intersect them with this tick's drawing bounds.
+    if (
+      boxes.length &&
+      p.f.atlas.includes("arc14/") &&
+      /super|skill/i.test(p.attackKey)
+    ) {
+      animationFrame(p);
+      const shapes = p.layers.flatMap((row) => {
+        const [i, x, y] = row;
+        if (row.length > 3 && row[7] < 0.08) return [];
+        const [, , w, h] = p.f.sprites[i];
+        return [row.length > 3 ? row.slice(8, 12) : [x, y, x + w, y + h]];
+      });
+      areas = boxes.flatMap(([x, y, r, b]) =>
+        shapes
+          .map(([l, t, u, v]) => [
+            Math.max(l, x),
+            Math.max(t, y),
+            Math.min(u, r),
+            Math.min(v, b),
+          ])
+          .filter(([l, t, u, v]) => l < u && t < v)
+          .map(project),
+      );
+    }
     if (!count && action && (q.x - p.x) * p.dir >= -8) {
       // Without SWF markers, use each rendered layer separately. Never hit
       // through the empty space between a detached effect and its owner.
       const [, , w, h, x, y] = animationFrame(p);
       const pieces = p.layers
-        ? p.layers.map(([i, dx, dy]) => [dx, dy, ...p.f.sprites[i].slice(2, 4)])
+        ? p.layers.map((row) => {
+            const [i, dx, dy] = row;
+            return row.length > 3
+              ? [row[8], row[9], row[10] - row[8], row[11] - row[9]]
+              : [dx, dy, ...p.f.sprites[i].slice(2, 4)];
+          })
         : [[x, y, w, h]];
       const a = p.attackKey,
         total = duration(p, a);
@@ -1266,10 +1427,16 @@
       );
       const reach = Math.max(
         18,
-        p.f.rects[p.f.actions.idle.frames[0][0]][2] * p.scale * 0.65,
+        Math.min(
+          70,
+          p.f.bodyWidth || p.f.rects[p.f.actions.idle.frames[0][0]][2],
+        ) *
+          p.scale *
+          0.65,
       );
       for (const [dx, dy, sw, sh] of pieces) {
-        if (sw <= 1 || sh <= 1 || dx + sw <= 0) continue;
+        if (sw <= 1 || sh <= 1 || dx + sw <= 0 || (sw > 400 && sh > 210))
+          continue;
         if (
           p.t < due &&
           (p.t < 1 / p.f.sourceFPS || (dx + sw) * p.scale <= reach + 12)
@@ -1314,6 +1481,7 @@
     ctx.lineWidth = 1.5;
     players.forEach((p, i) => {
       outline(hurtbox(p), "#45eaff");
+      for (const shot of p.shots) if (shot.box) outline(shot.box, "#ff395f");
       const radius = pushRadius(p);
       outline([p.x - radius, p.y - 60, p.x + radius, p.y], "#ffde61");
       if (p.attackKey)
@@ -1322,6 +1490,153 @@
         );
     });
     ctx.restore();
+  }
+  function resolveHit(p, q, a, direction, base, lastWindow) {
+    if (!q.guard) {
+      p.hits++;
+      p.hitTimer = 0.68;
+      q.hits = 0;
+    }
+
+    let dmg = q.guard ? Math.max(1, Math.round(base * 0.16)) : base;
+    if (!q.guard) p.damage = (p.hits === 1 ? 0 : p.damage) + dmg;
+    if (players.includes(p))
+      impact = Math.max(impact, q.guard ? 1 : normal(a) ? 2 : 3);
+    if (q.guard) q.block = 0.14;
+    if (mode === "training" && players.includes(q)) q.hp = 1000;
+    else q.hp = Math.max(0, q.hp - dmg);
+    q.x = Math.max(
+      30,
+      Math.min(W - 30, q.x + direction * (q.guard ? 8 : p.link ? 4 : 15)),
+    );
+    p.energy = Math.min(100, p.energy + 4);
+    if (!q.guard) {
+      if (q.transforming) {
+        q.transforming = false;
+        if (q === players[0]) updateFormButton();
+      }
+      if (q.lock) silenceActor(q);
+      q.lock = 0;
+      q.attackKey = null;
+      q.dashTime = 0;
+      q.dashFinish = false;
+      q.buffer = null;
+      q.combo = 0;
+      q.comboTime = 0;
+      q.knocked = !!(
+        a.toLowerCase().includes("super") &&
+        lastWindow &&
+        q.f.actions.knockdown &&
+        q.f.actions.rise
+      );
+      q.stun = normal(a)
+        ? p.link
+          ? 0.34
+          : 0.26
+        : Math.max(0.23, duration(q, "hurt"));
+      // Sage clone launches toward the airborne strike on frame 9, then
+      // drives the victim back to the grounded elbow and the last clone.
+      // Recoil speeds are tuned for the web arena. The clone cannot
+      // hit unless its own exported damage region intersects the victim.
+      q.recoil = 0;
+      if (p.f.id === "naruto_sm_wc") {
+        const impulse = {
+          attack3: [300, -530, 0.47],
+          attack4: [-365, 520, 0.34],
+          attack5: [192, 0, 0.56],
+        }[a];
+        if (impulse) {
+          q.recoil = direction * impulse[0];
+          q.vy = impulse[1];
+          q.stun = impulse[2];
+        }
+      }
+      q.anim = q.f.actions.hurt ? "hurt" : "idle";
+      q.t = 0;
+      q.soundCursor = 0;
+    } else if (q.f.actions.guardHit) {
+      q.anim = "guardHit";
+      q.t = 0;
+      q.soundCursor = 0;
+    }
+    play(
+      q.guard ? "guard" : a.toLowerCase().includes("super") ? "heavy" : "hit",
+    );
+    if (!q.guard && !q.f.actions.hurt?.soundEvents?.length)
+      playFile(q.f.hurtSound, 0.35);
+    addFx(
+      q.guard
+        ? "XG_fykan"
+        : a.toLowerCase().includes("super")
+          ? "XG_baoqi"
+          : "XG_kan2",
+      q.x,
+      q.y - 40,
+      direction,
+    );
+    flash = 0.06;
+  }
+  // SWF clip 197 has four travel ticks and five burst ticks. Only the
+  // travelling sprite can collide. Motion and damage are web adaptations.
+  function updateShots(p, q, dt) {
+    const spec = p.f.actions[p.attackKey]?.projectile;
+    if (spec)
+      while (
+        p.shotCursor < spec.events.length &&
+        p.t * p.f.sourceFPS + 1e-7 >= spec.events[p.shotCursor][0]
+      ) {
+        const [, x, y] = spec.events[p.shotCursor++];
+        p.shots.push({
+          spec,
+          f: p.f,
+          im: p.im,
+          dir: p.dir,
+          x: p.x + x * p.scale,
+          y: p.y + (y - p.f.foot) * p.scale,
+          age: 0,
+          burst: false,
+        });
+      }
+    for (const shot of p.shots) {
+      const { spec, f } = shot;
+      if (!shot.burst && shot.age) shot.x += shot.dir * 490 * dt;
+      const frame = Math.floor(shot.age * f.sourceFPS);
+      shot.index = spec.poses[shot.burst ? 4 + frame : frame % 4];
+      if (shot.index == null) {
+        shot.done = true;
+        continue;
+      }
+      shot.age += dt;
+      if (shot.burst) continue;
+      if (shot.x < -45 || shot.x > W + 45 || shot.age > 1.65) {
+        shot.done = true;
+        continue;
+      }
+      const [, , w, h, x, y] = f.rects[shot.index],
+        [l, t, r, b] = hurtbox(q);
+      const x1 = shot.x + shot.dir * x * p.scale,
+        x2 = x1 + shot.dir * w * p.scale;
+      shot.box = [
+        Math.min(x1, x2),
+        shot.y + y * p.scale,
+        Math.max(x1, x2),
+        shot.y + (y + h) * p.scale,
+      ];
+      if (
+        q.hp > 0 &&
+        shot.box[0] < r &&
+        shot.box[2] > l &&
+        shot.box[1] < b &&
+        shot.box[3] > t
+      ) {
+        resolveHit(p, q, "skill", shot.dir, 40, false);
+        shot.age = 0;
+        shot.burst = true;
+        shot.box = null;
+        shot.index = spec.poses[4];
+      }
+    }
+    if (p.shots.length) p.shots = p.shots.filter((s) => !s.done);
   }
   function tick(p, q, dt) {
     p.t += dt;
@@ -1340,8 +1655,15 @@
     }
     p.comboTime = Math.max(0, p.comboTime - dt);
     p.recentHit = Math.max(0, p.recentHit - dt);
-    p.energy = mode === "training" ? 100 : Math.min(100, p.energy + 8 * dt);
+    if (!p.transforming)
+      p.energy = mode === "training" ? 100 : Math.min(100, p.energy + 8 * dt);
     frameAudio(p);
+    updateShots(p, q, dt);
+    if (p.transforming) {
+      p.lock = Math.max(0, p.lock - dt);
+      if (p.lock < 1e-7) finishForm(p);
+      return;
+    }
     const cycle = duration(p, p.anim);
     if (
       (p.anim === "idle" || p.anim === "walk" || p.anim === "jumpLoop") &&
@@ -1353,6 +1675,7 @@
       frameAudio(p);
     }
     if (p.stun > 0) {
+      if (p.recoil) p.x += p.recoil * Math.min(dt, p.stun);
       p.stun = Math.max(0, p.stun - dt);
       if (!p.stun) {
         if (p.knocked && p.y < GROUND) p.stun = dt;
@@ -1391,73 +1714,16 @@
       ) {
         p.hit = true;
         p.firstHit ??= p.t;
-        if (!q.guard) {
-          p.hits++;
-          p.hitTimer = 0.68;
-          q.hits = 0;
-        }
         p.hitWindows.add(window);
         p.hitCount++;
-        const base = Math.max(1, Math.round(m[0] / Math.max(1, g.count)));
-        let dmg = q.guard ? Math.max(1, Math.round(base * 0.16)) : base;
-        if (!q.guard) p.damage = (p.hits === 1 ? 0 : p.damage) + dmg;
-        if (players.includes(p))
-          impact = Math.max(impact, q.guard ? 1 : normal(a) ? 2 : 3);
-        if (q.guard) q.block = 0.14;
-        if (mode === "training" && players.includes(q)) q.hp = 1000;
-        else q.hp = Math.max(0, q.hp - dmg);
-        q.x = Math.max(
-          30,
-          Math.min(W - 30, q.x + p.dir * (q.guard ? 8 : p.link ? 4 : 15)),
-        );
-        p.energy = Math.min(100, p.energy + 4);
-        if (!q.guard) {
-          q.lock = 0;
-          q.attackKey = null;
-          q.dashTime = 0;
-          q.dashFinish = false;
-          q.buffer = null;
-          q.combo = 0;
-          q.comboTime = 0;
-          q.knocked = !!(
-            a.toLowerCase().includes("super") &&
-            window === Math.max(0, g.count - 1) &&
-            q.f.actions.knockdown &&
-            q.f.actions.rise
-          );
-          q.stun = normal(a)
-            ? p.link
-              ? 0.34
-              : 0.26
-            : Math.max(0.23, duration(q, "hurt"));
-          q.anim = q.f.actions.hurt ? "hurt" : "idle";
-          q.t = 0;
-          q.soundCursor = 0;
-        } else if (q.f.actions.guardHit) {
-          q.anim = "guardHit";
-          q.t = 0;
-          q.soundCursor = 0;
-        }
-        play(
-          q.guard
-            ? "guard"
-            : a.toLowerCase().includes("super")
-              ? "heavy"
-              : "hit",
-        );
-        if (!q.guard && !q.f.actions.hurt?.soundEvents?.length)
-          playFile(q.f.hurtSound, 0.35);
-        addFx(
-          q.guard
-            ? "XG_fykan"
-            : a.toLowerCase().includes("super")
-              ? "XG_baoqi"
-              : "XG_kan2",
-          q.x,
-          q.y - 40,
+        resolveHit(
+          p,
+          q,
+          a,
           p.dir,
+          Math.max(1, Math.round(m[0] / Math.max(1, g.count))),
+          window === Math.max(0, g.count - 1),
         );
-        flash = 0.06;
       }
       if (!p.lock) {
         p.attackKey = null;
@@ -1471,12 +1737,33 @@
         p.y = GROUND;
         p.vy = 0;
         p.airDash = false;
+        if (players.includes(p))
+          addFx(p.knocked ? "XG_hitfloor" : "XG_luodi", p.x, p.y, p.dir);
         if (!p.lock && !p.stun && !p.dashTime)
           change(p, p.f.actions.land ? "land" : "idle");
         if (!p.f.actions.land?.soundEvents?.length) play("land");
       }
     }
     p.x = Math.max(30, Math.min(W - 30, p.x));
+  }
+  function drawLayers(ctx, f, im, layers, foot) {
+    for (const row of layers) {
+      const [i, x, y] = row,
+        [sx, sy, w, h] = f.sprites[i];
+      if (row.length === 3 && !f.light?.includes(i)) {
+        ctx.drawImage(im, sx, sy, w, h, x, y - foot, w, h);
+        continue;
+      }
+      ctx.save();
+      if (f.light?.includes(i)) ctx.globalCompositeOperation = "screen";
+      ctx.translate(x, y - foot);
+      if (row.length > 3) {
+        ctx.transform(row[3], row[4], row[5], row[6], 0, 0);
+        ctx.globalAlpha *= row[7];
+      }
+      ctx.drawImage(im, sx, sy, w, h, 0, 0, w, h);
+      ctx.restore();
+    }
   }
   function drawFighter(p, ctx = canvas.getContext("2d")) {
     const box = animationFrame(p);
@@ -1508,10 +1795,7 @@
     ctx.scale(facing * p.scale, p.scale);
     ctx.imageSmoothingEnabled = false;
     if (p.layers) {
-      for (const [i, dx, dy] of p.layers) {
-        const [sx, sy, sw, sh] = p.f.sprites[i];
-        ctx.drawImage(p.frameImage, sx, sy, sw, sh, dx, dy - p.f.foot, sw, sh);
-      }
+      drawLayers(ctx, p.f, p.frameImage, p.layers, p.f.foot);
     } else
       ctx.drawImage(p.frameImage || p.im, x, y, w, h, ox, oy - p.f.foot, w, h);
     ctx.restore();
@@ -1611,6 +1895,14 @@
       ctx.fill();
     }
     players.forEach((p) => drawFighter(p));
+    for (const p of players)
+      for (const shot of p.shots) {
+        ctx.save();
+        ctx.translate(shot.x, shot.y);
+        ctx.scale(shot.dir * p.scale, p.scale);
+        drawLayers(ctx, shot.f, shot.im, shot.f.layers[shot.index], 0);
+        ctx.restore();
+      }
     drawFx();
     if (foreground) ctx.drawImage(foreground, 0, 0, W, H);
     if (mode === "training" && $("boxes").checked) drawBoxes();
@@ -1675,8 +1967,22 @@
       ctx.textAlign = "center";
       ctx.font = "bold italic 34px Arial";
       if (over && over !== 3) {
+        ctx.fillStyle = "#ffce42";
+        ctx.font = "900 italic 21px Arial";
+        ctx.fillText(
+          (players[over - 1].hp === 1000 ? "PERFECT   •   " : "") +
+            (mode === "cpu"
+              ? over === 1
+                ? "YOU WIN"
+                : "YOU LOSE"
+              : "P" + over + " VENCEU"),
+          W / 2,
+          H / 2 - 76,
+        );
+        ctx.font = "bold italic 29px Arial";
+        ctx.fillStyle = "#fff";
         tex("winner", W / 2 - 100, H / 2 - 60, 200, 85);
-        ctx.fillText(players[over - 1].f.name, W / 2, H / 2 + 48);
+        ctx.fillText(players[over - 1].f.name, W / 2, H / 2 + 48, 650);
       } else ctx.fillText(paused ? "PAUSA" : "EMPATE", W / 2, H / 2 + 10);
     }
   }
@@ -1717,7 +2023,7 @@
     if (mode !== "training") clock = Math.max(0, clock - dt);
     flash = Math.max(0, flash - dt);
     for (const v of vfx) v.age += dt;
-    vfx = vfx.filter((v) => v.age < v.f.rects.length / 25);
+    vfx = vfx.filter((v) => v.age < v.f.rects.length / (v.f.fps || 25));
     if (((p.hp <= 0 || q.hp <= 0) && !p.lock && !q.lock) || clock <= 0) {
       over = p.hp === q.hp ? 3 : p.hp > q.hp ? 1 : 2;
       if (over !== 3) {
@@ -1801,7 +2107,19 @@
       assetLoads.clear();
       fxImages.clear();
       vfx = [];
-      let fs = slots.map((i) => R.fighters[i]);
+      const fs = slots.map((i, n) =>
+        !inCup && $("form" + n).value
+          ? R.forms[$("form" + n).value]
+          : R.fighters[i],
+      );
+      const forms = await Promise.all(
+        fs.map(async (f) => {
+          const form = R.forms?.[f.nextForm];
+          if (!form || !f.actions.transform) return null;
+          const im = await load(form.atlas);
+          return { f: form, im, face: img(form.barPortrait || form.portrait) };
+        }),
+      );
       let loaded = await Promise.all([
         ...fs.map((f) => load(f.atlas)),
         load(R.stages[+$("stage").value].image),
@@ -1812,17 +2130,26 @@
         ...fs.map((f) => (f.bonusAtlas ? load(f.bonusAtlas) : null)),
       ]);
       $("loadStatus").textContent = "Preparando efeitos…";
-      for (const name of ["XG_kan2", "XG_fykan", "XG_baoqi"]) {
-        const f = R.effects?.[name];
-        if (f)
-          try {
-            fxImages.set(name, await load(f.atlas));
-          } catch {}
-      }
+      await Promise.all(
+        Object.keys(R.effects).map(async (name) => {
+          const f = R.effects?.[name];
+          if (f)
+            try {
+              fxImages.set(name, await load(f.atlas));
+            } catch {}
+        }),
+      );
       if (audioCtx) {
         const common = new Set(Object.values(sounds));
-        for (const f of fs) {
-          for (const k of ["attack", "skill", "super", "dash", "hurt"])
+        for (const f of [...fs, ...forms.filter(Boolean).map((v) => v.f)]) {
+          for (const k of [
+            "attack",
+            "skill",
+            "super",
+            "dash",
+            "hurt",
+            "transform",
+          ])
             for (const [, path] of f.actions[k]?.soundEvents || [])
               common.add(path);
         }
@@ -1845,6 +2172,7 @@
         fighter(fs[1], 570, -1, loaded[1]),
       ];
       players.forEach((p, i) => {
+        p.nextForm = forms[i];
         p.recoveredIm = loaded[3 + i];
         p.motionIm = loaded[5 + i];
         p.bonusIm = loaded[7 + i];
@@ -1872,7 +2200,7 @@
       $("menu").hidden = true;
       $("topbar").hidden = true;
       $("battle").hidden = false;
-      fitDeck();
+      updateFormButton();
       window.scrollTo(0, 0);
       $("status").textContent =
         mode === "training" ? "Treino" : mode === "cpu" ? "CPU" : "2 jogadores";
@@ -2139,7 +2467,10 @@
       const surface = $(n ? "p2Idle" : "p1Idle");
       surface.hidden = true;
       try {
-        const p = await preview(R.fighters[index], false);
+        const p = await preview(
+          R.forms?.[$("form" + n).value] || R.fighters[index],
+          false,
+        );
         if (version !== slotVersion || $("menu").hidden) return;
         p.dir = n ? -1 : 1;
         fitPose(p, surface, "idle");
@@ -2198,7 +2529,8 @@
     move = $("move"),
     surface = $("demo"),
     scrub = $("scrub");
-  R.fighters.forEach((f, i) => who.add(new Option(f.name, i)));
+  const gallery = [...R.fighters, ...Object.values(R.forms)];
+  gallery.forEach((f, i) => who.add(new Option(f.name, i)));
   let model = null,
     request = 0,
     frameId,
@@ -2248,7 +2580,7 @@
   };
   who.onchange = async () => {
     const ticket = ++request,
-      f = R.fighters[+who.value];
+      f = gallery[+who.value];
     runDemo(false);
     model = null;
     surface.getContext("2d").clearRect(0, 0, surface.width, surface.height);
@@ -2256,7 +2588,6 @@
     const current = move.value;
     move.replaceChildren();
     for (const key of Object.keys(f.actions)) {
-      if (f.id === "byakuya" && key === "super") continue;
       move.add(
         new Option(movesPT[key] || key.replace("attack", "Ataque "), key),
       );
@@ -2276,7 +2607,9 @@
     }
   };
   $("openLab").onclick = () => {
-    who.value = slots[0];
+    who.value = $("form0").value
+      ? gallery.indexOf(R.forms[$("form0").value])
+      : slots[0];
     lab.showModal();
     who.onchange();
   };

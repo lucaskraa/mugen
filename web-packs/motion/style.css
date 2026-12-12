@@ -1794,3 +1794,290 @@ body {
 #phase {
   color: #6ae5ff;
 }
+/* Arcade 14. Direction keys have independent touch targets. */
+[hidden],
+#battle [hidden],
+#settings [hidden] {
+  display: none !important;
+}
+#adjust svg {
+  width: 20px;
+  height: 20px;
+  vertical-align: middle;
+}
+#formHint {
+  color: #ffca35;
+  font-size: 12px;
+  font-weight: bold;
+}
+#formHint:empty,
+.mobile #formHint {
+  display: none;
+}
+.variants {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.variants:has(select:not([hidden])) {
+  margin: 6px 0;
+}
+.variants select {
+  width: 48%;
+  font-size: 12px;
+  padding: 5px;
+  color: #ffe48a;
+  border-color: #e8aa34;
+}
+#menu .roster {
+  max-height: 46dvh;
+  overflow-y: auto;
+  scrollbar-color: #ffcb31 #071024;
+  align-content: start;
+}
+#menu .roster .fighter {
+  height: clamp(53px, 8dvh, 86px);
+  min-height: 0;
+}
+@media (min-width: 1024px) {
+  #menu .roster {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    max-height: 58dvh;
+  }
+  #menu .roster .fighter {
+    height: clamp(65px, 9.4dvh, 92px);
+  }
+  #menu .roster .fighter span {
+    font-size: clamp(9px, 0.85vw, 14px);
+  }
+}
+#battle .bar {
+  flex-wrap: nowrap;
+}
+html:not(.mobile) #battle .touch {
+  display: none !important;
+}
+html:not(.mobile) #battle:not([hidden]) {
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+html:not(.mobile) #battle #arena {
+  height: 0;
+  flex: 1;
+  width: 100%;
+  max-height: none;
+  min-height: 0;
+  object-fit: contain;
+}
+html:not(.mobile) #battle .bar {
+  flex: none;
+}
+.mobile #battle .note {
+  display: none;
+}
+.mobile #battle {
+  --key: clamp(43px, 13.8vw, 63px);
+  --arrow: clamp(43px, 13.1vw, 58px);
+}
+.mobile #battle .touch {
+  width: 100%;
+  padding-inline: max(6px, env(safe-area-inset-left))
+    max(6px, env(safe-area-inset-right));
+  flex-wrap: nowrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0;
+}
+.mobile #battle .direction-control {
+  flex: none;
+}
+.mobile #battle .direction-control small,
+.mobile #battle .control-info {
+  display: none;
+}
+.mobile #battle .dpad {
+  height: calc(3 * var(--arrow));
+  width: calc(3 * var(--arrow));
+  background: none;
+  box-shadow: none;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  gap: 0;
+  position: relative;
+}
+.mobile #battle .buttons {
+  position: relative;
+  display: grid;
+  grid-template: repeat(2, var(--key)) / repeat(3, var(--key));
+  gap: 5px 4px;
+  opacity: 1;
+  align-self: center;
+}
+.mobile #battle .buttons button,
+.mobile #battle .dpad button {
+  --ink: #7ae6ff;
+  height: 100%;
+  width: 100%;
+  min-height: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 0;
+  background: linear-gradient(155deg, #254665ee 0 36%, #0d1b37ed 37% 100%);
+  color: white;
+  border: 1px solid var(--ink);
+  border-radius: 4px;
+  box-shadow:
+    inset 0 -3px var(--ink),
+    inset 0 1px #ffffff70;
+  clip-path: polygon(0 18%, 18% 0, 100% 0, 100% 82%, 82% 100%, 0 100%);
+  gap: 0;
+  touch-action: none;
+  -webkit-user-select: none;
+}
+.mobile #battle .dpad button {
+  background: #071832c9;
+  border: 1px solid #accfea;
+  box-shadow: inset 0 -2px #69d8ff;
+  border-radius: 5px;
+}
+.mobile #battle .dpad svg {
+  width: 64%;
+  height: 64%;
+  color: #edf8ff;
+}
+.mobile [data-key="a"] svg {
+  rotate: -90deg;
+}
+.mobile [data-key="d"] svg {
+  rotate: 90deg;
+}
+.mobile [data-key="s"] svg {
+  rotate: 180deg;
+}
+.mobile #battle .buttons [data-key="j"] {
+  --ink: #ffcc42;
+}
+.mobile #battle .buttons [data-key="i"] {
+  --ink: #ff5f74;
+}
+.mobile #battle .buttons [data-key="u"] {
+  --ink: #5bf6fa;
+}
+.mobile #battle .buttons [data-key="l"] {
+  --ink: #62ffb3;
+}
+.mobile #battle .buttons [data-key="k"],
+.mobile #battle .buttons [data-key="shift"] {
+  --ink: #bddbff;
+}
+.mobile #battle .buttons #transform {
+  --ink: #d4a5ff;
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 6px);
+  width: var(--key);
+  height: var(--key);
+}
+.mobile #battle .buttons svg {
+  width: 48%;
+  height: 48%;
+  color: var(--ink);
+}
+.mobile #battle .buttons span {
+  font: 900 clamp(8px, 1.5dvh, 10px)/1.1 Arial;
+  letter-spacing: -0.15px;
+}
+.mobile #battle .touch button.held {
+  background: var(--ink);
+  box-shadow: none;
+  filter: none;
+  transform: scale(0.94);
+  color: #06152e;
+}
+.mobile #battle .touch button.held svg {
+  color: #06152e;
+}
+.mobile #battle .touch button > * {
+  pointer-events: none;
+}
+.mobile #battle.editing .touch button {
+  filter: brightness(1.5);
+}
+@media (orientation: landscape) {
+  .mobile #battle {
+    --key: clamp(43px, 13.6dvh, 68px);
+    --arrow: clamp(43px, 13.2dvh, 60px);
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    max-width: none;
+  }
+  .mobile #battle #arena {
+    height: 0;
+    min-height: 0;
+    max-height: none;
+    flex: 1;
+    width: 100%;
+  }
+  .mobile #battle .touch {
+    position: absolute;
+    bottom: 0;
+    inset-inline: 0;
+    background: none;
+    border: none;
+    pointer-events: none;
+    padding-bottom: max(6px, env(safe-area-inset-bottom));
+  }
+  .mobile #battle .touch :is(.buttons, .dpad) {
+    pointer-events: auto;
+  }
+  .mobile #battle .buttons {
+    align-self: flex-end;
+  }
+  .mobile #battle .bar {
+    flex: none;
+  }
+  .mobile #battle .bar button {
+    min-height: 27px;
+    padding: 2px 8px;
+  }
+  .mobile #battle .bar #status {
+    display: none;
+  }
+}
+@media (orientation: portrait) {
+  .mobile #battle .touch {
+    padding-top: clamp(34px, 7dvh, 64px);
+    padding-bottom: 28px;
+  }
+  .mobile #battle .buttons {
+    align-self: flex-end;
+  }
+}
+@media (max-width: 730px) {
+  #menu .roster {
+    max-height: 43dvh;
+  }
+  #menu .roster .fighter {
+    height: clamp(47px, 7.5dvh, 70px);
+  }
+  #menu .slot span {
+    font-size: 10px;
+  }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  #menu .roster {
+    max-height: 45dvh;
+  }
+  #menu .roster .fighter {
+    height: clamp(42px, 14dvh, 70px);
+  }
+}
+#form1 {
+  margin-left: auto;
+}

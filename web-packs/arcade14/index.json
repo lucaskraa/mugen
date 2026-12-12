@@ -1,0 +1,126 @@
+[
+  {
+    "id": "goku",
+    "hash": "eb05c10029288075d13a82c89830b33837d0b5e3897e6855542df7ce5ea95b1e"
+  },
+  {
+    "id": "byakuya",
+    "hash": "178d4b49e171c7e9ea92ce12586a58c8bca3b284a572128a04271192e2b99f10"
+  },
+  {
+    "id": "new_naruto",
+    "hash": "6088792fc02b06137c1dad6e4f7324a001e6988742286f5bb983f87fce52300e"
+  },
+  {
+    "id": "ichigo",
+    "hash": "7a8202bfd16e0231ba7e78a136c70c5c7aa75d53426ad2b7b33480d7fa96148a"
+  },
+  {
+    "id": "aizen",
+    "hash": "383efdc33d3fccbdf49d442ca1b41cff3bc184216804c2dba3a1989fd159f4f9"
+  },
+  {
+    "id": "vegeta",
+    "hash": "8fc07e16a75ebf13286e646d0bb5fced57214d2a946a4c57318d4bed6b0ac380"
+  },
+  {
+    "id": "goku_ssj",
+    "hash": "ba86083d82a90f4ef3475d724f5204cbdab58a670a72208b0b195b344f412335",
+    "formOf": "goku",
+    "inBattle": true
+  },
+  {
+    "id": "byakuya_bankai",
+    "hash": "7307eac9907b92745d65136fad8ffed85f275f0ebec0549d17b64ae18956cbd8",
+    "formOf": "byakuya",
+    "inBattle": true
+  },
+  {
+    "id": "naruto_sm_wc",
+    "hash": "dba3762e2769678df0d2108778261da018a694fb118a5bbd98b9521cbce4d9f4",
+    "formOf": "new_naruto",
+    "inBattle": true
+  },
+  {
+    "id": "ichigo_bankai",
+    "hash": "c236e34b5097256234206ea01ffd02f3d83a1a330546d5d38c07b506172ca011",
+    "formOf": "ichigo",
+    "inBattle": true
+  },
+  {
+    "id": "aizen_hf",
+    "hash": "45415d084baa91ba56e37b3604d86b2334fbe705cef4da36422cc1e244b6b0df",
+    "formOf": "aizen",
+    "inBattle": true
+  },
+  {
+    "id": "vegeta_ssj",
+    "hash": "29aa5e4baf8d30f7b6230fa9d78f70951908b0adb5fc2abe0854d923f86169ad",
+    "formOf": "vegeta",
+    "inBattle": false
+  },
+  {
+    "id": "asta",
+    "hash": "0f047fbf5cc91906a2a589dc4c231ddfd54a0d4e4f5dd8d1561e130b7d839d53"
+  },
+  {
+    "id": "bakugo",
+    "hash": "c04e3a812a148712a472c4dc6117176bc6c0e07b30276586a7c85153d60d1551"
+  },
+  {
+    "id": "ay",
+    "hash": "bed47c9a656030b6d514ed81e2065a5a254c4b34a66b1df884bcd9db26d56bb2"
+  },
+  {
+    "id": "bad",
+    "hash": "9e6f84a8524b289d157a7184f46ac4244fada694b4384fe11e7f5d1099c5f762"
+  },
+  {
+    "id": "camus",
+    "hash": "1e8469011c5d74f05b823e77a1f5089f6c27cc03aa91d79d15b8a11eec253e9c"
+  },
+  {
+    "id": "chiyo",
+    "hash": "876d8a2a8ce49ee689c73dfd394afc082af9ff8b3aa5933e39ed7397384580c8"
+  },
+  {
+    "id": "choji",
+    "hash": "b9824925943ab0c26427e13e351452585946459b8277df3ea0a031c89fe179b4"
+  },
+  {
+    "id": "cooler_4th",
+    "hash": "7b30216be69312aadbf43230082b8ccb1a4fe767adfcdeffd93b711f613b68c1"
+  },
+  {
+    "id": "dabi",
+    "hash": "7541fec81f05a1266331c018f74c4071fab73fc8e7ab65e12b2dc74e0bebb4af"
+  },
+  {
+    "id": "cell_perfect",
+    "hash": "5f693bb47c8ea411173ea04f0292a835dd74ab82bdac0a7e9b48c62bc58eb092"
+  },
+  {
+    "id": "blackbeard",
+    "hash": "9232cde342e30596e755a3fd3da3b3c04cce8812af690a66726ccd35abe2ae79"
+  },
+  {
+    "id": "genos",
+    "hash": "40260f3fb6cd41ad485141316fb972a6c272628a0e5bbc9660af496fa9046501"
+  },
+  {
+    "id": "dio",
+    "hash": "d1b35178325e5a42ff59e3ade251f91e1d25b876dcb5a5748674adb9d8fb2b80"
+  },
+  {
+    "id": "yusuke",
+    "hash": "58222a57dff6dd91146e6567e7999e0d04700f178622ed17ebdbbd745debf884"
+  },
+  {
+    "id": "gon",
+    "hash": "5cbe82c822a438f3be5b94e6224e3297ca6622958a2c52e230071907a36ab87b"
+  },
+  {
+    "id": "fx",
+    "hash": "aad8d0b40b4027c1ca1b0d43c7225d9f6d6b64f77e328d6cedf1726096b634a3"
+  }
+]
