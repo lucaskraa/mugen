@@ -24,6 +24,17 @@ const { chromium } = require("playwright"),
       context.canvas.width = 800;
       context.canvas.height = 600;
       for (const f of [...ROSTER.fighters, ...Object.values(ROSTER.forms)]) {
+        if (f.id === "ichigo_bankai") {
+          for (const k of ["idle", "walk", "jump", "guard"])
+            for (const [i] of f.actions[k].frames)
+              if (f.rects[i][2] > 100)
+                throw Error("unmasked sprite strip " + k);
+          if (
+            f.actions.rise.sourceFrameCount !== 20 ||
+            f.actions.airSkill.sourceFrameCount !== 35
+          )
+            throw Error("Bankai branch mismatch");
+        }
         const imgs = await Promise.all(
           [f.atlas, f.recoveredAtlas, f.motionAtlas, f.bonusAtlas].map(
             async (path) => {

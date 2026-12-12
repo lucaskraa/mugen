@@ -53,9 +53,6 @@ def clean(f):
                 if l[0] in [2, 3, 4] and len(l) > 3:
                     l[7] *= 0.24
             pose.sort(key=lambda l: l[0] not in [2, 3, 4])
-    if name == "byakuya_bankai":
-        for pose in f["layers"]:
-            pose[:] = [l for l in pose if l[0] != 96]
     if name == "gon":
         # After the downed pose the export contains 1,215 empty ticks and unrelated clips.
         a = actions["lose"]

@@ -46,3 +46,9 @@ python "$CONVERTER/split.py"
 ```
 
 Revise os índices de sprites de clean antes de substituir os pacotes se a ordem de exportação mudar. Os testes de combate rodam antes do deploy em web-first.yml.
+
+## Revisão de máscaras e golpes aéreos
+
+A captura de [Ichigo em Bankai](evidence14/ichigo_bankai.png) foi refeita após a correção do recorte das faixas de sprites. O conversor passou a interpretar janelas retangulares de clipDepth em quatro linhas do elenco. Um teste rejeita a faixa inteira em poses comuns do Bankai. A recuperação dessa forma termina depois da primeira sequência de 20 quadros. A continuação alternativa está preservada na galeria. Os especiais aéreos de Ichigo em Bankai, Byakuya em Bankai e Chiyo agora juntam as seções consecutivas das respectivas timelines (35, 30 e 19 quadros).
+
+Testes locais complementares com entradas de teclado confirmaram a interrupção da transformação de Goku por dano e o Bankai do segundo jogador. Foram concluídas lutas contra a CPU com Asta contra Bakugo, Genos contra Dio e Gon contra Ay. Esses confrontos não medem o equilíbrio de todo o elenco.

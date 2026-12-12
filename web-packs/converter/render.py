@@ -111,19 +111,23 @@ def decode(t, b):
     raise ValueError(fmt)
 
 
-def movie(b):
+def movie(b, masks):
+    limits = {}
     stage = {}
     seq = []
     sounds = []
     for t, v in tags(b, 4):
         if t == 1:
-            seq.append(([stage[k] for k in sorted(stage)], sounds))
+            depths = sorted(stage)
+            masks.append([(depth, limits.get(depth, 0)) for depth in depths])
+            seq.append(([stage[k] for k in depths], sounds))
             sounds = []
             continue
         if t == 15 and not (v[2] & 32):
             sounds.append(u(v))
         if t == 28:
             stage.pop(u(v), None)
+            limits.pop(u(v), None)
         if t not in (26, 70):
             continue
         flag = v[0]
@@ -155,6 +159,11 @@ def movie(b):
             i += 2
         if flag & 32:
             name = v[i:].split(b"\x00")[0].decode(errors="ignore")
+            i = v.index(0, i) + 1
+        if flag & 64:
+            limits[k] = u(v, i)
+        elif not flag & 1:
+            limits.pop(k, None)
         stage[k] = (char, m, col, name, start)
     return seq
 
@@ -224,6 +233,8 @@ class Flash:
         self.bits = {}
         self.clips = {}
         self.movies = {}
+        self.masks = {}
+        self.clipSheets = False
         self.classes = {}
         self.roots = []
         self.box = {}
@@ -250,7 +261,8 @@ class Flash:
 
     def clip(self, c):
         if c not in self.movies:
-            self.movies[c] = movie(self.clips[c])
+            self.masks[c] = []
+            self.movies[c] = movie(self.clips[c], self.masks[c])
         return self.movies[c]
 
     def image(self, id):
@@ -295,10 +307,19 @@ class Flash:
         stage, sounds = seq[f % len(seq)]
         if len(seq) > 1 or f == 0:
             self.sounds.extend(sounds)
-        for ch, M, opacity, name, start in stage:
+        active = []
+        for (dep, limit), (ch, M, opacity, name, start) in zip(
+            self.masks[c][f % len(seq)], stage
+        ):
             if ch == c:
                 continue
             mt = mult(m, M)
+            if self.clipSheets and limit:
+                region = self.marker(ch, mt)
+                if region:
+                    active.append((limit, region))
+                continue
+            offset = len(self.layers)
             if name.endswith("atm"):
                 bb = self.marker(ch, mt)
                 if bb:
@@ -307,6 +328,42 @@ class Flash:
                     self.scan(ch, f % len(seq) - start, mt, alpha * opacity, depth + 1)
             elif name not in ("bdmn", "AImain", "ai", "AI"):
                 self.scan(ch, f % len(seq) - start, mt, alpha * opacity, depth + 1)
+
+            for end, region in active:
+                if dep <= end:
+                    self.layers[offset:] = self.crop_layers(
+                        self.layers[offset:], region
+                    )
+
+    def crop_layers(self, layers, region):
+        # The strip moves behind an axis-aligned clipDepth window.
+        # Crop in bitmap coordinates, including negative scales, before packing.
+        l, t, r, bottom = region
+        for row in layers:
+            k, x, y, a, b, d, e, opacity = row
+            if b or d or not a or not e:
+                yield row
+                continue
+            im, _ = self.image(k)
+            x0, x1 = sorted((round((l - x) / a), round((r - x) / a)))
+            y0, y1 = sorted((round((t - y) / e), round((bottom - y) / e)))
+            x0, y0, x1, y1 = (
+                max(0, x0),
+                max(0, y0),
+                min(im.width, x1),
+                min(im.height, y1),
+            )
+            if x1 <= x0 or y1 <= y0:
+                continue
+            key = (k, x0, y0, x1, y1)
+            if key not in self.pixels:
+                cut = im.crop((x0, y0, x1, y1))
+                box = cut.getbbox()
+                if not box:
+                    continue
+                self.pixels[key] = cut.crop(box), (x0 + box[0], y0 + box[1])
+            dx, dy = self.pixels[key][1]
+            yield (key, round(x + dx * a, 2), round(y + dy * e, 2), a, b, d, e, opacity)
 
     def marker(self, c, m):
         for _ in range(5):

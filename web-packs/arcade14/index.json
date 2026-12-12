@@ -13,7 +13,7 @@
   },
   {
     "id": "ichigo",
-    "hash": "7a8202bfd16e0231ba7e78a136c70c5c7aa75d53426ad2b7b33480d7fa96148a"
+    "hash": "2c890523d0823b8714288f2e209eb724492ce870915a63fe940564f327d859b9"
   },
   {
     "id": "aizen",
@@ -31,7 +31,7 @@
   },
   {
     "id": "byakuya_bankai",
-    "hash": "7307eac9907b92745d65136fad8ffed85f275f0ebec0549d17b64ae18956cbd8",
+    "hash": "c7e444861c3ddac35b808609e3075c940f1033d7cf458c445db0e808927dbbf1",
     "formOf": "byakuya",
     "inBattle": true
   },
@@ -43,7 +43,7 @@
   },
   {
     "id": "ichigo_bankai",
-    "hash": "c236e34b5097256234206ea01ffd02f3d83a1a330546d5d38c07b506172ca011",
+    "hash": "be151c58bdd4b04f6875a49fa78f321ff74b50d5540d2814223d4d4f23f2d4be",
     "formOf": "ichigo",
     "inBattle": true
   },
@@ -81,7 +81,7 @@
   },
   {
     "id": "chiyo",
-    "hash": "876d8a2a8ce49ee689c73dfd394afc082af9ff8b3aa5933e39ed7397384580c8"
+    "hash": "e0f780f4a511300f78ba49e3bdf9bd8c9d36e7da2111ceb80c7459fe14aa5bd0"
   },
   {
     "id": "choji",

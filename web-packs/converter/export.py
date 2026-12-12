@@ -23,6 +23,7 @@ faces = zipfile.ZipFile("orig/face.zip")
 def export(id):
     name, swf, no, face, big, bar = catalog[id]
     f = Flash("swfs/" + swf + ".swf")
+    f.clipSheets = id in ("ichigo", "ichigo_bankai", "byakuya_bankai", "chiyo")
     fps = f.fps
     c = f.roots[int(no) - 1]
     labels = label(f.clips[c])
@@ -118,7 +119,11 @@ def export(id):
         actor["layers"].append(refs2)
         return index
 
-    for key, lb in actions.items():
+    local_actions = actions.copy()
+    if id == "ichigo_bankai":
+        labels["起身 (B)"] = 879
+        local_actions["riseAlt"] = "起身 (B)"
+    for key, lb in local_actions.items():
         if lb not in labels:
             continue
         a = labels[lb]
@@ -133,9 +138,19 @@ def export(id):
                     or table[end] == "koiu"
                 )
             )
+            or (
+                id in ("ichigo_bankai", "byakuya_bankai", "chiyo")
+                and key == "airSkill"
+                and table[end] in ("跳招1", "跳招2", "跳招3", "跳招loop")
+            )
             or (lb == "招1" and table[end] in ("招11", "招12"))
         ):
             end = next((v for v in sorted(table) if v > end), total)
+        # Bankai rise restarts at tick 20, followed by a separate cinematic.
+        # Preserve the entire second branch as a gallery clip.
+        if id == "ichigo_bankai" and key == "rise":
+            assert a == 859 and end == 1031
+            end = 879
         if end - a > 1500 and key != "lose":
             raise ValueError((key, a, end))
         poses = []

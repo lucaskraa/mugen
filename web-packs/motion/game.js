@@ -2520,6 +2520,7 @@
     guardHit: "Bloqueio",
     knockdown: "Queda",
     rise: "Recuperação",
+    riseAlt: "Recuperação alternativa (galeria)",
     intro: "Entrada",
     airSuper: "Super aéreo",
     transform: "Transformação",
