@@ -1,0 +1,2390 @@
+{
+  "ace.swf": {
+    "sha256": "fab8ea0a5008ea2251d764b64f9c998a0e9444d3612a24a13ed2d0c9273cd06d",
+    "bytes": 794802,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 20,
+    "sounds": 34,
+    "abc": 1
+  },
+  "aizen.swf": {
+    "sha256": "0c77dd4458d9c8919da88a13d408048c501e247394b3b7497fcb69871c249f4a",
+    "bytes": 13912672,
+    "fps": 30.0,
+    "rootFrames": 4,
+    "sprites": 138,
+    "sounds": 107,
+    "abc": 1
+  },
+  "aizen_4th.swf": {
+    "sha256": "73f77fc81b935f9b3f7b2595f53b64086f0e2b0f05038f1344f4842f0fcc9dc7",
+    "bytes": 46272323,
+    "fps": 80.0,
+    "rootFrames": 4,
+    "sprites": 191,
+    "sounds": 99,
+    "abc": 1
+  },
+  "aizen_captain.swf": {
+    "sha256": "2ae87a3fdf96b712b4332f431000011cfa582a4072db329799f15315d2846418",
+    "bytes": 3703908,
+    "fps": 30.0,
+    "rootFrames": 4,
+    "sprites": 36,
+    "sounds": 53,
+    "abc": 1
+  },
+  "aizen_tybw_1.swf": {
+    "sha256": "efa50c6afc779d57fcd505747f8ff0b54be15a327f2a28c3bc525fc9c7a805a0",
+    "bytes": 10716911,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 61,
+    "sounds": 39,
+    "abc": 1
+  },
+  "akaza.swf": {
+    "sha256": "78ad1769dc9a47620f648102f29acc9a0fd502f0dcdccff153992e282ba355ac",
+    "bytes": 16867919,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 782,
+    "sounds": 50,
+    "abc": 1
+  },
+  "asta.swf": {
+    "sha256": "cb4335621d21757bb357998b07962ccd206602ae2cde2f52db8bd072ccf28f52",
+    "bytes": 3140931,
+    "fps": 30.0,
+    "rootFrames": 4,
+    "sprites": 81,
+    "sounds": 36,
+    "abc": 1
+  },
+  "ay.swf": {
+    "sha256": "ee6e5a96cc04a542edb20cc06ca99c75f3f3aaa8ced2b436e816c474c50994e6",
+    "bytes": 10472050,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 124,
+    "sounds": 39,
+    "abc": 1
+  },
+  "bad.swf": {
+    "sha256": "d35bb5733e081de6517a1440504cc84107bd500cfb6fe57e1c1068ad4232f0ff",
+    "bytes": 1053280,
+    "fps": 30.0,
+    "rootFrames": 3,
+    "sprites": 17,
+    "sounds": 20,
+    "abc": 1
+  },
+  "bakugo.swf": {
+    "sha256": "b1be929c9743b9281213013a138338bdd2f8dcd6e679645a32d524e44acdacf0",
+    "bytes": 5034604,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 222,
+    "sounds": 31,
+    "abc": 1
+  },
+  "bardock.swf": {
+    "sha256": "5ba537f4d6ca387edfcf97586579e238e36279505c6ef6649a7be9e31c9b1130",
+    "bytes": 7202649,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 44,
+    "sounds": 44,
+    "abc": 1
+  },
+  "blackbeard.swf": {
+    "sha256": "af61cc539d8e635edd0474b8dfbd3e427a06f76cbfac29729a96b718ad1356ab",
+    "bytes": 16119807,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 722,
+    "sounds": 52,
+    "abc": 1
+  },
+  "boa.swf": {
+    "sha256": "cd322e320d3769b9ed43935805cfc38232525747eceab64998cd36a508507c0e",
+    "bytes": 513448,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 12,
+    "sounds": 28,
+    "abc": 1
+  },
+  "boruto.swf": {
+    "sha256": "3dc8dbab74b4a2ed79a1714f274668d2af74ac7c902c1d1785320a5278334068",
+    "bytes": 22569518,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 131,
+    "sounds": 82,
+    "abc": 1
+  },
+  "bruno.swf": {
+    "sha256": "1d1e9e562f01c66f8d0627b15c7dbea57ba9a4433c746eaafbf445d3b8676483",
+    "bytes": 2203017,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 42,
+    "sounds": 20,
+    "abc": 1
+  },
+  "buggy.swf": {
+    "sha256": "7612da6cd31e96fb15e52c454595b302e3fa976fac881e96b6aa9d955b5c1c1d",
+    "bytes": 703073,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 10,
+    "sounds": 28,
+    "abc": 1
+  },
+  "byakuya.swf": {
+    "sha256": "ec4a15a10168a533094d4e9911af78d983d2c7f3c4a5f5c63f9b80932f80e043",
+    "bytes": 1397483,
+    "fps": 30.0,
+    "rootFrames": 3,
+    "sprites": 28,
+    "sounds": 36,
+    "abc": 1
+  },
+  "byakuya_tybw.swf": {
+    "sha256": "4c7fe96d4b51e6932caf6c7d10b43c9bb7046f5adfda626723f5c74bfa03a046",
+    "bytes": 3830073,
+    "fps": 30.0,
+    "rootFrames": 3,
+    "sprites": 54,
+    "sounds": 40,
+    "abc": 1
+  },
+  "camus.swf": {
+    "sha256": "983f377c676ae55d8138b930f9417dd75f32a7c50e30a3aae584c728b47e92a8",
+    "bytes": 4914367,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 29,
+    "sounds": 22,
+    "abc": 1
+  },
+  "cell_perfect.swf": {
+    "sha256": "debe27d6486bc2b517e2a230e1bfb9f824547ae60e8859eae30a7b7735be29db",
+    "bytes": 8036083,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 34,
+    "sounds": 23,
+    "abc": 1
+  },
+  "chad.swf": {
+    "sha256": "cdc83e80c3782e455baf2e568dd2e6aedc155012443355da260706b585fd8303",
+    "bytes": 643512,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 13,
+    "sounds": 16,
+    "abc": 1
+  },
+  "chiyo.swf": {
+    "sha256": "f41f12fcc2fa13cdf2afad421f31b69441b7ca54ba8f4a0fe3b8c400f28583eb",
+    "bytes": 1568089,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 54,
+    "sounds": 31,
+    "abc": 1
+  },
+  "choji.swf": {
+    "sha256": "35b0ac590bf94a8e78f491bccb0a961a321e213887d16a224146a05d6bc6c0fa",
+    "bytes": 2472420,
+    "fps": 30.0,
+    "rootFrames": 4,
+    "sprites": 41,
+    "sounds": 62,
+    "abc": 1
+  },
+  "chopper.swf": {
+    "sha256": "b3885c508861c653baa72f861ae965ffe1e0c260a1b986697c53add6fc9e2348",
+    "bytes": 1140808,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 10,
+    "sounds": 26,
+    "abc": 1
+  },
+  "chopper_nw.swf": {
+    "sha256": "0becc37bb6314aea6c0852cec15a4cad8b5179516b3ba330cf2e995d1a1a7074",
+    "bytes": 6252908,
+    "fps": 30.0,
+    "rootFrames": 4,
+    "sprites": 39,
+    "sounds": 47,
+    "abc": 1
+  },
+  "chrollo.swf": {
+    "sha256": "273ce57280c359a7892e9d08b627db5233134adebcb1728f0c4a99c0148701bd",
+    "bytes": 7702343,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 388,
+    "sounds": 34,
+    "abc": 1
+  },
+  "cooler_4th.swf": {
+    "sha256": "51f5d90fb532984618acd905fc33b9ee479e044fd5a11c7ea02b0711cc74d779",
+    "bytes": 11081596,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 522,
+    "sounds": 42,
+    "abc": 1
+  },
+  "crocodile.swf": {
+    "sha256": "ad80265f25f8fcfdf17fa8f9568432e31d06282ac3525ccbe5f674f372d08ed7",
+    "bytes": 664677,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 8,
+    "sounds": 25,
+    "abc": 1
+  },
+  "dabi.swf": {
+    "sha256": "f4cdaa581857d8e0e3751c818c019403ecacbd454a9a086e926f919f0c667013",
+    "bytes": 14853530,
+    "fps": 30.0,
+    "rootFrames": 4,
+    "sprites": 63,
+    "sounds": 32,
+    "abc": 1
+  },
+  "danzo.swf": {
+    "sha256": "6c8bb0942b15280c8cbc1f7e56a7f75196ec9271c1fa0637a548dadadfe20bc7",
+    "bytes": 9088455,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 59,
+    "sounds": 32,
+    "abc": 1
+  },
+  "deidara.swf": {
+    "sha256": "ccf0ea33d75422c708f836c52f820d7507781d919df4339b30278f1c70cece0f",
+    "bytes": 782265,
+    "fps": 33.0,
+    "rootFrames": 2,
+    "sprites": 22,
+    "sounds": 15,
+    "abc": 1
+  },
+  "deidara_edo.swf": {
+    "sha256": "9643ff1f8698bdca13a376fb8e1e19f974b5bcd28afa5f4c4a3a31905908ca50",
+    "bytes": 2254069,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 57,
+    "sounds": 24,
+    "abc": 1
+  },
+  "deku.swf": {
+    "sha256": "b3e043cfa3da78f3bf70a6fc69e005c296c51286d410af6ae96f7bdd62e388a2",
+    "bytes": 6363405,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 429,
+    "sounds": 35,
+    "abc": 1
+  },
+  "deku_ofa.swf": {
+    "sha256": "ac49d46aae182c9c62aa578c5b0e60b226dd88eb261318c6aab626421bd7bfce",
+    "bytes": 13233417,
+    "fps": 30.0,
+    "rootFrames": 4,
+    "sprites": 90,
+    "sounds": 44,
+    "abc": 1
+  },
+  "diavolo.swf": {
+    "sha256": "366a570b211eddb357f95a5f58be062514679a15f93e92b278c7746d476b8641",
+    "bytes": 10957069,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 68,
+    "sounds": 28,
+    "abc": 1
+  },
+  "diego.swf": {
+    "sha256": "9600ac8c22529381a3add52f81f0b4bb78fcb6491b707e5cf6e7bbed95c940cb",
+    "bytes": 3347993,
+    "fps": 30.0,
+    "rootFrames": 3,
+    "sprites": 24,
+    "sounds": 31,
+    "abc": 1
+  },
+  "dio.swf": {
+    "sha256": "5177c5ff9cc13a99351bab1fd9fbd035a2433461054d0073f16a1189e3ede926",
+    "bytes": 1534772,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 52,
+    "sounds": 43,
+    "abc": 1
+  },
+  "dio_over_heaven.swf": {
+    "sha256": "0d57f3d0989f4879597cbd42f18183e924000a6a600319fac99410676f237f6c",
+    "bytes": 4525206,
+    "fps": 30.0,
+    "rootFrames": 5,
+    "sprites": 247,
+    "sounds": 52,
+    "abc": 1
+  },
+  "dio_pb.swf": {
+    "sha256": "4b45f46c137b1f3460635384fb96e78c9306af454d2f7fee7eba0fbb47bfb831",
+    "bytes": 1295408,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 720,
+    "sounds": 20,
+    "abc": 33
+  },
+  "doflamingo.swf": {
+    "sha256": "e35fa8448cde752c5c1e8b6e4b60b183bbf3bd64fef7c2a4d28b8395333300a4",
+    "bytes": 719910,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 17,
+    "sounds": 30,
+    "abc": 1
+  },
+  "edo_nagato.swf": {
+    "sha256": "a74daed21a02b23e1784b8409b4c4ad166677038e20ef0e84247fe375a907067",
+    "bytes": 12968092,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 66,
+    "sounds": 32,
+    "abc": 1
+  },
+  "enel.swf": {
+    "sha256": "3c5515aaca7a4f84f5068e30ce5cdbe2ee33afc508af120ddbd734721ed29daf",
+    "bytes": 8363194,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 329,
+    "sounds": 39,
+    "abc": 1
+  },
+  "enrico.swf": {
+    "sha256": "803e9da394249c32272f18fa049ea194cddbb175e9a6ce2a4789224a028414c5",
+    "bytes": 23221742,
+    "fps": 30.0,
+    "rootFrames": 4,
+    "sprites": 140,
+    "sounds": 131,
+    "abc": 1
+  },
+  "franky.swf": {
+    "sha256": "9b0fe0f24acee4381b88a1e536b0497b89418221cd63d4d3beac5dfd6c66eca1",
+    "bytes": 10379450,
+    "fps": 30.0,
+    "rootFrames": 3,
+    "sprites": 109,
+    "sounds": 1,
+    "abc": 1
+  },
+  "franky_nw.swf": {
+    "sha256": "27499d7cd940a222a41547df76624de82f1d48932dbf869281cf4fc5c3d99dd8",
+    "bytes": 874549,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 10,
+    "sounds": 36,
+    "abc": 1
+  },
+  "frieza.swf": {
+    "sha256": "35b7e0ddf02b3f8a8798f7050ccb328b2857dd65597db43cbfd2478627f7858c",
+    "bytes": 34558050,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 28,
+    "sounds": 33,
+    "abc": 1
+  },
+  "ftrunks_super.swf": {
+    "sha256": "ba99b128f82ad7e3499c5ac6b0813b83110a91e22551ab698d5a1032b229e16f",
+    "bytes": 12715609,
+    "fps": 30.0,
+    "rootFrames": 3,
+    "sprites": 125,
+    "sounds": 56,
+    "abc": 1
+  },
+  "fugo.swf": {
+    "sha256": "ea5f1fe37e82d08321afec669985b3c7717e974738fd23a5de2ca65a76d72fbe",
+    "bytes": 3608946,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 40,
+    "sounds": 47,
+    "abc": 1
+  },
+  "funny.swf": {
+    "sha256": "285754a1c2145970ca5eedc3faec0d2fffc8c02012a06ffa79ff894f5d81842a",
+    "bytes": 3812043,
+    "fps": 30.0,
+    "rootFrames": 4,
+    "sprites": 48,
+    "sounds": 47,
+    "abc": 1
+  },
+  "fused_zamasu.swf": {
+    "sha256": "007e09e8489de4d9f13ec56c95d713300a90b3501d592205b345d2879ae712fa",
+    "bytes": 30012668,
+    "fps": 32.0,
+    "rootFrames": 2,
+    "sprites": 823,
+    "sounds": 31,
+    "abc": 29
+  },
+  "gaara.swf": {
+    "sha256": "a3293933b19249b504fe0c9eab6c89cf3eb984750e0e940263c5d1ef91819cb3",
+    "bytes": 562722,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 12,
+    "sounds": 23,
+    "abc": 1
+  },
+  "gaara_kazekage.swf": {
+    "sha256": "1d82788656e4373a1746401d81645e76b5bd8b50652d64a4bff1fe6eae8ae8fe",
+    "bytes": 6304529,
+    "fps": 30.0,
+    "rootFrames": 4,
+    "sprites": 35,
+    "sounds": 32,
+    "abc": 1
+  },
+  "garou.swf": {
+    "sha256": "64f0c65b7647367af285fa129dde9f401e5db690f2da17289c4361d3866479e1",
+    "bytes": 2668762,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 39,
+    "sounds": 38,
+    "abc": 1
+  },
+  "gengetsu.swf": {
+    "sha256": "cf07a0d3dc05f85007ce5460cb70aeedcab58aad5bc2c84bb57f02458cf1759a",
+    "bytes": 6389447,
+    "fps": 30.0,
+    "rootFrames": 3,
+    "sprites": 56,
+    "sounds": 42,
+    "abc": 1
+  },
+  "genos.swf": {
+    "sha256": "3fa1e447b3b72767b7a3a204caa9cb5ce0a3baab3df4b321766a3c1f79d6220e",
+    "bytes": 1649621,
+    "fps": 30.0,
+    "rootFrames": 4,
+    "sprites": 31,
+    "sounds": 37,
+    "abc": 1
+  },
+  "gin.swf": {
+    "sha256": "caea724dd21f26704e896f9955a5fe1fc25052c6950097d3540efa29c5f5f80f",
+    "bytes": 2412454,
+    "fps": 30.0,
+    "rootFrames": 3,
+    "sprites": 39,
+    "sounds": 53,
+    "abc": 1
+  },
+  "gin_captain.swf": {
+    "sha256": "6a5fec05e247b5295985b7520fcd607d0f772a281e5ac52f6e88c38c90e9bf59",
+    "bytes": 610536,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 6,
+    "sounds": 27,
+    "abc": 1
+  },
+  "gintoki.swf": {
+    "sha256": "5585cc8feee096c2f78cc6b143b95cfedbad843a73390593becb87f6d6f66702",
+    "bytes": 6993273,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 15,
+    "sounds": 11,
+    "abc": 1
+  },
+  "giorno.swf": {
+    "sha256": "04b7638a5542d3af342975d14f5ff6e27e1d615a97a1a0d41be342e409c8e0b2",
+    "bytes": 14312406,
+    "warning": "incomplete zlib stream",
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 199,
+    "sounds": 41,
+    "abc": 9
+  },
+  "giyu.swf": {
+    "sha256": "a4e62120c01e8c95d083b866119b2805d2dd8c0bb1689382034ed8a570b558ef",
+    "bytes": 18904994,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 60,
+    "sounds": 25,
+    "abc": 1
+  },
+  "gogeta_ssj4.swf": {
+    "sha256": "307ac6d9812251d31bfc523752faee91d56b18ac228b8f883bfd8802bfa440f9",
+    "bytes": 35669176,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 60,
+    "sounds": 32,
+    "abc": 1
+  },
+  "gohan_mystic.swf": {
+    "sha256": "c16364ab4c02548e6ce85fbb5c2d881b9db7bcfd0fa34453cb124a3521999131",
+    "bytes": 9551814,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 32,
+    "sounds": 34,
+    "abc": 1
+  },
+  "gohan_teen_ssj.swf": {
+    "sha256": "c554c131fc8db5af853f2f139ead8f9d9fb3dca619ab81472caf29cd579ff38c",
+    "bytes": 183147,
+    "fps": 33.0,
+    "rootFrames": 2,
+    "sprites": 10,
+    "sounds": 4,
+    "abc": 1
+  },
+  "gohan_teen_ssj2.swf": {
+    "sha256": "e77ddba946ae20bd1caac34726299f0a8e95cc017f97dd4ed493f20ca54c58fa",
+    "bytes": 184508,
+    "fps": 33.0,
+    "rootFrames": 2,
+    "sprites": 10,
+    "sounds": 4,
+    "abc": 1
+  },
+  "goku.swf": {
+    "sha256": "3bfecc59b03231e65cba355b9a81553e5d92d40dd5797444dda01aa5bc090209",
+    "bytes": 4419681,
+    "fps": 30.0,
+    "rootFrames": 3,
+    "sprites": 30,
+    "sounds": 35,
+    "abc": 1
+  },
+  "goku_black.swf": {
+    "sha256": "d9972c82fcb8c13ba54713242f1860069c53d090743e113a90a6ef70edc8f32d",
+    "bytes": 3021480,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 20,
+    "sounds": 30,
+    "abc": 1
+  },
+  "goku_black_ssr.swf": {
+    "sha256": "b76aa95a728064eeba264eecb922e2b8c52ddc95723dc504d97730f6353c5dcc",
+    "bytes": 9864052,
+    "fps": 32.0,
+    "rootFrames": 2,
+    "sprites": 95,
+    "sounds": 27,
+    "abc": 1
+  },
+  "goku_mui.swf": {
+    "sha256": "3b6ec8e8391a11e2c580743b93f7db11e4e3cc26ba96abc785598c875edaaebe",
+    "bytes": 24039619,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 708,
+    "sounds": 56,
+    "abc": 1
+  },
+  "goku_ssg.swf": {
+    "sha256": "0f40dc1873470cefdab54899cc7041da6386ea2860281e59b6402a0ab0b419e4",
+    "bytes": 4964512,
+    "fps": 30.0,
+    "rootFrames": 4,
+    "sprites": 53,
+    "sounds": 40,
+    "abc": 1
+  },
+  "goku_ssgss.swf": {
+    "sha256": "986679b3ec317b27b117a007d8eb7a725cc9eb21f6abf2f1187739be12f844d1",
+    "bytes": 5019450,
+    "fps": 30.0,
+    "rootFrames": 3,
+    "sprites": 60,
+    "sounds": 19,
+    "abc": 1
+  },
+  "goku_super.swf": {
+    "sha256": "66908bd25620dae52c067a12db9405b5289c9885eb83a0c3d1dc4a392f62bc31",
+    "bytes": 29058546,
+    "fps": 30.0,
+    "rootFrames": 4,
+    "sprites": 101,
+    "sounds": 52,
+    "abc": 1
+  },
+  "goku_uis.swf": {
+    "sha256": "a597add3d66a019662e7d32e3a51c3a972452ac0d103644b30e00a867d3a08a3",
+    "bytes": 11630945,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 413,
+    "sounds": 40,
+    "abc": 1
+  },
+  "golden_frieza.swf": {
+    "sha256": "884a8f56c1bc9c84461b258c6ff736d0ab4182a2a8f146e92f2eb63650217066",
+    "bytes": 35473107,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 28,
+    "sounds": 33,
+    "abc": 1
+  },
+  "gon.swf": {
+    "sha256": "2c2a6d153742de3095bbde81dc550dc7e11157388a12003b76a7a5c98f7d90a6",
+    "bytes": 3838564,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 223,
+    "sounds": 42,
+    "abc": 1
+  },
+  "grimmjow.swf": {
+    "sha256": "abcd73fd51c5a14a8ef164ca58975c98dba779a9667d6dd90ff2c3f0243bcc28",
+    "bytes": 1192654,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 11,
+    "sounds": 38,
+    "abc": 1
+  },
+  "grimmjow_tybw.swf": {
+    "sha256": "11212dffeee468dddfafbf62b95ed84b9a8a5c27f0aa598ca8ca6a85924e0f43",
+    "bytes": 14355292,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 530,
+    "sounds": 52,
+    "abc": 1
+  },
+  "guy.swf": {
+    "sha256": "31bdef625557c9f14159ab8fea2e864faf6370c89345d6861684bf1a763070b3",
+    "bytes": 20413647,
+    "fps": 30.0,
+    "rootFrames": 3,
+    "sprites": 134,
+    "sounds": 58,
+    "abc": 1
+  },
+  "guy_7th.swf": {
+    "sha256": "de235e7a7b6c00bab0c0fb9485a0dfc5819da84f3a4bfc8e27310183095ce627",
+    "bytes": 8018643,
+    "fps": 30.0,
+    "rootFrames": 4,
+    "sprites": 62,
+    "sounds": 68,
+    "abc": 1
+  },
+  "haku_samurai.swf": {
+    "sha256": "cc80246fe050c42b6e31e918e82b3cb4fc3f29e18f2567c4f28d21c8078d57a0",
+    "bytes": 3504910,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 111,
+    "sounds": 35,
+    "abc": 1
+  },
+  "harribel.swf": {
+    "sha256": "3f59746aee7d54022cbbf802e1d14ce62b379edc3a97db72c9af770878e87043",
+    "bytes": 30599730,
+    "fps": 30.0,
+    "rootFrames": 3,
+    "sprites": 868,
+    "sounds": 1,
+    "abc": 1
+  },
+  "hashirama.swf": {
+    "sha256": "9dbcec3da6248c1047e31d605b635da7c0b1f9d402b49ece3f2ffef161b660a3",
+    "bytes": 34061631,
+    "fps": 30.0,
+    "rootFrames": 3,
+    "sprites": 63,
+    "sounds": 51,
+    "abc": 1
+  },
+  "hichigo_vl.swf": {
+    "sha256": "0e9ce45742cf05a7bc159c2643bb1638e45b0b9b4f4bb7abd5aa17d4beabedfc",
+    "bytes": 6524197,
+    "fps": 30.0,
+    "rootFrames": 3,
+    "sprites": 121,
+    "sounds": 70,
+    "abc": 1
+  },
+  "hidan.swf": {
+    "sha256": "611de1fe0c2f142ce2dd934f6a8f32e954d0f30780a3b8cf95dcfdc939c0aed7",
+    "bytes": 10947421,
+    "fps": 30.0,
+    "rootFrames": 3,
+    "sprites": 70,
+    "sounds": 20,
+    "abc": 1
+  },
+  "hiei.swf": {
+    "sha256": "1b5f99b184d3dbc04f7a63933fda3900018f23ec63f75751e3b593c83433aba5",
+    "bytes": 15727183,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 71,
+    "sounds": 32,
+    "abc": 1
+  },
+  "hinata.swf": {
+    "sha256": "39733724371c8d5401a7992ccebf14dc4936b6aa8cb7d83ccff649517a6d05cc",
+    "bytes": 4383578,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 44,
+    "sounds": 34,
+    "abc": 1
+  },
+  "hinata_war.swf": {
+    "sha256": "e8afc9717ffcdb83eb80df19048e4f0cf6952af95baa2b59447ca6817f4d53cd",
+    "bytes": 890846,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 10,
+    "sounds": 24,
+    "abc": 1
+  },
+  "hiruzen.swf": {
+    "sha256": "375cba389c28e7dc50793406a13c6227ac54bcd4b987e97e224510f712d80895",
+    "bytes": 15797183,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 94,
+    "sounds": 34,
+    "abc": 1
+  },
+  "hisagi.swf": {
+    "sha256": "51b581a74e666cf7b0c267bfe91127761d50129a0448f42622c96d6d81ac9d17",
+    "bytes": 4235345,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 53,
+    "sounds": 26,
+    "abc": 1
+  },
+  "hisoka.swf": {
+    "sha256": "27b2fa74cffd0ad12c293da10cac841682441a610184f1ec915fa3de71de653f",
+    "bytes": 3394520,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 175,
+    "sounds": 34,
+    "abc": 1
+  },
+  "hit.swf": {
+    "sha256": "1f6a6e7415c27beba961fff83cf95a00af48c8d03a8101a0da1cd848c8c48c55",
+    "bytes": 4702510,
+    "fps": 30.0,
+    "rootFrames": 3,
+    "sprites": 63,
+    "sounds": 46,
+    "abc": 1
+  },
+  "ichigo.swf": {
+    "sha256": "7c17449053ead4db209b9890c16f5e61faaab27c1e5b8fdd32ff08cb816196ba",
+    "bytes": 7115725,
+    "fps": 30.0,
+    "rootFrames": 5,
+    "sprites": 112,
+    "sounds": 85,
+    "abc": 1
+  },
+  "ichigo_dangai.swf": {
+    "sha256": "c11955628bbe9f95239173a1475d41b1494a7d203ce9135e66737c3c97f306f6",
+    "bytes": 1749519,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 37,
+    "sounds": 26,
+    "abc": 1
+  },
+  "ichigo_fb.swf": {
+    "sha256": "8302f4442e9fae12ce9eb889223cd94a453e540013297c811e0645e603b01305",
+    "bytes": 1080617,
+    "fps": 28.0,
+    "rootFrames": 3,
+    "sprites": 25,
+    "sounds": 23,
+    "abc": 1
+  },
+  "ichigo_fbs.swf": {
+    "sha256": "7afbcbd1289189720bb7a96added84e957b9b5317cd8f3b6a08971c3b9cb0365",
+    "bytes": 21312638,
+    "fps": 30.0,
+    "rootFrames": 3,
+    "sprites": 89,
+    "sounds": 42,
+    "abc": 1
+  },
+  "ichigo_hichigo.swf": {
+    "sha256": "dc5243a377e29dd5068cc13ae44c4c03326ae73dcda78928f64fea32f3b9f052",
+    "bytes": 3181624,
+    "fps": 36.0,
+    "rootFrames": 5,
+    "sprites": 101,
+    "sounds": 75,
+    "abc": 1
+  },
+  "ichigo_shinigami.swf": {
+    "sha256": "2493d06df71715c88bcbcdfbd514007c2e1f2bfdc3b445d7bb30a40ecc090a2e",
+    "bytes": 1675525,
+    "fps": 30.0,
+    "rootFrames": 4,
+    "sprites": 43,
+    "sounds": 51,
+    "abc": 1
+  },
+  "ichigo_ts.swf": {
+    "sha256": "c83795ce4e13ac137570455d6992e96ffcc9e9e2866dcbf81947e5919d8dffbf",
+    "bytes": 7894519,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 106,
+    "sounds": 60,
+    "abc": 1
+  },
+  "ichigo_visored.swf": {
+    "sha256": "d387a8c8eb8c8d4c6157429a7e4e945f72d40a31800c8f745ee0b80d5942f95d",
+    "bytes": 1384151,
+    "fps": 30.0,
+    "rootFrames": 3,
+    "sprites": 41,
+    "sounds": 48,
+    "abc": 1
+  },
+  "ichigo_vl.swf": {
+    "sha256": "1ef3945a49b0eb1a8856fe424556f42be8cffefc8c8207d215f540dc3b8692bc",
+    "bytes": 6409500,
+    "fps": 30.0,
+    "rootFrames": 5,
+    "sprites": 92,
+    "sounds": 97,
+    "abc": 1
+  },
+  "ikkaku.swf": {
+    "sha256": "f02e358a2e68193cea76aee83b183006b9b935f4200f0cce2df79ef7d188311f",
+    "bytes": 591570,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 13,
+    "sounds": 21,
+    "abc": 1
+  },
+  "ino.swf": {
+    "sha256": "b4650e530e4aba4f1f037aee173b3f0eb1197a2a6e849484830fb83fd28fd5f6",
+    "bytes": 3260961,
+    "warning": "incomplete zlib stream",
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 174,
+    "sounds": 35,
+    "abc": 9
+  },
+  "inosuke.swf": {
+    "sha256": "662468a95c68e02c5d182c9385a4f3fb0bdf99060f6b13ba4adaffdd588141f6",
+    "bytes": 2612569,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 143,
+    "sounds": 26,
+    "abc": 1
+  },
+  "isaac.swf": {
+    "sha256": "6981aab60f62789258bf8b8daf44d9cb4d200d4fd90782532f218693f2b12e6a",
+    "bytes": 3554651,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 183,
+    "sounds": 3,
+    "abc": 1
+  },
+  "itachi.swf": {
+    "sha256": "b75327f00b0fce83b12c193e7fe7ad420d1d330196e3d4ab35d468ef3dd2fabb",
+    "bytes": 5671259,
+    "fps": 30.0,
+    "rootFrames": 5,
+    "sprites": 82,
+    "sounds": 29,
+    "abc": 1
+  },
+  "itachi_edo.swf": {
+    "sha256": "9cfeeda4cb6dc373667cb23ada61a9a4df19f3e248b9bd48ba5251e0cf2150c1",
+    "bytes": 4838372,
+    "fps": 30.0,
+    "rootFrames": 5,
+    "sprites": 252,
+    "sounds": 58,
+    "abc": 1
+  },
+  "izuna.swf": {
+    "sha256": "71db731653123873d3f219dbfe12f9162ae80da06948ccf2ca83bae590731d4a",
+    "bytes": 5586136,
+    "fps": 30.0,
+    "rootFrames": 4,
+    "sprites": 75,
+    "sounds": 56,
+    "abc": 1
+  },
+  "jinbe.swf": {
+    "sha256": "49b98b85eee891addc0c11ee660cb99eacf97cbd4a2ef49d7190bb5436458d83",
+    "bytes": 918536,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 10,
+    "sounds": 30,
+    "abc": 1
+  },
+  "jiraiya.swf": {
+    "sha256": "41faf73f6ee00eb359305102dde37b2cca351273add5b943d46d443b9427524c",
+    "bytes": 4831445,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 28,
+    "sounds": 38,
+    "abc": 1
+  },
+  "jiraiya_sm.swf": {
+    "sha256": "a1d787a02151b2c9ec839dc5548a6b0105c8aca16c36d7ac2a9cfa3cf2de03d0",
+    "bytes": 10054240,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 44,
+    "sounds": 35,
+    "abc": 1
+  },
+  "jirōbō.swf": {
+    "sha256": "8c7185413cf8ac59616bda521c65b896e2485388aa5e90c5a00878e7d4de5ac9",
+    "bytes": 1286016,
+    "fps": 30.0,
+    "rootFrames": 4,
+    "sprites": 48,
+    "sounds": 60,
+    "abc": 1
+  },
+  "jolyne.swf": {
+    "sha256": "67088cbf9b992d30f28209b42b5479b9528ed1f4f84b93ff9aeef59e7c91aab7",
+    "bytes": 5703991,
+    "fps": 60.0,
+    "rootFrames": 2,
+    "sprites": 33,
+    "sounds": 26,
+    "abc": 1
+  },
+  "jonathan.swf": {
+    "sha256": "f45a12e1b2d0ac9489f02041774e40c5c4a6f57a3ad884a96d372c8b7f4df1ee",
+    "bytes": 18832052,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 65,
+    "sounds": 18,
+    "abc": 1
+  },
+  "joseph.swf": {
+    "sha256": "d92603126e9c019e23e24e0032b413b9cc65726ce041d8e3d09646e954c68fa8",
+    "bytes": 1251329,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 14,
+    "sounds": 24,
+    "abc": 1
+  },
+  "josuke.swf": {
+    "sha256": "19743a62f47618cc224378cc0de503744adc357bd886edcbe5432cd5e9d4e0a4",
+    "bytes": 5719124,
+    "warning": "incomplete zlib stream",
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 219,
+    "sounds": 25,
+    "abc": 12
+  },
+  "jotaro.swf": {
+    "sha256": "e24d0799736846fc54563ef8ef07e5aa23235a95c11dce62860eeb09fa64a3a6",
+    "bytes": 14093726,
+    "fps": 30.0,
+    "rootFrames": 3,
+    "sprites": 32,
+    "sounds": 37,
+    "abc": 1
+  },
+  "jotaro_part4.swf": {
+    "sha256": "e59bca7b6d4d6853805a4a33fb8259cfc2c28067d36bb8aa049ae389fad7c971",
+    "bytes": 3490489,
+    "fps": 30.0,
+    "rootFrames": 3,
+    "sprites": 60,
+    "sounds": 76,
+    "abc": 1
+  },
+  "jotaro_part6.swf": {
+    "sha256": "ae9fc8374d9b1cea2dbb4780f348f868078905ad02ab65032539c9dcbb8418b1",
+    "bytes": 1499243,
+    "fps": 30.0,
+    "rootFrames": 3,
+    "sprites": 42,
+    "sounds": 47,
+    "abc": 1
+  },
+  "jūgo_akatsuki.swf": {
+    "sha256": "020e68d5115bec9c24efe525079d1ac877bbce068ade74a1ba4a0e8488d6377c",
+    "bytes": 453604,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 17,
+    "sounds": 24,
+    "abc": 1
+  },
+  "kabuto.swf": {
+    "sha256": "c434e2735c3f9af5346cdab542e092f05d5170765d2862c5122a7cdc91925453",
+    "bytes": 7684974,
+    "fps": 30.0,
+    "rootFrames": 3,
+    "sprites": 225,
+    "sounds": 65,
+    "abc": 1
+  },
+  "kaguya.swf": {
+    "sha256": "044f85eea109fffd505ff0353e368b08a543d90056c666049398c5e1ddfef354",
+    "bytes": 15294014,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 65,
+    "sounds": 39,
+    "abc": 1
+  },
+  "kakashi.swf": {
+    "sha256": "9f2f5594b2e8b2e5f6b0530c51cd2992b1b30e68b8b18bb0112b47b2aa5625a8",
+    "bytes": 2649615,
+    "fps": 30.0,
+    "rootFrames": 3,
+    "sprites": 47,
+    "sounds": 33,
+    "abc": 1
+  },
+  "kakashi_dms.swf": {
+    "sha256": "ad65671abbbec2d75f662006e1eb21c9583de9e1b7d703615de842aa9830bd4e",
+    "bytes": 15375689,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 66,
+    "sounds": 43,
+    "abc": 1
+  },
+  "kakashi_ng.swf": {
+    "sha256": "7b1d30b419f37d0f18a5197b3d9a1246b2433a19304c82b6df11270b6e5e08ef",
+    "bytes": 1384977,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 49,
+    "sounds": 27,
+    "abc": 1
+  },
+  "kakuzu.swf": {
+    "sha256": "5f0594fc3d7378d46de43c6358ccdf61cb0699cd765bd43d9c56b1d1990d46dc",
+    "bytes": 28857871,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 59,
+    "sounds": 31,
+    "abc": 1
+  },
+  "kakyoin.swf": {
+    "sha256": "452c8aa4cd7f5e220a062f900fab6bd5167e6ac7ed8db565d10f886ddbec3948",
+    "bytes": 1814172,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 83,
+    "sounds": 25,
+    "abc": 1
+  },
+  "karin_akatsuki.swf": {
+    "sha256": "50ec220137445c63fa18972cead5f7b5fba76d9fab1989c65664c3f67d56546d",
+    "bytes": 1344936,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 17,
+    "sounds": 20,
+    "abc": 1
+  },
+  "kars.swf": {
+    "sha256": "8c17c69c4b71261e5903af1209be0a854721087d37bfbcb68e109a054fde48c0",
+    "bytes": 3893047,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 21,
+    "sounds": 13,
+    "abc": 1
+  },
+  "kenpachi.swf": {
+    "sha256": "2502f3fa85d6c5eba561cc8a78533a556367814f6630ae96332fde0bdc88c125",
+    "bytes": 664711,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 12,
+    "sounds": 18,
+    "abc": 1
+  },
+  "kenpachi_tybw.swf": {
+    "sha256": "f4e030d71ceb09f8f7dde43e616626497209dea1d3c3c8f7cd8927dbb409b8a5",
+    "bytes": 14532158,
+    "fps": 30.0,
+    "rootFrames": 3,
+    "sprites": 62,
+    "sounds": 48,
+    "abc": 1
+  },
+  "kenshin.swf": {
+    "sha256": "866f991ebd93a0dba67f805c33e8ee25ee760b9b39a178ce0a30c54a0c24f76a",
+    "bytes": 7474181,
+    "fps": 60.0,
+    "rootFrames": 3,
+    "sprites": 62,
+    "sounds": 55,
+    "abc": 1
+  },
+  "kenshiro.swf": {
+    "sha256": "3ee57ae1f2bed10cd7ec89878296bcb66c836cb432b39fdb902071020676cc0a",
+    "bytes": 4101083,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 32,
+    "sounds": 25,
+    "abc": 1
+  },
+  "kiba.swf": {
+    "sha256": "1d64bc1645a27c93c02a1d03597391dd319b89a21be6603d1697e6e80c269a2b",
+    "bytes": 1184928,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 24,
+    "sounds": 32,
+    "abc": 1
+  },
+  "killerbee.swf": {
+    "sha256": "5add5e0ff9dfe09b4a03452d98203e8b9f612475ab636a31be438ec3e1785f02",
+    "bytes": 1518070,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 29,
+    "sounds": 33,
+    "abc": 1
+  },
+  "killua.swf": {
+    "sha256": "ee8121268b5cd98819a0603918b411b83d49840e760f0e9654899a7ac1141bec",
+    "bytes": 1058851,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 86,
+    "sounds": 40,
+    "abc": 1
+  },
+  "kimimaro.swf": {
+    "sha256": "b6eb8c2c28077e248a600017a0c70780adfbae3e6c4b9c2a9110c88fca10f932",
+    "bytes": 648264,
+    "fps": 29.0,
+    "rootFrames": 2,
+    "sprites": 16,
+    "sounds": 17,
+    "abc": 1
+  },
+  "kira.swf": {
+    "sha256": "5560bbfc3ad3c22d7055babfb7884794328f7751e6385abff420e663e97e2d62",
+    "bytes": 1755396,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 32,
+    "sounds": 19,
+    "abc": 1
+  },
+  "kisame.swf": {
+    "sha256": "258538f4369d809cdc05fae1446568911a9548638035b7234e52fdf561839461",
+    "bytes": 8582029,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 44,
+    "sounds": 32,
+    "abc": 1
+  },
+  "kocho.swf": {
+    "sha256": "5383ef63302ab6402419b7dfb423138d56ad0bab9564c12175e2cd5a176d33b1",
+    "bytes": 9813652,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 360,
+    "sounds": 30,
+    "abc": 1
+  },
+  "konan.swf": {
+    "sha256": "d768c8e253e5c4fef91b66b3cd5fba2b006e73d471b51ab785db3bb44178b122",
+    "bytes": 404233,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 11,
+    "sounds": 17,
+    "abc": 1
+  },
+  "konan_angel.swf": {
+    "sha256": "9e7872ef638efcafa6256440c94757e03ae6dd423ff80db92b7e3d9b5cab85c3",
+    "bytes": 1125588,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 33,
+    "sounds": 23,
+    "abc": 1
+  },
+  "konohamaru_adult.swf": {
+    "sha256": "dde6928ad39aecaba909b874d2c382f09c3666fab8aada1d4856dff40104a943",
+    "bytes": 917812,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 33,
+    "sounds": 24,
+    "abc": 1
+  },
+  "kurapika.swf": {
+    "sha256": "271673fde0950a06bffac5d784c55f4254845cb88bf5daac8bc2aef663edb3d5",
+    "bytes": 2352557,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 85,
+    "sounds": 30,
+    "abc": 1
+  },
+  "kuzan.swf": {
+    "sha256": "4750cd8884c6d5cec5b6ce7aba04086569db1287c08d6b330d500b8b6d28d88b",
+    "bytes": 1597349,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 15,
+    "sounds": 33,
+    "abc": 1
+  },
+  "law.swf": {
+    "sha256": "82abb0d8323a55d5d9e5c5b5ba45a503cd69bd1e37962010a8f906d1fa512476",
+    "bytes": 404451,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 9,
+    "sounds": 22,
+    "abc": 1
+  },
+  "law_nw.swf": {
+    "sha256": "5fa793c80ff562ada8af80a0c500e74361387ecd8f41481280b4d6c7ee8c6a8c",
+    "bytes": 3756042,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 102,
+    "sounds": 29,
+    "abc": 1
+  },
+  "law_zou.swf": {
+    "sha256": "7707a6a149e0034a373d20443233fcb166754d1b5719ced7c08c77f57327d57c",
+    "bytes": 9484412,
+    "warning": "incomplete zlib stream",
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 229,
+    "sounds": 51,
+    "abc": 11
+  },
+  "lee.swf": {
+    "sha256": "fdac8d0e3fa5520abb52d9167499041a70a37c427da66b1810ef8ce48b31ae26",
+    "bytes": 896179,
+    "fps": 30.0,
+    "rootFrames": 3,
+    "sprites": 23,
+    "sounds": 38,
+    "abc": 1
+  },
+  "lucci.swf": {
+    "sha256": "78e96e9523d1b52681fbca349ff9e86524b8c638151956ef2afdc3a1aa689585",
+    "bytes": 5293146,
+    "fps": 38.0,
+    "rootFrames": 3,
+    "sprites": 97,
+    "sounds": 58,
+    "abc": 1
+  },
+  "luffy.swf": {
+    "sha256": "9b0ca54b9e5bff950e0febfd3bc8822fd9cd3419c528eb286418fb7120d271dd",
+    "bytes": 865086,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 13,
+    "sounds": 33,
+    "abc": 1
+  },
+  "luffy_gear_4th.swf": {
+    "sha256": "25cf1d4c92c07da12fbf601e22244b18ee12232b3baccc2d583e3d965d09940d",
+    "bytes": 850933,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 705,
+    "sounds": 25,
+    "abc": 26
+  },
+  "luffy_nw.swf": {
+    "sha256": "7d947b84ec89cc4c5233f274b7807be3d40a4e470d90c3a17958458c2e58cbbe",
+    "bytes": 1062421,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 7,
+    "sounds": 37,
+    "abc": 1
+  },
+  "madara_ems.swf": {
+    "sha256": "8d0653acc60bc03418c7095d596d90d30359be4795a9c992ad9dc5abb62ebeca",
+    "bytes": 28730986,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 95,
+    "sounds": 63,
+    "abc": 1
+  },
+  "madara_rinnegan.swf": {
+    "sha256": "86286d7e1e19fc187ca342750dbf99b6ec3df1ca37964a927999dc35063ed985",
+    "bytes": 11786598,
+    "fps": 30.0,
+    "rootFrames": 3,
+    "sprites": 138,
+    "sounds": 92,
+    "abc": 1
+  },
+  "marco.swf": {
+    "sha256": "95d321fc641dd96815c38a96a682055a164ee5868ae9a6964cd6e5472b7979b3",
+    "bytes": 8689428,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 90,
+    "sounds": 22,
+    "abc": 1
+  },
+  "mayuri.swf": {
+    "sha256": "7d1b2c895b7e2b2c16227586fb254ecbb166365ea9ea6aed90a4f91bf6dfd9fd",
+    "bytes": 565066,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 11,
+    "sounds": 29,
+    "abc": 1
+  },
+  "mayuri1.swf": {
+    "sha256": "9c339e43d1d95a644e483e0824fc2c3290dceeb966f74a611514cd54e8741136",
+    "bytes": 692815,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 11,
+    "sounds": 29,
+    "abc": 1
+  },
+  "mei.swf": {
+    "sha256": "7d973409d7dd748d7d4c3da68a7da17d89724234d49b892b94c1047863664d3a",
+    "bytes": 7652860,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 60,
+    "sounds": 38,
+    "abc": 1
+  },
+  "mihawk.swf": {
+    "sha256": "d3c629767c3516d41e4be429df6464ef60e0c72b7edc2941bac458a026170e17",
+    "bytes": 5259740,
+    "fps": 30.0,
+    "rootFrames": 3,
+    "sprites": 33,
+    "sounds": 19,
+    "abc": 1
+  },
+  "minato.swf": {
+    "sha256": "3ec9403b7b72d0e970ffa4e7a1c9726180570dcc86797521e603d0f0e127ed15",
+    "bytes": 4148808,
+    "fps": 29.0,
+    "rootFrames": 2,
+    "sprites": 37,
+    "sounds": 25,
+    "abc": 1
+  },
+  "minato_edo.swf": {
+    "sha256": "929ab74eea7f6b4a57498e53843782f59bd6939647292267875bcfd311eb31ad",
+    "bytes": 12968175,
+    "fps": 30.0,
+    "rootFrames": 3,
+    "sprites": 116,
+    "sounds": 42,
+    "abc": 1
+  },
+  "mob.swf": {
+    "sha256": "8591f82a4569b2932a06eb53e8208fd90472b022010beb222c094a2c329b1811",
+    "bytes": 14172629,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 29,
+    "sounds": 14,
+    "abc": 1
+  },
+  "muzan.swf": {
+    "sha256": "2966fab8d505277a041a3e0b138c83afb4bccc77ed0bd4fba65f65c992f0cc56",
+    "bytes": 16377920,
+    "fps": 30.0,
+    "rootFrames": 3,
+    "sprites": 624,
+    "sounds": 32,
+    "abc": 1,
+    "endTagMissing": true
+  },
+  "mū.swf": {
+    "sha256": "17a00d113fc544c835e44ff5b5309b108b8c176b7e565be9a16bafb737cb8aa2",
+    "bytes": 4307733,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 129,
+    "sounds": 12,
+    "abc": 1
+  },
+  "nami.swf": {
+    "sha256": "f2c7899c1a757bd5319fef5bf694a56aca38d707b5d340d42a6b6cd978726d28",
+    "bytes": 1354031,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 16,
+    "sounds": 27,
+    "abc": 1
+  },
+  "nami_nw.swf": {
+    "sha256": "30f1dfc598d5c6e40e27c85ea9b3b8fc9cd522b804dbeb4909cc78b96ef9e048",
+    "bytes": 13065461,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 82,
+    "sounds": 19,
+    "abc": 1
+  },
+  "naruto_4tails.swf": {
+    "sha256": "3935db9c1f9fb79c0010108e70e103cfd7089535223be387de811da1ee01a7d2",
+    "bytes": 3305094,
+    "fps": 30.0,
+    "rootFrames": 6,
+    "sprites": 135,
+    "sounds": 30,
+    "abc": 1
+  },
+  "naruto_ending.swf": {
+    "sha256": "aa0a9c5dad3054744ed74dd577dead11bcd70263cefadda1f084ca4b94418cec",
+    "bytes": 9436901,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 96,
+    "sounds": 38,
+    "abc": 1
+  },
+  "naruto_hokage.swf": {
+    "sha256": "2946561ed03435b71356c2eb6467e1b01eaa398b46766b0c20dd23ca3594b429",
+    "bytes": 16647210,
+    "fps": 30.0,
+    "rootFrames": 4,
+    "sprites": 133,
+    "sounds": 39,
+    "abc": 1
+  },
+  "naruto_kid.swf": {
+    "sha256": "d33c007c749faf9db3e6bc0b3a88a077bb863273426b55856ffef0bb274c3633",
+    "bytes": 464090,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 9,
+    "sounds": 18,
+    "abc": 1
+  },
+  "naruto_km.swf": {
+    "sha256": "ca7a236f72962f01e176a10e4eab5d6344c5909fcb10d907b05eabcf265656ee",
+    "bytes": 11800994,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 481,
+    "sounds": 60,
+    "abc": 1
+  },
+  "naruto_sm.swf": {
+    "sha256": "f41e233c60ddf4da026d8f0930038b057c562d2766d64648c7031604fb6cf2cc",
+    "bytes": 814977,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 30,
+    "sounds": 19,
+    "abc": 1
+  },
+  "naruto_spsm.swf": {
+    "sha256": "ead6bc12257b2e34ec234ca02898817eaf83ae8aff49e6359a1ac71f743aff46",
+    "bytes": 27301772,
+    "fps": 37.0,
+    "rootFrames": 4,
+    "sprites": 104,
+    "sounds": 58,
+    "abc": 1
+  },
+  "neji.swf": {
+    "sha256": "50712038ac587694436def8c60e9be2bb44c0661b708f9af93be22538583efe9",
+    "bytes": 349305,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 10,
+    "sounds": 27,
+    "abc": 1
+  },
+  "new_naruto.swf": {
+    "sha256": "c464b45bb439f64dd430c5bb4b272330c824ae8e105e22c26b84648107c70098",
+    "bytes": 25744413,
+    "fps": 30.0,
+    "rootFrames": 5,
+    "sprites": 605,
+    "sounds": 135,
+    "abc": 1
+  },
+  "nezuko.swf": {
+    "sha256": "d8814f5894646fcf5800ee2c8c7940a9b33f7403839b85b1e80f8b896ddc8d8a",
+    "bytes": 6003044,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 324,
+    "sounds": 31,
+    "abc": 1
+  },
+  "obito_kid.swf": {
+    "sha256": "4cc91cfc271048ed180cda24e91323e8ee024261c3271ad76bd4cdbc88bbfb27",
+    "bytes": 4751756,
+    "warning": "incomplete zlib stream",
+    "fps": 30.0,
+    "rootFrames": 3,
+    "sprites": 208,
+    "sounds": 71,
+    "abc": 11
+  },
+  "obito_mask.swf": {
+    "sha256": "417ee639b43dec7d9dd298dd869edecf4b7640568b2d79a6ccfb18781fd1aa5b",
+    "bytes": 6068797,
+    "fps": 30.0,
+    "rootFrames": 4,
+    "sprites": 67,
+    "sounds": 46,
+    "abc": 1
+  },
+  "obito_um.swf": {
+    "sha256": "88ab97371f2af1e5a2160eddafb18ed4b36386250af545af67e99cac7da89bba",
+    "bytes": 5413616,
+    "fps": 30.0,
+    "rootFrames": 3,
+    "sprites": 89,
+    "sounds": 89,
+    "abc": 1
+  },
+  "obito_ym.swf": {
+    "sha256": "6729006ce9996a2db2f2900065319e54181df32cab482007816a5b35483a18ad",
+    "bytes": 6564414,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 88,
+    "sounds": 57,
+    "abc": 1
+  },
+  "orihime.swf": {
+    "sha256": "b1f8d2e74d67f08e4bdcbff3e5377a2cfa3e2fb2ffe3a60049b6323d94f65b1a",
+    "bytes": 2889993,
+    "fps": 30.0,
+    "rootFrames": 4,
+    "sprites": 49,
+    "sounds": 32,
+    "abc": 1
+  },
+  "orihime_tybw.swf": {
+    "sha256": "be0104eb8e4aa86d4d52ba0182302341f83f49674e09f465714834557bfa1339",
+    "bytes": 2833433,
+    "fps": 30.0,
+    "rootFrames": 4,
+    "sprites": 49,
+    "sounds": 32,
+    "abc": 1
+  },
+  "orochimaru.swf": {
+    "sha256": "91cf49183fc1b4f93506f8c9921d41f9e7050f04453c1d03b54cb83bf851bcf5",
+    "bytes": 468783,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 13,
+    "sounds": 26,
+    "abc": 1
+  },
+  "orochimaru_akatsuki.swf": {
+    "sha256": "0551ac4d64585c57ca8df40a85b16f5de4c79fb57de2d5674223daa5256e3fc3",
+    "bytes": 800116,
+    "fps": 30.0,
+    "rootFrames": 3,
+    "sprites": 71,
+    "sounds": 26,
+    "abc": 1
+  },
+  "pain.swf": {
+    "sha256": "16b62a359bfa54670bf3a1ba5b538dbd458cc2ad4cf459d3e0d5984403c69057",
+    "bytes": 29602271,
+    "fps": 30.0,
+    "rootFrames": 9,
+    "sprites": 166,
+    "sounds": 82,
+    "abc": 1
+  },
+  "piccolo.swf": {
+    "sha256": "9f64ebb4cbcc38ee3a851ebc35ac96cc0e7bf3f9a9ea7ed0f7c41f9adf616814",
+    "bytes": 11164332,
+    "fps": 30.0,
+    "rootFrames": 4,
+    "sprites": 47,
+    "sounds": 21,
+    "abc": 1
+  },
+  "rengoku.swf": {
+    "sha256": "7408a7ee9b8285ca77015596aa8f668d0021ba5886ed065c2f60f46ded311fc2",
+    "bytes": 23757541,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 646,
+    "sounds": 44,
+    "abc": 1
+  },
+  "renji.swf": {
+    "sha256": "9fdbc2686f2dfca227aaccfdcd103ca083f60d3ccfe422f293cb98fc4dc34904",
+    "bytes": 750186,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 11,
+    "sounds": 17,
+    "abc": 1
+  },
+  "retsu.swf": {
+    "sha256": "96f253a02f870e2ec76bee82704718af785892ae2055ddfb77ba32f868237483",
+    "bytes": 4237266,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 31,
+    "sounds": 21,
+    "abc": 1
+  },
+  "robin_nw.swf": {
+    "sha256": "517868ec640fe09887bb61fb00761283a1cd0a6109f3f00ec22dab4ec1f5e1ea",
+    "bytes": 434271,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 13,
+    "sounds": 25,
+    "abc": 1
+  },
+  "rukia.swf": {
+    "sha256": "2989b595111317dbbb08d9e7c587f9950f6d6a87be6988ca0ea6158fd39fcd0a",
+    "bytes": 643114,
+    "fps": 30.0,
+    "rootFrames": 3,
+    "sprites": 15,
+    "sounds": 26,
+    "abc": 1
+  },
+  "rukia_tybw_hf.swf": {
+    "sha256": "1b2233f24eda39cb0fe699860836d2a55c8e398b13775ea13d4577b1a0c17d18",
+    "bytes": 5511904,
+    "fps": 30.0,
+    "rootFrames": 3,
+    "sprites": 60,
+    "sounds": 66,
+    "abc": 1
+  },
+  "sai.swf": {
+    "sha256": "fa0976724aa7d8b9c2e4cda280d397d6871c0a14e4edcaeecc7e1d6a16fd5f89",
+    "bytes": 6995496,
+    "warning": "incomplete zlib stream",
+    "fps": 60.0,
+    "rootFrames": 2,
+    "sprites": 824,
+    "sounds": 73,
+    "abc": 33
+  },
+  "saitama.swf": {
+    "sha256": "b8804ea70f1486fdddc9fafafc0b0235dce85b4f41786d129311f7b089dfac40",
+    "bytes": 13133641,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 78,
+    "sounds": 29,
+    "abc": 1
+  },
+  "saitô.swf": {
+    "sha256": "aad452a4a6ed5d672a778cb5aad25e795ee22c95dbaf3895041c2dd505d63cf8",
+    "bytes": 846405,
+    "warning": "incomplete zlib stream",
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 718,
+    "sounds": 19,
+    "abc": 35
+  },
+  "sajin.swf": {
+    "sha256": "7bafb83fe1f6eec5e134d73125bbefe7ba95cab94ff945a06edb183dbd9c7b6d",
+    "bytes": 12162974,
+    "fps": 25.0,
+    "rootFrames": 2,
+    "sprites": 47,
+    "sounds": 18,
+    "abc": 1
+  },
+  "sakura.swf": {
+    "sha256": "c426b468c22b1968575a3d35e7878992c2e5e080478e5142261d1b13930419b2",
+    "bytes": 615101,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 15,
+    "sounds": 13,
+    "abc": 1
+  },
+  "sakura_adult.swf": {
+    "sha256": "18cb4c22e06244c949a17b18b63967f338ff2f9ab08405a1d38262e247660246",
+    "bytes": 1598197,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 42,
+    "sounds": 25,
+    "abc": 1
+  },
+  "sakura_war.swf": {
+    "sha256": "8e8977941cf0e9aca2b2fbb5ad26da67e61cd7f0d8c086fa65b172aabc7452de",
+    "bytes": 9449011,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 46,
+    "sounds": 31,
+    "abc": 1
+  },
+  "sanji.swf": {
+    "sha256": "3a2b2be258b81181b7d6b0bfafb5483bb07c481f05a8967e41b6b0a8c051133d",
+    "bytes": 728697,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 7,
+    "sounds": 27,
+    "abc": 1
+  },
+  "sanji_nw.swf": {
+    "sha256": "1126fde4ceefc9704c8c84cc189339cb3765dcb6cb9cc2db112ebbb758dfca4d",
+    "bytes": 7611466,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 63,
+    "sounds": 29,
+    "abc": 1
+  },
+  "sasori.swf": {
+    "sha256": "ef2ea242384801901b94135a704b3e487b86fbecf57870e0ac9a73b3dd6a6639",
+    "bytes": 4090956,
+    "fps": 30.0,
+    "rootFrames": 6,
+    "sprites": 196,
+    "sounds": 80,
+    "abc": 1
+  },
+  "sasuke.swf": {
+    "sha256": "9639f47a4c9dd9339b18ee31298fb4688338cd1426e4036004490ba0f032583e",
+    "bytes": 9601971,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 89,
+    "sounds": 39,
+    "abc": 1
+  },
+  "sasuke_adult.swf": {
+    "sha256": "925901f144d74425a1a30d53594cc01c1d72a0bab927cc0cd0df1e2b652d03d1",
+    "bytes": 10566854,
+    "fps": 30.0,
+    "rootFrames": 3,
+    "sprites": 121,
+    "sounds": 80,
+    "abc": 1
+  },
+  "sasuke_akatsuki.swf": {
+    "sha256": "3951fec55c1bacebc23a082747cfdbd010f5d5532dfbdc550bc38a079a904909",
+    "bytes": 2564615,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 32,
+    "sounds": 32,
+    "abc": 1
+  },
+  "sasuke_bc.swf": {
+    "sha256": "613f165231b2d24a8b641833d90dc111feb60b06b50bd33b0ff931122e241b1b",
+    "bytes": 23108455,
+    "warning": "incomplete zlib stream",
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 876,
+    "sounds": 55,
+    "abc": 33
+  },
+  "sasuke_cm3s.swf": {
+    "sha256": "c15a6943502b8f9e279f2a3b05ac8bad20d34a28e198d519c118cfdb1fa62ede",
+    "bytes": 967305,
+    "fps": 30.0,
+    "rootFrames": 3,
+    "sprites": 21,
+    "sounds": 25,
+    "abc": 1
+  },
+  "sasuke_ending.swf": {
+    "sha256": "1a51c9ad33a267d7e3272907ec1ed0a2d7a711e5cd20991c59aa164d31685a04",
+    "bytes": 32013286,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 154,
+    "sounds": 95,
+    "abc": 1
+  },
+  "sasuke_kid.swf": {
+    "sha256": "1761e8226996a51190bcc2f331708fa38f7797622312b32c11e58610ca173364",
+    "bytes": 2168069,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 93,
+    "sounds": 24,
+    "abc": 1
+  },
+  "sasuke_ms.swf": {
+    "sha256": "05f3157e0ff6d303629e8381928b2bf7c409ea9d68bc75c2ce29a236058b462b",
+    "bytes": 11279479,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 39,
+    "sounds": 48,
+    "abc": 1
+  },
+  "sasuke_rinnesharingan.swf": {
+    "sha256": "b6d943be5cc51cec840122727b19abf234c2bf6b8c3ec7c3b1553aae8df05f44",
+    "bytes": 20329489,
+    "fps": 29.0,
+    "rootFrames": 2,
+    "sprites": 89,
+    "sounds": 82,
+    "abc": 1
+  },
+  "seiya.swf": {
+    "sha256": "419629666dc170bf6d7d2011bbf7167a4859d09db36273ab717efc54da6d1110",
+    "bytes": 958916,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 18,
+    "sounds": 11,
+    "abc": 1
+  },
+  "shanks.swf": {
+    "sha256": "8f2d9b2c6e1ce8d29754410f1618ba38140fc52d47a3d7e6117940097f6a6086",
+    "bytes": 5846201,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 59,
+    "sounds": 31,
+    "abc": 1
+  },
+  "shikamaru.swf": {
+    "sha256": "9ab28837b86d79a734348dee5cedb7b0a81d02bf4be23155718c1ca503a9f425",
+    "bytes": 1326369,
+    "fps": 10.0,
+    "rootFrames": 4,
+    "sprites": 48,
+    "sounds": 40,
+    "abc": 1
+  },
+  "shinji.swf": {
+    "sha256": "7a430419b84783842037bc2507c01f608cc6f709929b5c184de0bfce2535277d",
+    "bytes": 4078849,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 15,
+    "sounds": 28,
+    "abc": 1
+  },
+  "shinji_tybw.swf": {
+    "sha256": "377cf7912dca064288c7511179050acc811494976b402b461ecd4bcc195b2663",
+    "bytes": 3132483,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 23,
+    "sounds": 16,
+    "abc": 1
+  },
+  "shino.swf": {
+    "sha256": "43c833d9efb29a56c70a8c65c409f55004ed59b3ff85b154061193c1851a1ead",
+    "bytes": 2781175,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 43,
+    "sounds": 24,
+    "abc": 1
+  },
+  "shishio.swf": {
+    "sha256": "74289619ad214339b094894145e96163bc3ebc96dab4a07d0671fa9ada13407a",
+    "bytes": 1334771,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 5,
+    "sounds": 16,
+    "abc": 1
+  },
+  "shisui.swf": {
+    "sha256": "ec64edd1cb06e613593a339ff2ad0b696bfbf353076a1244f8652b3cd4b37965",
+    "bytes": 5939582,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 65,
+    "sounds": 24,
+    "abc": 1
+  },
+  "shoto.swf": {
+    "sha256": "6353924af946e160702d3566afbca69b8ba4bbfd40ccfe423986c439ea684c1a",
+    "bytes": 13187586,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 793,
+    "sounds": 35,
+    "abc": 1
+  },
+  "soifon.swf": {
+    "sha256": "c60663a190454f2d388617088c24fed247de9969bff01b2a6d214c894abe1822",
+    "bytes": 2934111,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 14,
+    "sounds": 24,
+    "abc": 1
+  },
+  "starrk.swf": {
+    "sha256": "558b8ff49efc68405584bae377f7b22ac0c1d0fc83a6b52801af125955d349c1",
+    "bytes": 1989754,
+    "fps": 33.0,
+    "rootFrames": 2,
+    "sprites": 29,
+    "sounds": 20,
+    "abc": 1
+  },
+  "suiryu.swf": {
+    "sha256": "55342f44af268294539d1e049356ca6789f13965c5c18c4abb878c46e6b28b0b",
+    "bytes": 17112132,
+    "fps": 30.0,
+    "rootFrames": 4,
+    "sprites": 88,
+    "sounds": 44,
+    "abc": 1
+  },
+  "tanjiro.swf": {
+    "sha256": "0ae2c91c61bd2a6a878b3ae39df42e3244b1f33f38303ea91466066675f6bc33",
+    "bytes": 26691918,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 173,
+    "sounds": 49,
+    "abc": 1
+  },
+  "tatsumaki.swf": {
+    "sha256": "6a29bafa26d098db013e9bf4c914be298a856786324886beb573c6117f9bfa3e",
+    "bytes": 3005890,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 18,
+    "sounds": 22,
+    "abc": 1
+  },
+  "tayuya.swf": {
+    "sha256": "163777afee63fab2f617e7ee153e35119142c7e881db1ae573a5b99fc27a4961",
+    "bytes": 2909514,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 67,
+    "sounds": 7,
+    "abc": 1
+  },
+  "temari.swf": {
+    "sha256": "144c3ca1c0674a3bab94e92110a11d68811be6837f909a85d8a868cb0bb72443",
+    "bytes": 369853,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 12,
+    "sounds": 24,
+    "abc": 1
+  },
+  "tensa_zangetsu.swf": {
+    "sha256": "ccd7158d2ee9ab85d0845c09affc5c3d40c4ba64d41d662228b5e40720cc7f78",
+    "bytes": 5143887,
+    "warning": "incomplete zlib stream",
+    "fps": 30.0,
+    "rootFrames": 3,
+    "sprites": 305,
+    "sounds": 33,
+    "abc": 8
+  },
+  "tobi.swf": {
+    "sha256": "28d1d61ecec36d92b00371ecf43badc984f54a08dc638918e2112e6b7acd775c",
+    "bytes": 3196553,
+    "fps": 30.0,
+    "rootFrames": 4,
+    "sprites": 77,
+    "sounds": 64,
+    "abc": 1
+  },
+  "tobirama.swf": {
+    "sha256": "f055279a32a9e48d2a65e02cc76d35f85d8f7d3d4f14f79e078c9ceabb5d65cb",
+    "bytes": 7448047,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 67,
+    "sounds": 29,
+    "abc": 1
+  },
+  "toneri_tm.swf": {
+    "sha256": "3fcd6c466d813fba369acc539ab174fd109054bd3d63023f2829daa034dc400f",
+    "bytes": 7118185,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 57,
+    "sounds": 12,
+    "abc": 1
+  },
+  "tsuna.swf": {
+    "sha256": "b61d834da0515f72dc6b3407d1b2639571c8451559eb350ef9354e8d8147782f",
+    "bytes": 5954713,
+    "warning": "incomplete zlib stream",
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 724,
+    "sounds": 19,
+    "abc": 32
+  },
+  "tsunade.swf": {
+    "sha256": "cdd0c9d63cd0e807b6e5f04addd6f7ea16571d01c36f21ae91a4351957ab177f",
+    "bytes": 9987508,
+    "fps": 30.0,
+    "rootFrames": 3,
+    "sprites": 107,
+    "sounds": 41,
+    "abc": 1
+  },
+  "tōsen_captain.swf": {
+    "sha256": "6063390446639fb55a269347582c7dcfe328f3709c5399a1394be8ebecce1ca6",
+    "bytes": 393079,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 11,
+    "sounds": 22,
+    "abc": 1
+  },
+  "tōshirō.swf": {
+    "sha256": "b24f7cb9c130dbe4ae96ef97c02f7b744e6e4e6abc23642e4f4d133615226f56",
+    "bytes": 1217421,
+    "fps": 30.0,
+    "rootFrames": 3,
+    "sprites": 20,
+    "sounds": 33,
+    "abc": 1
+  },
+  "ukitake.swf": {
+    "sha256": "7c2b4f32bc9f3d0e2a078c7290a700d42ffb38c4289beb6be92b62fa98a904ff",
+    "bytes": 15670341,
+    "fps": 100.0,
+    "rootFrames": 2,
+    "sprites": 126,
+    "sounds": 25,
+    "abc": 1
+  },
+  "ulquiorra.swf": {
+    "sha256": "0fcafee8bb0bfcf22afd5de2757b3ded0085852d374c53ddd05e0dd8195d2b2a",
+    "bytes": 4508850,
+    "fps": 30.0,
+    "rootFrames": 4,
+    "sprites": 70,
+    "sounds": 69,
+    "abc": 1
+  },
+  "uryuu.swf": {
+    "sha256": "3aa72dc69ace4e79e6d13548d3ccc6b223aa0f2e8b3d8e486a7c70b8ec0025a0",
+    "bytes": 401473,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 16,
+    "sounds": 30,
+    "abc": 1
+  },
+  "uryuu_gk.swf": {
+    "sha256": "a1235e6bb321e48eba9741286d518d24134e136f4bf100fa53a263c7ff6dad85",
+    "bytes": 782488,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 26,
+    "sounds": 24,
+    "abc": 1
+  },
+  "utakata.swf": {
+    "sha256": "19bb3e5214653c75354cb2e25dacaf50aad82173660839d7b9d5b86cba34e756",
+    "bytes": 6627851,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 37,
+    "sounds": 29,
+    "abc": 1
+  },
+  "uzui.swf": {
+    "sha256": "4ba69be1e2baf1391002a3091027903310e4f857f7870ebba55d6bc7b042ca97",
+    "bytes": 12289763,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 543,
+    "sounds": 38,
+    "abc": 1
+  },
+  "vegeta.swf": {
+    "sha256": "a2a6a9f0abae4aaa10c33191844bc07a80b6ce53a5965f818bbc258593f03f93",
+    "bytes": 2141705,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 16,
+    "sounds": 21,
+    "abc": 1
+  },
+  "vegeta_ssb_evolution.swf": {
+    "sha256": "6a8a9916a51d0b9417e4234bb49f7c12cad7f1814ee644023929868330bc3a89",
+    "bytes": 14354732,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 921,
+    "sounds": 30,
+    "abc": 35
+  },
+  "vegeta_ssg.swf": {
+    "sha256": "020eda9980422fb80d29f8c0f4ed0d6bde500436ed0bdddecd2f0eb0696a349e",
+    "bytes": 7346297,
+    "fps": 30.0,
+    "rootFrames": 4,
+    "sprites": 53,
+    "sounds": 40,
+    "abc": 1
+  },
+  "vegeta_ssgss.swf": {
+    "sha256": "4c9c46713651a49cc15f86919533e69f1b2a30f675384e284ed96142c18f122b",
+    "bytes": 2533429,
+    "fps": 30.0,
+    "rootFrames": 4,
+    "sprites": 40,
+    "sounds": 15,
+    "abc": 1
+  },
+  "vegeta_ssj.swf": {
+    "sha256": "b530c8bdd82228251c136afe6f411fea108790fa4131745abbc9731dc2ac376c",
+    "bytes": 4311537,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 16,
+    "sounds": 21,
+    "abc": 1
+  },
+  "whitebeard.swf": {
+    "sha256": "6e6d1f8e1ef0a7b8cd39583ddbc8213933f543e03b4c38654b24d807a0c9f4d7",
+    "bytes": 14675241,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 32,
+    "sounds": 30,
+    "abc": 1
+  },
+  "x_drake.swf": {
+    "sha256": "f7630dd7ddde7dd35f6ac28a3e1cafeb7a066cc196fbdff85193dedfb49acdd1",
+    "bytes": 5871052,
+    "fps": 30.0,
+    "rootFrames": 3,
+    "sprites": 25,
+    "sounds": 15,
+    "abc": 1
+  },
+  "yachiru.swf": {
+    "sha256": "9ca3bc6ca274543799cc242c26ab16bea670fd1c2822393db4ba38ae722391a9",
+    "bytes": 692297,
+    "fps": 29.0,
+    "rootFrames": 2,
+    "sprites": 10,
+    "sounds": 17,
+    "abc": 1
+  },
+  "yagura.swf": {
+    "sha256": "234cc5034d5063ecd7abcfbedca03cf9acb26179b6003606c7eda1c41069fcb3",
+    "bytes": 13221384,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 308,
+    "sounds": 63,
+    "abc": 1
+  },
+  "yamamoto.swf": {
+    "sha256": "34d80914bee1e02c5ac21bee1a3d9664026f0b094c0e3896336ef528378030d9",
+    "bytes": 9886912,
+    "fps": 30.0,
+    "rootFrames": 3,
+    "sprites": 51,
+    "sounds": 23,
+    "abc": 1
+  },
+  "yami.swf": {
+    "sha256": "581ed5c7fd808892c7d233dbdcb29acbfdfe8e6a90267faf136e13a4211f7df6",
+    "bytes": 16707966,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 437,
+    "sounds": 60,
+    "abc": 1
+  },
+  "yammy.swf": {
+    "sha256": "49c2cf15aabc59602d63c50cc37c22cf90e10d60d906c89f8dfd0d7005088eb3",
+    "bytes": 6491797,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 53,
+    "sounds": 15,
+    "abc": 1
+  },
+  "yoruichi.swf": {
+    "sha256": "0d96a3efeb91ca971a998af0487ca94f3dc342d76112bab679df99d456802cb3",
+    "bytes": 1101342,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 16,
+    "sounds": 24,
+    "abc": 1
+  },
+  "yoruichi_tybw.swf": {
+    "sha256": "43badad30e9f029ad834d4264eda939f1b77e0872380c8382efe172a5cc41f82",
+    "bytes": 1317622,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 16,
+    "sounds": 23,
+    "abc": 1
+  },
+  "yoshikage.swf": {
+    "sha256": "f573e4150ed0f56dc115d46c90f2c873b05987857338fb3d287600714fc9cdec",
+    "bytes": 1225319,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 68,
+    "sounds": 19,
+    "abc": 1
+  },
+  "yugi.swf": {
+    "sha256": "8d8b7978420824a4fcc88fc6adf915fc8dfff3230e725ef6e1d7b18591d6c950",
+    "bytes": 8430921,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 156,
+    "sounds": 30,
+    "abc": 1
+  },
+  "yugito.swf": {
+    "sha256": "d084ca11b6cd717759ab8506238e3052771c5388f6c3e831dd1a51a38f96c88a",
+    "bytes": 5725310,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 59,
+    "sounds": 14,
+    "abc": 1
+  },
+  "yusuke.swf": {
+    "sha256": "3849177f26be7e8951620ae6f73280699432d9ea0fad7ab77daa6920f6913f3d",
+    "bytes": 8799007,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 86,
+    "sounds": 38,
+    "abc": 1
+  },
+  "zabuza.swf": {
+    "sha256": "8eac0c44aed7050414867bf251d9cfd725f3dd6f1b13b5c18894c22a063fff69",
+    "bytes": 4423152,
+    "fps": 30.0,
+    "rootFrames": 3,
+    "sprites": 213,
+    "sounds": 34,
+    "abc": 1
+  },
+  "zenitsu.swf": {
+    "sha256": "1cb1f7f0edd158ddd5612a5b23c45815b39d260c17b28e1631b684f0956061bd",
+    "bytes": 13039422,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 334,
+    "sounds": 42,
+    "abc": 1
+  },
+  "zetsu.swf": {
+    "sha256": "5b850c72aff97dbbf81adf0f9206333279a355f43a64b171721ea771c7a905bc",
+    "bytes": 937540,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 26,
+    "sounds": 24,
+    "abc": 1
+  },
+  "zoro.swf": {
+    "sha256": "b0893fa57f896db440e39aa0e2e9f69bb3a68705f83c1977e8aeeaf2edb7cb61",
+    "bytes": 744390,
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 14,
+    "sounds": 28,
+    "abc": 1
+  },
+  "zoro_nw.swf": {
+    "sha256": "e454901032bb194ccd4ced87eec50041f9c4a1801bf7a7158359bd05f0feb3ea",
+    "bytes": 5176886,
+    "fps": 30.0,
+    "rootFrames": 5,
+    "sprites": 42,
+    "sounds": 27,
+    "abc": 1
+  },
+  "ōnoki.swf": {
+    "sha256": "db14531d0b3b7e664a8e0507f2587394f6b3329ddd63b41ddff1bd1d25c06d1e",
+    "bytes": 4164972,
+    "warning": "incomplete zlib stream",
+    "fps": 30.0,
+    "rootFrames": 2,
+    "sprites": 938,
+    "sounds": 45,
+    "abc": 31
+  }
+}

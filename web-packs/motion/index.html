@@ -7,14 +7,15 @@
       content="width=device-width,initial-scale=1,viewport-fit=cover"
     />
     <title>Jump Mugen — Web Arcade</title>
-    <link rel="stylesheet" href="style.css?v=arcade12" />
+    <link rel="stylesheet" href="style.css?v=arcade13" />
   </head>
   <body>
     <main>
       <section id="titleScreen" class="title-screen">
         <div class="poster" role="img" aria-label="Jump Mugen"></div>
         <div class="title-bottom">
-          <div class="edition">ARCADE EDITION</div>
+          <small class="serial">対戦 / ARCADE SERIES &nbsp; 13</small>
+          <div class="edition">JUMP <em>MUGEN</em></div>
           <div class="strips" aria-hidden="true">
             <img src="assets/face/tanjiro_b.png" alt="" /><img
               src="assets/face/zoro_b.png"
@@ -24,6 +25,7 @@
           <button id="enter">INICIAR JOGO <b>▶</b></button>
           <div class="quick">
             <button id="vs">Versus local</button
+            ><button id="tournament">Torneio</button
             ><button id="train">Treino</button>
           </div>
           <small>25 LUTADORES / 59 ARENAS</small>
@@ -47,7 +49,7 @@
             max="100"
             value="30"
           />
-          <button id="help">Comandos</button>
+          <button id="help">Comandos</button><button id="mix">Áudio</button>
         </div>
       </header>
       <section id="menu" hidden>
@@ -60,6 +62,9 @@
               placeholder="Buscar lutador"
               aria-label="Buscar lutador"
             />
+            <select id="series" aria-label="Filtrar por anime">
+              <option value="">Todos os animes</option>
+            </select>
             <button id="random">Aleatório</button>
           </div>
         </div>
@@ -134,6 +139,93 @@
           </select>
         </div>
       </dialog>
+      <dialog id="cup" class="panel">
+        <h2>Torneio local</h2>
+        <div id="setup">
+          <p>
+            Dois jogadores no teclado. Escolha os lutadores e a ordem dos
+            confrontos.
+          </p>
+          <label
+            >Participantes
+            <select id="count">
+              <option>4</option>
+              <option>8</option>
+              <option>16</option>
+              <option>32</option>
+            </select></label
+          >
+          <label
+            >Melhor de
+            <select id="best">
+              <option>3</option>
+              <option>5</option>
+            </select></label
+          >
+          <div id="entries"></div>
+          <button id="ordered">Manter ordem</button>
+          <button id="shuffle">Sortear chaves</button>
+        </div>
+        <div id="bracket" hidden>
+          <h3 id="phase"></h3>
+          <ol id="matchList"></ol>
+          <button id="playMatch">Jogar</button>
+          <button id="newCup">Novo torneio</button>
+        </div>
+        <form method="dialog"><button>Voltar</button></form>
+      </dialog>
+      <dialog id="mixer" class="panel">
+        <h2>Mesa de som</h2>
+        <label
+          >Vozes e sons dos lutadores
+          <input id="voice" type="range" value="100"
+        /></label>
+        <label
+          >Efeitos e interface <input id="effects" type="range" value="100"
+        /></label>
+        <label
+          >Trilha pessoal
+          <input type="file" id="songs" accept="audio/*" multiple
+        /></label>
+        <small
+          >Arquivos locais desta sessão. A primeira música toca na seleção. As
+          demais tocam em sequência na luta.</small
+        >
+        <output id="now"></output>
+        <form method="dialog"><button>Voltar</button></form>
+      </dialog>
+      <dialog id="settings" class="panel">
+        <h2>Controles</h2>
+        <label
+          >CPU
+          <select id="level">
+            <option value="0">Fácil</option>
+            <option value="1" selected>Normal</option>
+            <option value="2">Difícil</option>
+            <option value="3">Especialista</option>
+          </select></label
+        >
+        <label
+          >Direcional
+          <select id="stick">
+            <option value="pad">D-pad</option>
+            <option value="joy">Joystick</option>
+          </select></label
+        >
+        <label
+          >Escala <input id="size" type="range" min="85" max="125" value="100"
+        /></label>
+        <label
+          >Opacidade
+          <input id="alpha" type="range" min="35" max="100" value="94"
+        /></label>
+        <label>Vibração <input type="checkbox" id="vibrate" /></label>
+        <label>Reduzir flashes <input type="checkbox" id="reduce" /></label>
+        <button id="moveKeys">Mover botões</button>
+        <button id="defaults">Restaurar</button>
+        <form method="dialog"><button>Pronto</button></form>
+      </dialog>
+      <button id="saveKeys" hidden>Salvar posições</button>
       <dialog id="guide">
         <button id="closeGuide">Fechar</button>
         <h2>Comandos</h2>
@@ -208,7 +300,25 @@
           ><button id="pause">
             <img src="assets/native-ui/pause_png.png" alt="" /> Pausa</button
           ><button data-bgm aria-pressed="true">♫ Música</button
+          ><button id="adjust" aria-label="Ajustar controles">⚙</button
           ><span id="status"></span>
+        </div>
+        <div id="practice" hidden>
+          <select id="dummy" aria-label="Adversário de treino">
+            <option value="idle">Parado</option>
+            <option value="guard">Defesa</option>
+            <option value="cpu">CPU</option>
+          </select>
+          <label><input type="checkbox" id="boxes" />Caixas</label>
+          <select id="rate" aria-label="Velocidade de treino">
+            <option value="1">1×</option>
+            <option value=".5">½×</option>
+            <option value=".25">¼×</option>
+          </select>
+          <label><input type="checkbox" id="freeze" />Passo</label>
+          <button id="step" aria-label="Avançar um passo de simulação" disabled>
+            +1
+          </button>
         </div>
         <canvas id="arena" width="800" height="600"></canvas>
         <div class="touch">
@@ -259,7 +369,7 @@
         </p>
       </section>
     </main>
-    <script src="roster.js?v=arcade12"></script>
-    <script src="game.js?v=arcade12"></script>
+    <script src="roster.js?v=arcade13"></script>
+    <script src="game.js?v=arcade13"></script>
   </body>
 </html>

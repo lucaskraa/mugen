@@ -14,6 +14,10 @@
     lastTap = new Map(),
     doubleTap = new Set(),
     attackVariants = new Map();
+  let impact = 0,
+    freeze = false,
+    advance = false;
+  const history = [];
   let slots = [0, Math.min(1, R.fighters.length - 1)],
     slot = 0,
     players = [],
@@ -129,6 +133,8 @@
   }
   function playFile(path, volume = 0.5) {
     if (muted || !path) return;
+    volume *= +$(path.includes("voices/") ? "voice" : "effects").value / 100;
+    if (!volume) return;
     const epoch = audioEpoch;
     if (audioCtx && audioCtx.state === "running") {
       decodeAudio(path).then((buf) => {
@@ -184,6 +190,17 @@
     if (im?.complete && im.naturalWidth) ctx.drawImage(im, x, y, w, h);
   }
   const portraitButtons = [];
+  const series = {
+    Bleach: "byakuya ichigo aizen chad rukia",
+    "Dragon Ball": "goku vegeta bardock",
+    "Hunter × Hunter": "killua chrollo",
+    "Demon Slayer": "akaza tanjiro",
+    Naruto: "new_naruto sasuke gaara itachi deidara_edo kakashi",
+    "One Piece": "ace chopper luffy boa buggy crocodile zoro",
+  };
+  for (const name of Object.keys(series))
+    $("series").add(new Option(name, name));
+  $("series").onchange = select;
   function select() {
     const list = $("roster");
     if (!portraitButtons.length) {
@@ -219,11 +236,13 @@
     const q = $("filter").value.trim().toLocaleLowerCase();
     portraitButtons.forEach((b, i) => {
       const f = R.fighters[i];
+      const anime = $("series").value;
       b.hidden =
-        !!q &&
-        !f.name.toLocaleLowerCase().includes(q) &&
-        !f.id.includes(q) &&
-        !b.textContent.toLowerCase().includes(q);
+        (anime && !series[anime].split(" ").includes(f.id)) ||
+        (!!q &&
+          !f.name.toLocaleLowerCase().includes(q) &&
+          !f.id.includes(q) &&
+          !b.textContent.toLowerCase().includes(q));
       b.classList.toggle("sel1", slots[0] === i);
       b.classList.toggle("sel2", slots[1] === i);
     });
@@ -277,7 +296,7 @@
       e.repeat ||
       loading ||
       playing ||
-      $("guide").open ||
+      document.querySelector("dialog[open]") ||
       $("lab").open ||
       e.target.matches("input,select,button")
     )
@@ -348,11 +367,39 @@
     } catch {}
   }
   syncMusic();
+  $("mix").onclick = () => $("mixer").showModal();
+  let playlist = [],
+    index = 0;
+  $("songs").onchange = async () => {
+    const files = [...$("songs").files];
+    if (!files.length) return;
+    const test = new Audio();
+    if (files.some((f) => !test.canPlayType(f.type))) {
+      $("now").textContent = "Selecione arquivos de áudio compatíveis.";
+      return;
+    }
+    playlist.forEach((url) => URL.revokeObjectURL(url));
+    playlist = files.map((file) => URL.createObjectURL(file));
+    scores.local = [playlist[0], playlist[1] || playlist[0]];
+    if (!$("score").querySelector('[value="local"]'))
+      $("score").add(new Option("Local", "local"));
+    $("score").value = "local";
+    $("score").onchange();
+    $("now").textContent = files.length + " faixa(s) na sessão";
+  };
+  music.battle.onended = () => {
+    if ($("score").value !== "local" || playlist.length < 3) return;
+    index = 1 + (index % (playlist.length - 1));
+    music.battle.src = playlist[index];
+    if (currentMusic === "battle") playMusic("battle");
+  };
   $("score").onchange = () => {
     const value = $("score").value;
+    index = 1;
+    music.battle.loop = value !== "local" || playlist.length < 3;
     [music.menu.src, music.battle.src] = scores[value];
     try {
-      localStorage.setItem("jump-score", value);
+      if (value !== "local") localStorage.setItem("jump-score", value);
     } catch {}
     playMusic(currentMusic);
   };
@@ -363,7 +410,8 @@
     if (off || !bgmEnabled) playMusic(currentMusic);
   };
   function playMusic(kind) {
-    for (const a of Object.values(music)) a.pause();
+    for (const [name, a] of Object.entries(music))
+      if (name !== kind || paused || !bgmEnabled || document.hidden) a.pause();
     currentMusic = kind;
     if (bgmEnabled && kind && !paused && !document.hidden)
       music[kind].play().catch((err) => {
@@ -400,6 +448,13 @@
     if (!playing || loading || paused || over) return;
     if (!keys.has(k)) {
       pressed.add(k);
+      if (mode === "training" && !/^(arrow|[1-6])/.test(k)) {
+        history.push(
+          { a: "←", d: "→", w: "↑", s: "↓", shift: "DASH" }[k] ||
+            k.toUpperCase(),
+        );
+        if (history.length > 8) history.shift();
+      }
       if (["j", "u", "i", "1", "2", "3"].includes(k)) {
         const p1 = ["j", "u", "i"].includes(k);
         attackVariants.set(
@@ -426,7 +481,12 @@
     keys.delete(k);
   }
   window.addEventListener("keydown", (e) => {
-    if (e.repeat) return;
+    if (e.repeat || $("settings").open || editing) return;
+    if (
+      e.target.matches("#practice select") &&
+      ["ArrowUp", "ArrowDown", " "].includes(e.key)
+    )
+      return;
     if (playing && e.code === "Escape" && !loading && !over) {
       $("pause").click();
       return;
@@ -474,15 +534,9 @@
     keyboard.delete(code);
     if (k && ![...keyboard.values(), ...touchKeys.values()].includes(k)) up(k);
   });
-  window.addEventListener("blur", () => {
-    keys.clear();
-    pressed.clear();
-    doubleTap.clear();
-    lastTap.clear();
-  });
   const touchKeys = new Map();
   function touchSet(id, next) {
-    if (next && (paused || loading || over || !playing)) return;
+    if (next && (paused || loading || over || !playing || editing)) return;
     const old = touchKeys.get(id);
     if (old === next) return;
     if (old) {
@@ -506,6 +560,7 @@
     lastTap.clear();
     keyboard.clear();
     touchKeys.clear();
+    pad.querySelector(".pad-center").style.translate = "0px 0px";
     keys.clear();
     pressed.clear();
     doubleTap.clear();
@@ -515,28 +570,211 @@
       .forEach((b) => b.classList.remove("held"));
   }
   const pad = document.querySelector(".dpad");
-  function padKey(e) {
+  let editing = false,
+    resume = false,
+    drag = null;
+  const parts = [pad, ...document.querySelectorAll(".buttons [data-key]")];
+  const fields = [
+    "alpha",
+    "size",
+    "vibrate",
+    "reduce",
+    "stick",
+    "voice",
+    "effects",
+    "level",
+  ];
+  const read = (key, fallback) => {
+    try {
+      return JSON.parse(localStorage.getItem("jm:" + key)) ?? fallback;
+    } catch {
+      return fallback;
+    }
+  };
+  function save(key, value) {
+    try {
+      localStorage.setItem("jm:" + key, JSON.stringify(value));
+    } catch {}
+  }
+  function layoutKey() {
+    return "controls:" + innerWidth + "x" + innerHeight;
+  }
+  function moveControl(el, x, y) {
+    el.style.translate = x + "px " + y + "px";
+  }
+  function layout() {
+    const offsets = read(layoutKey(), {});
+    const scale = +$("size").value / 100;
+    pad.classList.toggle("joystick", $("stick").value === "joy");
+    for (const el of parts) {
+      el.style.opacity = +$("alpha").value / 100;
+      el.style.scale = scale;
+      const [x, y = 0] = offsets[el.dataset.key || "pad"] || [0, 0];
+      moveControl(el, x, y);
+      const r = el.getBoundingClientRect();
+      moveControl(
+        el,
+        x + Math.max(0, -r.left) + Math.min(0, innerWidth - r.right),
+        y + Math.max(0, -r.top) + Math.min(0, innerHeight - r.bottom),
+      );
+    }
+  }
+  function validLayout() {
+    const rects = parts.map((el) => el.getBoundingClientRect());
+    return rects.every((r, i) =>
+      rects
+        .slice(i + 1)
+        .every(
+          (b) =>
+            r.right <= b.left + 0.1 ||
+            r.left >= b.right - 0.1 ||
+            r.bottom <= b.top + 0.1 ||
+            r.top >= b.bottom - 0.1,
+        ),
+    );
+  }
+  function fitDeck() {
+    if ($("battle").hidden) return;
+    layout();
+    if (!validLayout()) {
+      $("size").value = 100;
+      layout();
+      if (!validLayout()) {
+        parts.forEach((el) => moveControl(el, 0, 0));
+      }
+    }
+  }
+  fields.forEach((id) => {
+    const el = $(id),
+      prop = el.type === "checkbox" ? "checked" : "value";
+    el[prop] = read(id, el[prop]);
+    el.oninput = () => {
+      if (id === "size" && !$("battle").hidden) {
+        layout();
+        while (!validLayout() && +el.value > 85) {
+          el.value = +el.value - 1;
+          layout();
+        }
+      }
+      save(id, el[prop]);
+      fitDeck();
+    };
+  });
+  $("adjust").onclick = () => {
+    if (loading || over) return;
+    resume = !paused;
+    if (resume) $("pause").click();
+    $("settings").showModal();
+  };
+  $("settings").onclose = () => {
+    if (!editing && resume && paused) $("pause").click();
+  };
+  $("defaults").onclick = () => {
+    save(layoutKey(), {});
+    for (const id of fields.slice(0, 5)) {
+      const el = $(id);
+      if (el.type === "checkbox") el.checked = false;
+      else el.value = id === "stick" ? "pad" : el.defaultValue;
+      el.oninput();
+    }
+  };
+  $("moveKeys").onclick = () => {
+    editing = true;
+    $("settings").close();
+    $("battle").classList.add("editing");
+    $("saveKeys").hidden = false;
+  };
+  function finishEdit() {
+    editing = false;
+    drag = null;
+    $("battle").classList.remove("editing");
+    $("saveKeys").hidden = true;
+    if (resume && paused) $("pause").click();
+  }
+  const offset = (el) => el.style.translate.split(" ").map(parseFloat);
+  $("saveKeys").onclick = () => {
+    save(
+      layoutKey(),
+      Object.fromEntries(
+        parts.map((el) => [el.dataset.key || "pad", offset(el)]),
+      ),
+    );
+    finishEdit();
+  };
+  for (const el of parts) {
+    el.addEventListener(
+      "pointerdown",
+      (e) => {
+        if (!editing || drag) return;
+        e.preventDefault();
+        el.setPointerCapture(e.pointerId);
+        const [x, y = 0] = offset(el);
+        drag = {
+          el,
+          id: e.pointerId,
+          x,
+          y,
+          dx: x - e.clientX,
+          dy: y - e.clientY,
+        };
+      },
+      true,
+    );
+    el.addEventListener("pointermove", (e) => {
+      if (!drag || drag.id !== e.pointerId || el !== drag.el) return;
+      moveControl(el, e.clientX + drag.dx, e.clientY + drag.dy);
+      const r = el.getBoundingClientRect();
+      if (
+        r.left < 0 ||
+        r.top < $("arena").getBoundingClientRect().top ||
+        r.right > innerWidth ||
+        r.bottom > innerHeight ||
+        !validLayout()
+      )
+        moveControl(el, drag.x, drag.y);
+    });
+    el.addEventListener("lostpointercapture", (e) => {
+      if (drag?.id === e.pointerId) drag = null;
+    });
+  }
+  window.addEventListener("resize", () => {
+    if (editing) finishEdit();
+    clearTouch();
+    fitDeck();
+  });
+  $("battle").oncontextmenu = (e) => e.preventDefault();
+  function padInput(e, release = false) {
+    if (editing || (paused && !release)) return;
     const r = pad.getBoundingClientRect(),
       x = (e.clientX - r.left) / r.width - 0.5,
       y = (e.clientY - r.top) / r.height - 0.5;
-    if (Math.hypot(x, y) < 0.1 || Math.max(Math.abs(x), Math.abs(y)) > 0.68)
-      return null;
-    return Math.abs(x) > Math.abs(y) ? (x > 0 ? "d" : "a") : y > 0 ? "s" : "w";
+    const len = Math.hypot(x, y);
+    const active =
+      !release && len > 0.1 && Math.max(Math.abs(x), Math.abs(y)) < 0.8;
+    const h = active && Math.abs(x) > len * 0.39 ? (x > 0 ? "d" : "a") : null;
+    const v = active && Math.abs(y) > len * 0.39 ? (y > 0 ? "s" : "w") : null;
+    touchSet("h" + e.pointerId, h);
+    touchSet("v" + e.pointerId, v);
+    pad.querySelector(".pad-center").style.translate = active
+      ? (x / len) * 65 + "% " + (y / len) * 65 + "%"
+      : "0px 0px";
   }
-  pad.addEventListener("pointerdown", (e) => {
+  pad.onpointerdown = (e) => {
     e.preventDefault();
+    if (editing) return;
     pad.setPointerCapture(e.pointerId);
-    touchSet(e.pointerId, padKey(e));
-  });
-  pad.addEventListener("pointermove", (e) => {
-    if (pad.hasPointerCapture(e.pointerId) && !paused && !loading)
-      touchSet(e.pointerId, padKey(e));
-  });
+    padInput(e);
+  };
+  pad.onpointermove = (e) => {
+    if (pad.hasPointerCapture(e.pointerId)) padInput(e);
+  };
   for (const event of ["pointerup", "pointercancel", "lostpointercapture"])
-    pad.addEventListener(event, (e) => touchSet(e.pointerId, null));
+    pad.addEventListener(event, (e) => padInput(e, true));
   document.querySelectorAll(".buttons [data-key]").forEach((b) => {
     b.onpointerdown = (e) => {
       e.preventDefault();
+      if (editing || paused || loading || over) return;
+      if ($("vibrate").checked) navigator.vibrate?.(12);
       b.setPointerCapture(e.pointerId);
       touchSet(e.pointerId, b.dataset.key);
     };
@@ -569,6 +807,8 @@
       combo: 0,
       hits: 0,
       hitTimer: 0,
+      damage: 0,
+      block: 0,
       link: false,
       walkIn: 0,
       dashElapsed: 0,
@@ -729,6 +969,10 @@
       p.buffer = null;
       return;
     }
+    if (p.block > 0) {
+      if (c.attack) p.buffer = { attack: c.attack, variant: c.variant };
+      return;
+    }
     if (p.lock > 0) {
       const basic =
         normal(p.attackKey) || (p.attackKey === "airAttack" && p.y >= GROUND);
@@ -739,9 +983,9 @@
             ? { jump: true }
             : { dash: c.dash };
       const follow = p.buffer?.attack && p.link && !c.guard;
-      const connected = p.firstHit != null && p.t >= p.firstHit + 0.075;
+      const connected = p.firstHit != null && p.t >= p.firstHit + 0.05;
       const canChain =
-        follow && p.t >= 0.18 && (connected || (!p.hit && p.t >= 0.3));
+        follow && p.t >= 0.15 && (connected || (!p.hit && p.t >= 0.3));
       const recover =
         basic &&
         (c.guard || c.move || p.buffer) &&
@@ -808,14 +1052,17 @@
       return;
     }
     const grounded = p.y >= GROUND - 0.1;
-    p.guard = !!c.guard && grounded;
+    p.guard = !!c.guard && grounded && p.vy === 0;
     p.moveDir = c.move || 0;
     if (p.guard) {
       p.comboTime = 0;
       change(p, "guard");
       return;
     }
-    if (c.attack) attack(p, c.attack, c.variant);
+    // Resolve simultaneous jump + strike on the first airborne tick.
+    if (c.attack && c.jump && grounded && !p.vy)
+      p.buffer = { attack: c.attack, variant: c.variant };
+    else if (c.attack) attack(p, c.attack, c.variant);
     if (p.lock > 0) return;
     if (c.jump && grounded && p.vy === 0) {
       p.vy = -570;
@@ -890,27 +1137,41 @@
     };
   }
   function cpu(p, q, dt) {
+    const level = +$("level").value;
     aiTimer -= dt;
     const dist = Math.abs(p.x - q.x),
       direction = Math.sign(q.x - p.x);
     if (aiTimer <= 0) {
-      aiTimer = 0.14 + Math.random() * 0.27;
+      aiTimer =
+        [0.34, 0.19, 0.14, 0.1][level] +
+        Math.random() * [0.35, 0.23, 0.16, 0.11][level];
+      const punish = q.lock > 0 && q.lock < 0.26 && dist < 85;
+      const chain = p.link && p.hit && p.lock > 0;
+      const danger = q.lock > 0.26 && dist < 145;
+      const guard =
+        !punish &&
+        !chain &&
+        danger &&
+        Math.random() < [0.12, 0.3, 0.48, 0.64][level];
       aiIntent = {
-        move: dist > 52 ? direction : 0,
+        move: guard ? 0 : dist > 52 ? direction : 0,
         dash: dist > 285 && !p.lock && Math.random() < 0.38 ? direction : 0,
         variant: Math.random() < 0.24 ? (Math.random() < 0.5 ? 1 : -1) : 0,
-        attack:
-          dist < 270
-            ? p.energy > 65 && Math.random() < 0.1
-              ? "i"
-              : dist < 200 && Math.random() < 0.34
-                ? "u"
-                : dist < 115
-                  ? "j"
-                  : null
-            : null,
-        guard: q.lock > 0 && dist < 150 && Math.random() < 0.3,
-        jump: Math.random() < 0.045,
+        attack: guard
+          ? null
+          : (chain || punish) && level > 0
+            ? "j"
+            : dist < 270
+              ? p.energy > 65 && Math.random() < 0.1
+                ? "i"
+                : dist < 200 && Math.random() < 0.34
+                  ? "u"
+                  : dist < 115
+                    ? "j"
+                    : null
+              : null,
+        guard,
+        jump: !guard && !punish && !chain && Math.random() < 0.045,
       };
     }
     let c = aiIntent;
@@ -966,76 +1227,83 @@
         window = b.length ? count - 1 : -1;
       }
     }
-    const idle = q.f.rects[q.f.actions.idle.frames[0][0]],
-      qw = Math.max(8, idle[2] * 0.36 * q.scale),
-      qh = Math.max(18, q.f.height * q.scale);
-    const target = [q.x - qw, q.y - qh, q.x + qw, q.y];
+    const target = hurtbox(q);
+    const project = ([x, y, r, b]) => {
+      const left = p.x + x * p.dir * p.scale,
+        right = p.x + r * p.dir * p.scale;
+      return [
+        Math.min(left, right),
+        p.y + (y - p.f.foot) * p.scale,
+        Math.max(left, right),
+        p.y + (b - p.f.foot) * p.scale,
+      ];
+    };
     const intersects = (b) =>
       b[0] < target[2] &&
       b[2] > target[0] &&
       b[1] < target[3] &&
       b[3] > target[1];
-    const overlap = boxes.some((b) => {
-      const ax = p.x + b[0] * p.dir * p.scale,
-        bx = p.x + b[2] * p.dir * p.scale;
-      return intersects([
-        Math.min(ax, bx),
-        p.y + (b[1] - p.f.foot) * p.scale,
-        Math.max(ax, bx),
-        p.y + (b[3] - p.f.foot) * p.scale,
-      ]);
+    let areas = boxes.map(project);
+    if (!count && action && (q.x - p.x) * p.dir >= -8) {
+      // Without SWF markers, use each rendered layer separately. Never hit
+      // through the empty space between a detached effect and its owner.
+      const [, , w, h, x, y] = animationFrame(p);
+      const pieces = p.layers
+        ? p.layers.map(([i, dx, dy]) => [dx, dy, ...p.f.sprites[i].slice(2, 4)])
+        : [[x, y, w, h]];
+      const a = p.attackKey,
+        total = duration(p, a);
+      const ratio =
+        moves[a]?.[2] ??
+        (/super/i.test(a) ? 0.4 : /skill/i.test(a) ? 0.38 : 0.43);
+      const due = Math.min(
+        Math.max(0, total - 1 / p.f.sourceFPS),
+        normal(a) ? 0.1 : total * ratio,
+      );
+      const reach = Math.max(
+        18,
+        p.f.rects[p.f.actions.idle.frames[0][0]][2] * p.scale * 0.65,
+      );
+      for (const [dx, dy, sw, sh] of pieces) {
+        if (sw <= 1 || sh <= 1 || dx + sw <= 0) continue;
+        if (
+          p.t < due &&
+          (p.t < 1 / p.f.sourceFPS || (dx + sw) * p.scale <= reach + 12)
+        )
+          continue;
+        areas.push(project([Math.max(0, dx), dy, dx + sw, dy + sh]));
+      }
+      window = 0;
+    }
+    return { areas, count, window, overlap: areas.some(intersects) };
+  }
+  function hurtbox(q) {
+    const idle = q.f.rects[q.f.actions.idle.frames[0][0]];
+    const w = Math.max(8, Math.min(18, idle[2] * 0.46) * q.scale);
+    return [q.x - w, q.y - Math.max(18, q.f.height * q.scale), q.x + w, q.y];
+  }
+  function drawBoxes() {
+    function outline(b, color) {
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color + "25";
+      ctx.fillRect(b[0], b[1], b[2] - b[0], b[3] - b[1]);
+      ctx.strokeRect(b[0], b[1], b[2] - b[0], b[3] - b[1]);
+    }
+    ctx.save();
+    ctx.lineWidth = 1.5;
+    players.forEach((p, i) => {
+      outline(hurtbox(p), "#45eaff");
+      outline([p.x - 22.5, p.y - 60, p.x + 22.5, p.y], "#ffde61");
+      if (p.attackKey)
+        hitGeometry(p, players[1 - i]).areas.forEach((b) =>
+          outline(b, "#ff395f"),
+        );
     });
-    const [, , w, h, ox, oy] = animationFrame(p),
-      ax = p.x + ox * p.dir * p.scale,
-      bx = p.x + (ox + w) * p.dir * p.scale;
-    const visibleOverlap = p.layers
-      ? p.layers.some(([i, dx, dy]) => {
-          const [, , sw, sh] = p.f.sprites[i],
-            left = p.x + dx * p.dir * p.scale,
-            right = left + sw * p.dir * p.scale;
-          return intersects([
-            Math.min(left, right),
-            p.y + (dy - p.f.foot) * p.scale,
-            Math.max(left, right),
-            p.y + (dy + sh - p.f.foot) * p.scale,
-          ]);
-        })
-      : intersects([
-          Math.min(ax, bx),
-          p.y + (oy - p.f.foot) * p.scale,
-          Math.max(ax, bx),
-          p.y + (oy + h - p.f.foot) * p.scale,
-        ]);
-    // No distant invisible hits: if source markers are absent, use the
-    // actual displayed sprite/effect bounds plus limited close-range grace.
-    const close =
-      Math.abs(q.x - p.x) <= 55 &&
-      Math.abs(q.y - p.y) < 45 &&
-      w > 1 &&
-      h > 1 &&
-      intersects([
-        Math.min(ax, bx) - 5,
-        p.y + (oy - p.f.foot) * p.scale,
-        Math.max(ax, bx) + 5,
-        p.y + (oy + h - p.f.foot) * p.scale,
-      ]);
-    const reach = p.dir > 0 ? Math.max(ax, bx) - p.x : p.x - Math.min(ax, bx);
-    const idleReach = Math.max(
-      18,
-      p.f.rects[p.f.actions.idle.frames[0][0]][2] * p.scale * 0.65,
-    );
-    return {
-      native: count > 0,
-      overlap,
-      window,
-      count,
-      visibleOverlap,
-      close,
-      extended: reach > idleReach + 12,
-    };
+    ctx.restore();
   }
   function tick(p, q, dt) {
     p.t += dt;
+    p.block = Math.max(0, p.block - dt);
     p.dashCooldown = Math.max(0, p.dashCooldown - dt);
     p.hitTimer = Math.max(0, p.hitTimer - dt);
     if (!p.hitTimer) p.hits = 0;
@@ -1090,21 +1358,7 @@
               : [65, 105, 0.43];
       const m = moves[a] || generic,
         g = hitGeometry(p, q);
-      const due =
-          p.t >=
-          Math.min(
-            Math.max(0, duration(p, a) - 1 / p.f.sourceFPS),
-            normal(a) ? 0.1 : Math.max(0.015, duration(p, a) * m[2]),
-          ),
-        gap = Math.abs(q.x - p.x),
-        front = (q.x - p.x) * p.dir >= -8;
-      // Original collision markers where available; fallback only for legacy conversions/markerless attacks.
-      const overlap = g.native
-        ? g.overlap
-        : front &&
-          ((g.visibleOverlap && g.extended && p.t >= 1 / p.f.sourceFPS) ||
-            (due && gap < m[1] && (g.visibleOverlap || g.close)));
-      const window = g.native ? g.window : 0;
+      const { window, overlap } = g;
       if (
         p.t <= duration(p, a) + 1e-6 &&
         a &&
@@ -1124,7 +1378,11 @@
         p.hitCount++;
         const base = Math.max(1, Math.round(m[0] / Math.max(1, g.count)));
         let dmg = q.guard ? Math.max(1, Math.round(base * 0.16)) : base;
-        if (mode === "training" && q === players[1]) q.hp = 1000;
+        if (!q.guard) p.damage = (p.hits === 1 ? 0 : p.damage) + dmg;
+        if (players.includes(p))
+          impact = Math.max(impact, q.guard ? 1 : normal(a) ? 2 : 3);
+        if (q.guard) q.block = 0.14;
+        if (mode === "training" && players.includes(q)) q.hp = 1000;
         else q.hp = Math.max(0, q.hp - dmg);
         q.x = Math.max(
           30,
@@ -1333,9 +1591,48 @@
     players.forEach((p) => drawFighter(p));
     drawFx();
     if (foreground) ctx.drawImage(foreground, 0, 0, W, H);
+    if (mode === "training" && $("boxes").checked) drawBoxes();
     ctx.restore();
     drawHUD();
-    if (flash > 0) {
+    if (mode === "training") {
+      const p = players[0],
+        a = p.f.actions[p.anim],
+        fps = p.f.sourceFPS;
+      const markers = a?.hitFrames?.filter(([, b]) => b.length);
+      const startup = markers?.length ? Math.round(markers[0][0] * fps) : "—";
+      const end = a?.hitFrames?.at(-1);
+      const recovery =
+        markers?.length && !end[1].length
+          ? Math.round((duration(p, p.anim) - end[0]) * fps)
+          : "—";
+      ctx.save();
+      ctx.fillStyle = "#051225d9";
+      ctx.fillRect(14, 76, 420, 56);
+      ctx.fillStyle = "#fff";
+      ctx.font = "bold 16px monospace";
+      ctx.textAlign = "left";
+      ctx.fillText(
+        "DANO " + p.damage + "   " + p.hits + " HITS   " + history.join(" "),
+        24,
+        98,
+        396,
+      );
+      ctx.fillStyle = "#57e8ff";
+      ctx.fillText(
+        p.anim +
+          "  Q" +
+          (1 + Math.floor(p.t * fps)) +
+          "  Início " +
+          startup +
+          "  Recup. " +
+          recovery,
+        24,
+        120,
+        396,
+      );
+      ctx.restore();
+    }
+    if (flash > 0 && !$("reduce").checked) {
       ctx.fillStyle = "rgba(255,235,170,.07)";
       ctx.fillRect(0, 68, W, H - 68);
     }
@@ -1389,7 +1686,9 @@
     if (!q.lock && !q.dashTime && !q.dashFinish) q.dir = q.x <= p.x ? 1 : -1;
     control(p, human(0), dt);
     if (mode === "local") control(q, human(1), dt);
-    else if (mode === "cpu") control(q, cpu(q, p, dt), dt);
+    else if (mode === "cpu" || $("dummy").value === "cpu")
+      control(q, cpu(q, p, dt), dt);
+    else control(q, { guard: $("dummy").value === "guard" }, dt);
     tick(p, q, dt);
     tick(q, p, dt);
     if (Math.abs(p.x - q.x) < 45 && Math.abs(p.y - q.y) < 60) {
@@ -1410,6 +1709,7 @@
         change(players[2 - over], "lose");
       }
       $("status").textContent = "Fim do round";
+      if (inCup) scoreRound();
     }
   }
   function loop(now, gen) {
@@ -1417,9 +1717,22 @@
     const elapsed = Math.max(0, Math.min(0.1, (now - last) / 1000 || 0));
     last = now;
     if (!paused && !loading && !over) {
-      accumulator += elapsed;
+      const training = mode === "training";
+      if (training && freeze) {
+        accumulator = advance ? SIM_DT : 0;
+        advance = false;
+      } else accumulator += elapsed * (training ? Number($("rate").value) : 1);
       let steps = 0;
       while (accumulator >= SIM_DT && steps < 6 && !over) {
+        // Keep one-shot inputs alive during hitstop. A manual step always
+        // advances the simulation by one 60 Hz tick.
+        if (impact && !freeze) {
+          impact--;
+          accumulator -= SIM_DT;
+          steps++;
+          continue;
+        }
+        impact = 0;
         simulate(SIM_DT);
         pressed.clear();
         doubleTap.clear();
@@ -1489,15 +1802,6 @@
             fxImages.set(name, await load(f.atlas));
           } catch {}
       }
-      players = [
-        fighter(fs[0], 230, 1, loaded[0]),
-        fighter(fs[1], 570, -1, loaded[1]),
-      ];
-      players.forEach((p, i) => {
-        p.recoveredIm = loaded[3 + i];
-        p.motionIm = loaded[5 + i];
-        p.bonusIm = loaded[7 + i];
-      });
       if (audioCtx) {
         const common = new Set(Object.values(sounds));
         for (const f of fs) {
@@ -1519,7 +1823,24 @@
         try {
           foreground = await load(stage.front);
         } catch {}
+      players = [
+        fighter(fs[0], 230, 1, loaded[0]),
+        fighter(fs[1], 570, -1, loaded[1]),
+      ];
+      players.forEach((p, i) => {
+        p.recoveredIm = loaded[3 + i];
+        p.motionIm = loaded[5 + i];
+        p.bonusIm = loaded[7 + i];
+      });
       mode = $("mode").value;
+      if (inCup) players.forEach((p, i) => (p.wins = cup.score[i]));
+      $("reset").textContent = inCup ? "Reiniciar" : "Revanche";
+      $("practice").hidden = mode !== "training";
+      freeze = advance = false;
+      $("freeze").checked = false;
+      $("step").disabled = true;
+      history.length = impact = accumulator = aiTimer = 0;
+      aiIntent = {};
       entrance = mode === "cpu" && !playing;
       if (entrance) players.forEach((p) => change(p, "intro"));
       clock = 99;
@@ -1534,6 +1855,7 @@
       $("menu").hidden = true;
       $("topbar").hidden = true;
       $("battle").hidden = false;
+      fitDeck();
       window.scrollTo(0, 0);
       $("status").textContent =
         mode === "training" ? "Treino" : mode === "cpu" ? "CPU" : "2 jogadores";
@@ -1558,8 +1880,149 @@
       $("start").textContent = "LUTAR";
     }
   }
+  // Local single elimination. Save the series after each completed round.
+  let cup = read("cup", null),
+    inCup = false;
+  function registration() {
+    const list = $("entries");
+    list.replaceChildren();
+    for (let i = 0; i < +$("count").value; i++) {
+      const row = document.createElement("label"),
+        name = document.createElement("input"),
+        fighter = document.createElement("select");
+      name.placeholder = "Jogador " + (i + 1);
+      name.maxLength = 18;
+      fighter.setAttribute("aria-label", "Lutador " + (i + 1));
+      R.fighters.forEach((f) => fighter.add(new Option(f.name, f.id)));
+      fighter.selectedIndex = i % R.fighters.length;
+      row.append(name, fighter);
+      list.append(row);
+    }
+  }
+  function bracket() {
+    $("setup").hidden = !!cup;
+    $("bracket").hidden = !cup;
+    if (!cup) {
+      registration();
+      return;
+    }
+    const list = $("matchList");
+    list.replaceChildren();
+    const line = (text, active = false) => {
+      const item = document.createElement("li");
+      item.textContent = text;
+      if (active) item.className = "current";
+      list.append(item);
+    };
+    for (const match of cup.results) line(match);
+    const n = cup.round.length;
+    $("phase").textContent =
+      n === 1
+        ? "Campeão • " + cup.round[0].name
+        : n === 2
+          ? "Final"
+          : n === 4
+            ? "Semifinais"
+            : "Fase de " + n;
+    for (let i = cup.next.length * 2; i < n - 1; i += 2) {
+      const active = i === cup.next.length * 2;
+      line(
+        cup.round[i].name +
+          "  " +
+          (active ? cup.score.join(" × ") : "vs") +
+          "  " +
+          cup.round[i + 1].name,
+        active,
+      );
+    }
+    $("playMatch").hidden = n === 1;
+    $("playMatch").textContent = "Jogar • melhor de " + cup.best;
+    $("cup").scrollTop = 0;
+    list.querySelector(".current")?.scrollIntoView({ block: "nearest" });
+  }
+  $("count").onchange = registration;
+  $("tournament").onclick = () => {
+    $("cup").showModal();
+    bracket();
+  };
+  $("newCup").onclick = () => {
+    if (
+      cup.round.length > 1 &&
+      !confirm("Encerrar este torneio e apagar o progresso?")
+    )
+      return;
+    cup = null;
+    save("cup", cup);
+    bracket();
+  };
+  function makeCup(random) {
+    const round = [...$("entries").children].map((row) => ({
+      name: row.firstChild.value.trim() || row.firstChild.placeholder,
+      id: row.lastChild.value,
+    }));
+    if (random)
+      for (let i = round.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [round[i], round[j]] = [round[j], round[i]];
+      }
+    cup = {
+      round,
+      next: [],
+      results: [],
+      score: [0, 0],
+      best: +$("best").value,
+    };
+    save("cup", cup);
+    bracket();
+  }
+  $("ordered").onclick = () => makeCup(false);
+  $("shuffle").onclick = () => makeCup(true);
+  function matchup() {
+    const i = cup.next.length * 2;
+    return cup.round.slice(i, i + 2);
+  }
+  function scoreRound() {
+    if (over !== 3 && ++cup.score[over - 1] > cup.best / 2) {
+      const pair = matchup();
+      cup.results.push(
+        pair[0].name + " " + cup.score.join(" × ") + " " + pair[1].name,
+      );
+      cup.next.push(pair[over - 1]);
+      cup.score = [0, 0];
+      if (cup.next.length * 2 === cup.round.length) {
+        cup.round = cup.next;
+        cup.next = [];
+      }
+    }
+    save("cup", cup);
+    $("reset").textContent = "Chaves";
+  }
+  $("playMatch").onclick = async () => {
+    $("cup").close();
+    $("vs").click();
+    slots = matchup().map((person) =>
+      R.fighters.findIndex((f) => f.id === person.id),
+    );
+    select();
+    inCup = true;
+    await start();
+    if (!playing) inCup = false;
+  };
+  $("freeze").onchange = () => {
+    freeze = $("freeze").checked;
+    $("step").disabled = !freeze;
+    advance = false;
+    accumulator = 0;
+    clearTouch();
+  };
+  $("step").onclick = () => {
+    advance = true;
+  };
   $("start").onclick = start;
-  $("reset").onclick = start;
+  $("reset").onclick = () => {
+    if (inCup && over) $("back").click();
+    else start();
+  };
   $("back").onclick = () => {
     clearTouch();
     stopAudio();
@@ -1582,6 +2045,11 @@
     vfx = [];
     previewSlots();
     playMusic("menu");
+    if (inCup) {
+      inCup = false;
+      $("home").click();
+      $("tournament").click();
+    }
   };
   $("pause").onclick = () => {
     if (over || loading) return;

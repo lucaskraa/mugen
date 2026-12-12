@@ -1446,3 +1446,351 @@ body {
     width: 59px;
   }
 }
+
+/* Arcade 13 */
+.title-screen .edition {
+  font:
+    italic 1000 clamp(32px, 4.6vw, 78px)/1 Arial,
+    sans-serif;
+  letter-spacing: -0.07em;
+  color: white;
+  text-shadow:
+    2px 3px #092445,
+    3px 5px #0495ce,
+    5px 8px #020712;
+  margin: 4px 0 16px;
+}
+.edition em {
+  color: #ffcd37;
+  text-shadow:
+    2px 3px #76162f,
+    3px 5px #fa452c,
+    5px 8px #020712;
+}
+.title-screen .serial {
+  color: #8aeeff;
+  letter-spacing: 0.24em;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .title-screen .strips img,
+  .selection .slot {
+    animation: arrive 0.35s ease-out both;
+  }
+  .title-screen .strips img:nth-child(2) {
+    animation-delay: 0.07s;
+  }
+  .title-screen .strips img:last-child {
+    animation-delay: 0.14s;
+  }
+  #enter b {
+    animation: prompt 0.75s alternate infinite;
+  }
+}
+@keyframes arrive {
+  from {
+    translate: 0 12px;
+    opacity: 0;
+  }
+}
+@keyframes prompt {
+  to {
+    translate: 6px;
+    opacity: 0.6;
+  }
+}
+#series {
+  width: clamp(110px, 14vw, 180px);
+  font-size: 13px;
+}
+#menu .search {
+  min-width: 0;
+}
+#menu .search > * {
+  min-width: 0;
+}
+#menu .fighter {
+  border-radius: 2px;
+  box-shadow: 0 2px 0 #030917;
+}
+#menu .fighter:hover,
+#menu .fighter:focus-visible {
+  outline: 2px solid #ffcc38;
+  outline-offset: 0;
+  z-index: 1;
+}
+#menu .slot {
+  border-radius: 0;
+  clip-path: polygon(0 0, 90% 0, 100% 9%, 100% 100%, 10% 100%, 0 91%);
+}
+#menu .slot.active {
+  background: repeating-linear-gradient(-38deg, #102347 0 6px, #183461 6px 8px);
+}
+#topbar .audio-controls {
+  flex-wrap: wrap;
+}
+@media (max-width: 760px) {
+  #menu .head {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  #menu .search {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr auto;
+    gap: 4px;
+  }
+  #menu .search > * {
+    width: 100%;
+    font-size: 11px;
+    padding: 5px;
+  }
+  #topbar .audio-controls {
+    gap: 4px;
+  }
+  #topbar .audio-controls > * {
+    font-size: 10px;
+    padding: 4px;
+  }
+  #topbar #volume {
+    width: 52px;
+  }
+}
+@media (orientation: landscape) and (max-height: 550px) {
+  #menu .head {
+    display: flex;
+    flex-wrap: nowrap;
+  }
+  #menu .head h1 {
+    font-size: 15px;
+  }
+  #menu .search {
+    width: 60%;
+  }
+  #menu .search > * {
+    padding: 4px;
+    font-size: 11px;
+  }
+}
+.panel {
+  width: min(92vw, 420px);
+  max-height: 90dvh;
+  padding: 18px;
+  border: 2px solid #49d9ff;
+  border-radius: 5px;
+  background: #091631;
+  color: white;
+}
+.panel h2 {
+  margin: 0 0 12px;
+  font: bold italic 24px Arial;
+  color: #ffcf43;
+  text-transform: uppercase;
+}
+.panel label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 10px 0;
+  gap: 8px;
+}
+.panel :is(input, select) {
+  max-width: 55%;
+  accent-color: #ffba21;
+}
+.panel output {
+  display: block;
+  color: #62edff;
+}
+.panel form button,
+#saveKeys {
+  background: #ffc230;
+  color: #06152c;
+  width: 100%;
+  margin-top: 8px;
+  font-weight: 900;
+}
+#saveKeys {
+  position: fixed;
+  z-index: 60;
+  top: 0;
+  width: auto;
+  left: 50%;
+  translate: -50% 0;
+}
+#battle.editing :is(.bar, #practice, .control-info) {
+  pointer-events: none;
+  opacity: 0.2;
+}
+#battle.editing :is(.buttons button, .dpad) {
+  outline: 2px dashed #ffd642;
+  cursor: move;
+}
+#battle {
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+#battle .dpad {
+  border-radius: 50%;
+  background: radial-gradient(circle, #163254, #081223 72%);
+  border: 2px solid #5882a6;
+  padding: 5px;
+}
+#battle .dpad button {
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: #c3ebff;
+}
+#battle .dpad button.held {
+  color: #ffcf39;
+  background: #10558d;
+}
+#battle .pad-center {
+  pointer-events: none;
+  background: #699fc2;
+  margin: 4px;
+  box-shadow: 0 0 0 3px #142941;
+}
+#battle .joystick .pad-center {
+  margin: -6px;
+  background: radial-gradient(
+    circle at 35% 28%,
+    #c0f1ff,
+    #219acf 45%,
+    #102043 74%
+  );
+  box-shadow: 0 3px 6px #020815;
+}
+#battle .joystick button {
+  opacity: 0.48;
+}
+#battle .buttons button {
+  border-radius: 50%;
+  border: 2px solid var(--rim, #b1cee0);
+  background: radial-gradient(
+    ellipse at 45% 12%,
+    var(--shade, #38547a),
+    #0a1124 85%
+  );
+  box-shadow:
+    0 3px #040916,
+    inset 0 0 0 2px #0006;
+  transition: filter 0.07s;
+}
+#battle .buttons .basic {
+  --rim: #ffcf45;
+  --shade: #a04a0b;
+}
+#battle .buttons .skill {
+  --rim: #53f1fc;
+  --shade: #066091;
+}
+#battle .buttons .super {
+  --rim: #ff6075;
+  --shade: #b71b42;
+}
+#battle .buttons .guard {
+  --rim: #91e5af;
+  --shade: #146450;
+}
+#battle .buttons button.held {
+  filter: brightness(1.65);
+  transform: scale(0.93);
+}
+#practice:not([hidden]) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 34px;
+  background: #09142b;
+  color: #eafaff;
+  font: bold 12px Arial;
+  flex: none;
+}
+#practice :is(select, button) {
+  width: auto;
+  min-height: 26px;
+  padding: 3px 5px;
+  font-size: 12px;
+}
+#practice input {
+  vertical-align: middle;
+  margin: 2px;
+  accent-color: #ffcb31;
+}
+#battle:has(#practice:not([hidden])) .note {
+  display: none;
+}
+@media (max-width: 420px) {
+  #practice:not([hidden]) {
+    gap: 3px;
+    font-size: 11px;
+  }
+  #practice :is(select, button) {
+    padding: 2px;
+    font-size: 11px;
+  }
+  #battle .bar {
+    gap: 3px;
+  }
+  #battle .bar button {
+    font-size: 11px;
+    padding: 4px;
+  }
+  #battle .bar #status,
+  #battle .bar img {
+    display: none;
+  }
+}
+@media (orientation: portrait) and (max-width: 600px) {
+  #battle .touch {
+    padding-top: clamp(16px, 5vh, 60px);
+    padding-bottom: 12px;
+    background: repeating-linear-gradient(
+      125deg,
+      #091126 0 6px,
+      #0e1932 6px 8px
+    );
+  }
+}
+.title-screen .quick {
+  grid-template-columns: repeat(3, 1fr);
+  display: grid;
+  gap: 5px;
+}
+.title-screen .quick button {
+  font-size: clamp(11px, 1.4vw, 16px);
+  padding-inline: 4px;
+}
+#cup {
+  width: min(95vw, 530px);
+}
+#entries label {
+  display: grid;
+  grid-template-columns: 1fr 1.3fr;
+}
+#entries :is(input, select) {
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  padding: 9px;
+}
+#matchList {
+  max-height: 36dvh;
+  overflow: auto;
+  padding-left: 28px;
+}
+#matchList li {
+  padding: 6px;
+  color: #adbbd5;
+}
+#matchList .current {
+  background: #103660;
+  color: #ffce3a;
+  font-weight: 900;
+}
+#phase {
+  color: #6ae5ff;
+}

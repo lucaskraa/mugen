@@ -57,6 +57,8 @@ jobs:
           trap 'kill "$server" || true' EXIT
           for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8765/ > /dev/null && break; sleep 1; done
           NODE_PATH="$RUNNER_TEMP/browser-test/node_modules" node web-packs/review.cjs
+          NODE_PATH="$RUNNER_TEMP/browser-test/node_modules" node web-packs/controls.cjs
+          NODE_PATH="$RUNNER_TEMP/browser-test/node_modules" node web-packs/tournament.cjs
           NODE_PATH="$RUNNER_TEMP/browser-test/node_modules" node web-packs/smoke.cjs
       - uses: actions/upload-pages-artifact@v3
         with:
