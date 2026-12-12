@@ -12,7 +12,7 @@ await page.locator('#p1slot').click();await page.locator('.fighter').nth(n).clic
 await page.locator('#stage').selectOption(String((n*7)%59));await page.locator('#mode').selectOption('local');await page.locator('#start').click();await page.waitForFunction(()=>__game.players.length===2,null,{timeout:15000});
 await page.evaluate(()=>{let [p,q]=__game.players;p.x=180;q.x=670;p.y=q.y=535;p.vy=q.vy=0;p.dir=1;q.dir=-1;p.stun=p.lock=0;});
 await page.keyboard.press('Shift');
-await page.waitForFunction(()=>{const p=__game.players[0];return p.dashTime>0&&p.x>225&&(p.anim==='dash'||p.anim==='walk')},null,{timeout:3000});
+await page.waitForFunction(()=>{const p=__game.players[0];return p.dashTime>0&&p.x>225&&p.anim==='dash'&&(!p.f.motionAtlas||p.f.actions.dash.frames[0][0]<p.f.motionStart||p.frameImage===p.motionIm)},null,{timeout:3000});
 await page.waitForFunction(()=>__game.players[0].dashTime===0,null,{timeout:3000});
 assert.ok(await page.evaluate(()=>__game.players[0].x>340),'dash displacement must exceed walking');
 if(n===0){
@@ -137,4 +137,33 @@ console.log('PASS multitouch directional special');
 assert.equal(await mobile.locator('.buttons button').count(),6);
 const geometry=await mobile.locator('.buttons button').evaluateAll(bs=>bs.map(b=>{const r=b.getBoundingClientRect();return {w:r.width,h:r.height,left:r.left,right:r.right}}));
 assert.ok(geometry.every(r=>r.w>=43&&r.h>=43&&r.left>=0&&r.right<=390),'mobile controls overflow or undersized');assert.deepEqual(errors,[]);console.log('EXPANSION_19_COMBAT_AUDIO_MOBILE_PASS');
+await page.setViewportSize({width:1280,height:720});
+await page.selectOption('#mode','local');
+await page.click('#start');
+await page.waitForSelector('#arena');
+await page.keyboard.press('Space');
+await page.waitForFunction(()=>__game.players[0].vy<0 && __game.players[0].anim==='jump',null,{timeout:3000});
+await page.waitForFunction(()=>__game.players[0].vy>0 && __game.players[0].anim==='fall',null,{timeout:3000});
+await page.waitForFunction(()=>__game.players[0].anim==='idle');
+await page.keyboard.press('Escape');
+assert.equal(await page.textContent('#pause'),'Continuar');
+await page.locator('[data-key="shift"]').click();
+await page.keyboard.press('Escape');
+await page.keyboard.down('5');
+await page.waitForFunction(()=>__game.players[1].guard);
+await page.keyboard.up('5');
+await page.waitForFunction(()=>!__game.players[1].guard);
+assert.equal(await page.evaluate(()=>__game.players[0].x),230);
+await page.click('#reset');
+await page.waitForFunction(()=>!document.getElementById('reset').disabled);
+await page.click('#back');
+for(const [width,height] of [[320,640],[360,740],[640,360],[800,360],[1280,720]]){
+ await mobile.setViewportSize({width,height});
+ assert.ok(await mobile.evaluate(()=>[...document.querySelectorAll('#battle [data-key]')].every(b=>{
+  const r=b.getBoundingClientRect();
+  return r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight&&b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))
+ })), 'covered control at '+width);
+}
+assert.deepEqual(errors,[]);
+console.log('PASS jump, pause, P2 guard, reset and portrait/landscape controls');
 }finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1});

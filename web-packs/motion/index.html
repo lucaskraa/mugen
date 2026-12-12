@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <title>Jump Mugen — Web Arcade</title>
+    <link rel="stylesheet" href="style.css?v=motion10" />
+  </head>
+  <body>
+    <main>
+      <section id="titleScreen" class="title-screen">
+        <div class="title-bottom">
+          <small>JUMP MUGEN • ARCADE</small
+          ><button id="enter">INICIAR JOGO</button>
+          <p>Lutadores e cenários originais • PC e celular</p>
+        </div>
+      </section>
+      <header id="topbar" hidden>
+        <div>
+          <small>JUMP MUGEN</small>
+          <h1>SELECT YOUR CHARACTER</h1>
+        </div>
+        <div class="audio-controls">
+          <button id="sound">Som: ON</button
+          ><button data-bgm aria-pressed="false">BGM alternativa: OFF</button>
+        </div>
+      </header>
+      <section id="menu" hidden>
+        <div class="selection">
+          <button id="p1slot" class="slot active">
+            <img id="p1Banner" class="slot-banner" alt="" />
+            <div class="slot-face"><img id="p1Portrait" alt="" /></div>
+            <span id="p1Name">P1</span>
+          </button>
+          <div class="center">
+            <div class="search">
+              <label for="filter">LUTADORES · 19</label
+              ><input
+                id="filter"
+                type="search"
+                placeholder="Buscar personagem…"
+                autocomplete="off"
+              />
+            </div>
+            <div id="roster" class="roster"></div>
+          </div>
+          <button id="p2slot" class="slot">
+            <img id="p2Banner" class="slot-banner" alt="" />
+            <div class="slot-face"><img id="p2Portrait" alt="" /></div>
+            <span id="p2Name">P2 / CPU</span>
+          </button>
+        </div>
+        <div class="options">
+          <img id="stagePreview" alt="Cenário escolhido" /><label
+            >ARENA<select id="stage"></select></label
+          ><label
+            >MODO<select id="mode">
+              <option value="cpu">Arcade • CPU</option>
+              <option value="local">Versus • 2 jogadores</option>
+              <option value="training">Treino</option>
+            </select></label
+          ><button id="start">LUTAR</button>
+        </div>
+        <p id="stageQuality" aria-live="polite"></p>
+        <p class="quality-note">
+          Conversão em revisão ·
+          <a href="conversion-audit.json" target="_blank" rel="noopener"
+            >estado técnico das animações</a
+          >
+        </p>
+        <p id="loadStatus" role="status" aria-live="polite"></p>
+        <details>
+          <summary>Lista de comandos</summary>
+          <img
+            class="moves"
+            src="assets/movelist.jpg"
+            alt="Lista de comandos original"
+          />
+          <p>
+            J ataque • U especial (12 de energia) • I super (45 de energia) •
+            W/S + golpe: variações • A/D mover • K ou espaço para pular • L
+            defender • Shift ou duplo A/D: dash • Esc para pausar.
+          </p>
+        </details>
+        <p class="note">
+          19 lutadores · 59 arenas · sprites e efeitos sonoros originais. Trilha
+          original não fornecida; música alternativa opcional. Colisões e dano
+          adaptados. Projeto de fã, não oficial.
+        </p>
+      </section>
+      <section id="battle" hidden>
+        <div class="bar">
+          <button id="back">
+            <img src="assets/native-ui/cancel_png.png" alt="" /> Seleção</button
+          ><button id="reset">Revanche</button
+          ><button id="pause">
+            <img src="assets/native-ui/pause_png.png" alt="" /> Pausa</button
+          ><button data-bgm aria-pressed="false">BGM alternativa: OFF</button
+          ><span id="status"></span>
+        </div>
+        <canvas id="arena" width="800" height="600"></canvas>
+        <div class="touch">
+          <div class="direction-control">
+            <small>MOVIMENTO</small>
+            <div class="dpad" aria-label="Direcional">
+              <button data-key="w" aria-label="Cima">▲</button
+              ><button data-key="a" aria-label="Esquerda">◀</button
+              ><button data-key="s" aria-label="Baixo">▼</button
+              ><button data-key="d" aria-label="Direita">▶</button
+              ><span class="pad-center" aria-hidden="true"></span>
+            </div>
+          </div>
+          <div class="control-info">
+            <small>ENERGIA P1</small>
+            <div id="touchEnergy">100 / 100</div>
+            <div id="commandStatus" aria-live="polite"></div>
+          </div>
+          <div class="buttons" aria-label="Comandos de combate">
+            <button data-key="k" class="utility" aria-label="Pular">
+              <img src="assets/native-ui/jump_png.png" alt="" /><span
+                >PULO</span
+              ></button
+            ><button data-key="shift" class="dash utility" aria-label="Dash">
+              <img src="assets/native-ui/dash_png.png" alt="" /><span
+                >DASH</span
+              ></button
+            ><button data-key="l" class="guard utility" aria-label="Defender">
+              <span>DEFESA</span></button
+            ><button data-key="j" class="action basic" aria-label="Ataque">
+              <img src="assets/native-ui/attack_png.png" alt="" /><span
+                >ATAQUE</span
+              ></button
+            ><button data-key="u" class="action skill" aria-label="Especial">
+              <img src="assets/native-ui/skill_png.png" alt="" /><span
+                >ESPECIAL</span
+              ></button
+            ><button data-key="i" class="action super" aria-label="Super">
+              <img src="assets/native-ui/spskill_png.png" alt="" /><span
+                >SUPER</span
+              >
+            </button>
+          </div>
+        </div>
+        <p class="note">
+          P2: ←/→ mover · ↑/↓ variante · 1 ataque · 2 especial · 3 super · 4
+          pulo · 5 defesa · 6 ou duas setas: dash
+        </p>
+      </section>
+    </main>
+    <script src="roster.js?v=motion10"></script>
+    <script src="game.js?v=motion10"></script>
+  </body>
+</html>
