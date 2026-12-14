@@ -7,3 +7,4 @@ test('mirrored facing uses the same source pixels',()=>assert.deepEqual(intersec
 test('transparent region cannot hit',()=>assert.equal(hasOpaquePixel(new Uint8Array([255,255,255,0,255,0,0,10])),false));
 test('opaque source pixel can be considered contact',()=>assert.equal(hasOpaquePixel(new Uint8Array([0,0,0,0,0,0,0,200])),true));
 test('edge-only touch does not overlap',()=>assert.equal(intersectionCrop(rect,actor,[200,130,250,170]),null));
+test('a fraction of one pixel can cover a target',()=>assert.deepEqual(intersectionCrop(rect,actor,[199.92,130,202,132]),[89,25,1,1]));

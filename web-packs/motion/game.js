@@ -27,15 +27,19 @@
     paused = false,
     playing = false,
     loading = false,
-    round = 0,
     clock = 99,
     last = 0,
     over = 0,
     muted = false,
-    stepTimer = 0,
-    flash = 0,
-    aiTimer = 0,
-    aiIntent = {};
+    flash = 0;
+  let inputs,
+    modes,
+    teams = [];
+  const watching = () => mode === "watch";
+  for (const id of ["ai0", "ai1"])
+    Tactics.styles.forEach((s, i) => $(id).add(new Option(s, i)));
+  for (const [key, fx] of Object.entries(R.effects))
+    fx.nativeTimeline = EffectTimeline.timeline(key, fx.rects);
   const sounds = {
     confirm: "assets/sounds/snd_menu1.mp3",
     hit: "assets/sounds/hit2.mp3",
@@ -87,8 +91,7 @@
   const audioCache = new Map(),
     activeAudio = new Set();
   let audioCtx = null,
-    audioEpoch = 0,
-    matchLoading = false;
+    audioEpoch = 0;
   function unlockAudio() {
     try {
       if (!audioCtx) {
@@ -146,12 +149,15 @@
   }
   function playFile(path, volume = 0.5, actor = null) {
     if (muted || !path) return;
+    volume *= +$("master").value / 100;
     volume *=
-      +$(
-        actor || path.includes("voices/") || path.includes("arc14/")
-          ? "voice"
-          : "effects",
-      ).value / 100;
+      path === sounds.confirm
+        ? +$("uiVol").value / 100
+        : +$(
+            actor || path.includes("voices/") || path.includes("arc14/")
+              ? "voice"
+              : "effects",
+          ).value / 100;
     if (!volume) return;
     const epoch = audioEpoch,
       version = actor?.voiceVersion;
@@ -287,6 +293,7 @@
       const f = R.fighters[i];
       const anime = $("series").value;
       b.hidden =
+        !Picker.allowed(f.id) ||
         (anime && !series[anime].split(" ").includes(f.id)) ||
         (!!q &&
           !f.name.toLocaleLowerCase().includes(q) &&
@@ -301,9 +308,7 @@
       const options = $("form" + n);
       if (options.dataset.id !== f.id) {
         options.dataset.id = f.id;
-        options.replaceChildren(
-          new Option((n ? "P2" : "P1") + " • " + f.name, ""),
-        );
+        options.replaceChildren(new Option(f.name, ""));
         if (f.alternate)
           options.add(new Option(R.forms[f.alternate].name, f.alternate));
         options.hidden = !f.alternate;
@@ -319,23 +324,7 @@
     if (!$("menu").hidden) previewSlots();
   }
   function syncSelection() {
-    const opponent =
-      $("mode").value === "cpu"
-        ? "CPU"
-        : $("mode").value === "training"
-          ? "ALVO"
-          : "P2";
-    $("side2").textContent = opponent;
-    const count = portraitButtons.filter((b) => !b.hidden).length;
-    $("hint").textContent =
-      (slot ? opponent : "P1") +
-      "  /  " +
-      count +
-      " de " +
-      R.fighters.length +
-      " lutadores";
-    $("empty").hidden = !!count;
-    $("random").disabled = !count;
+    Picker.draw(portraitButtons, slots, slot);
   }
   $("form0").onchange = $("form1").onchange = select;
   $("filter").oninput = select;
@@ -352,21 +341,6 @@
     $("titleScreen").hidden = false;
     playMusic(null);
   };
-  window.addEventListener("keydown", (e) => {
-    if (
-      e.repeat ||
-      loading ||
-      playing ||
-      document.querySelector("dialog[open]") ||
-      $("lab").open ||
-      e.target.matches("input,select,button")
-    )
-      return;
-    if (e.key === "Enter") {
-      e.preventDefault();
-      ($("titleScreen").hidden ? $("start") : $("enter")).click();
-    }
-  });
   $("arena").setAttribute("aria-label", "Arena de combate");
   $("p1slot").onclick = () => {
     slot = 0;
@@ -380,6 +354,7 @@
   $("stage").onchange = () => {
     const stage = R.stages[+$("stage").value];
     $("stagePreview").src = stage.preview || stage.image;
+    $("stagePreview").alt = stage.name;
     const status = $("stageQuality");
     if (status)
       status.textContent =
@@ -417,7 +392,7 @@
   } catch {}
   function syncMusic() {
     for (const track of Object.values(music))
-      track.volume = Number($("volume").value) / 100;
+      track.volume = (+$("master").value * +$("volume").value) / 10000;
     document.querySelectorAll("[data-bgm]").forEach((b) => {
       b.textContent = bgmEnabled ? "♫ Música" : "♫ Desligada";
       b.setAttribute("aria-pressed", String(bgmEnabled));
@@ -429,7 +404,14 @@
     } catch {}
   }
   syncMusic();
-  $("mix").onclick = () => $("mixer").showModal();
+  $("mix").onclick = () => {
+    $("musicMix").value = $("volume").value;
+    $("musicMix").oninput = () => {
+      $("volume").value = $("musicMix").value;
+      $("volume").oninput();
+    };
+    $("mixer").showModal();
+  };
   let playlist = [],
     index = 0;
   $("songs").onchange = async () => {
@@ -486,24 +468,12 @@
       });
   }
   document.addEventListener("visibilitychange", () => playMusic(currentMusic));
-  $("enter").onclick = () => {
+  function openSelect() {
     unlockAudio();
     $("titleScreen").hidden = true;
-    $("topbar").hidden = false;
-    $("menu").hidden = false;
+    $("topbar").hidden = $("menu").hidden = false;
     play("confirm");
-    previewSlots();
     playMusic("menu");
-  };
-  for (const [id, mode] of [
-    ["vs", "local"],
-    ["train", "training"],
-  ]) {
-    $(id).onclick = () => {
-      $("mode").value = mode;
-      syncSelection();
-      $("enter").click();
-    };
   }
   const keyboard = new Map();
   $("total").textContent =
@@ -519,7 +489,7 @@
   }
 
   function down(k) {
-    if (!playing || loading || paused || over) return;
+    if (!playing || loading || paused || over || watching()) return;
     if (!keys.has(k)) {
       pressed.add(k);
       if (mode === "training" && !/^(arrow|[1-6])/.test(k)) {
@@ -565,40 +535,8 @@
       $("pause").click();
       return;
     }
-    let k = /^(Digit|Numpad)[1-7]$/.test(e.code)
-      ? e.code.slice(-1)
-      : e.key.toLowerCase();
-    if (k === " ") k = "k";
-    if (
-      playing &&
-      !paused &&
-      !loading &&
-      [
-        "a",
-        "d",
-        "w",
-        "s",
-        "j",
-        "u",
-        "i",
-        "k",
-        "l",
-        "arrowleft",
-        "arrowright",
-        "arrowup",
-        "arrowdown",
-        "1",
-        "2",
-        "3",
-        "4",
-        "5",
-        " ",
-        "shift",
-        "6",
-        "7",
-        "t",
-      ].includes(k)
-    ) {
+    const k = inputs.resolve(e.key.toLowerCase());
+    if (playing && !paused && !loading && k) {
       e.preventDefault();
       keyboard.set(e.code || k, k);
       down(k);
@@ -608,7 +546,12 @@
     const code = e.code || e.key.toLowerCase(),
       k = keyboard.get(code);
     keyboard.delete(code);
-    if (k && ![...keyboard.values(), ...touchKeys.values()].includes(k)) up(k);
+    if (
+      k &&
+      !inputs?.held(k) &&
+      ![...keyboard.values(), ...touchKeys.values()].includes(k)
+    )
+      up(k);
   });
   const touchKeys = new Map();
   function touchSet(id, next) {
@@ -617,7 +560,11 @@
     if (old === next) return;
     if (old) {
       touchKeys.delete(id);
-      if (![...touchKeys.values(), ...keyboard.values()].includes(old)) up(old);
+      if (
+        !inputs?.held(old) &&
+        ![...touchKeys.values(), ...keyboard.values()].includes(old)
+      )
+        up(old);
     }
     if (next) {
       touchKeys.set(id, next);
@@ -633,6 +580,7 @@
       );
   }
   function clearTouch() {
+    inputs?.clear();
     lastTap.clear();
     keyboard.clear();
     touchKeys.clear();
@@ -659,6 +607,11 @@
     "voice",
     "effects",
     "level",
+    "master",
+    "uiVol",
+    "dead",
+    "ai0",
+    "ai1",
   ];
   const read = (key, fallback) => {
     try {
@@ -685,7 +638,14 @@
     for (const el of parts) {
       el.style.opacity = +$("alpha").value / 100;
       el.style.scale = scale;
-      const [x, y = 0] = offsets[el.dataset.key || "pad"] || [0, 0];
+      const xy = offsets[el.dataset.key || "pad"];
+      const [x, y = 0] =
+        Array.isArray(xy) &&
+        xy.length >= 1 &&
+        xy.length <= 2 &&
+        xy.every(Number.isFinite)
+          ? xy
+          : [0, 0];
       moveControl(el, x, y);
       const r = el.getBoundingClientRect();
       moveControl(
@@ -725,7 +685,10 @@
   fields.forEach((id) => {
     const el = $(id),
       prop = el.type === "checkbox" ? "checked" : "value";
-    el[prop] = read(id, el[prop]);
+    const fallback = el[prop];
+    el[prop] = read(id, fallback);
+    if (el.tagName === "SELECT" && !el.value) el.value = fallback;
+    if (id === "master") syncMusic();
     el.oninput = () => {
       if (id === "size" && !$("battle").hidden) {
         layout();
@@ -735,11 +698,13 @@
         }
       }
       save(id, el[prop]);
+      if (id === "master") syncMusic();
       fitDeck();
     };
   });
   $("adjust").onclick = () => {
     if (loading || over) return;
+    $("moveKeys").hidden = !touchDevice || watching();
     resume = !paused;
     if (resume) $("pause").click();
     $("settings").showModal();
@@ -927,11 +892,9 @@
   }
   function drawFx() {
     for (const v of vfx) {
-      const ix = Math.min(
-          v.f.rects.length - 1,
-          Math.floor(v.age * (v.f.fps || 25)),
-        ),
-        [x, y, w, h, ox, oy] = v.f.rects[ix];
+      const ix = EffectTimeline.frame(v.f, v.age);
+      if (ix < 0) continue;
+      const [x, y, w, h, ox, oy] = v.f.rects[ix];
       ctx.save();
       ctx.translate(v.x, v.y);
       ctx.scale(v.dir, 1);
@@ -1042,6 +1005,7 @@
   function updateFormButton() {
     const p = players[0];
     const visible = !!(p?.nextForm && !p.transforming && p.f.actions.transform);
+    $("assist").hidden = $("tag").hidden = mode !== "team";
     $("transform").hidden = !visible;
     $("transform").title = visible ? p.nextForm.f.name : "";
     $("formHint").textContent = visible ? "T  /  " + p.nextForm.f.name : "";
@@ -1073,6 +1037,7 @@
     if (p === players[0]) updateFormButton();
   }
   function control(p, c, dt) {
+    p.charging = false;
     if (p.transforming) return;
     if (p.hp <= 0 || players.some((o) => o.hp <= 0) || p.stun > 0) {
       p.dashTime = 0;
@@ -1139,7 +1104,10 @@
       p.dashElapsed += dt;
       const after = Math.min(1, p.dashElapsed / DASH_MOVE);
       const ease = (x) => x * x * (3 - 2 * x);
-      p.x += p.dashDir * 201 * (ease(after) - ease(before));
+      p.x +=
+        p.dashDir *
+        (201 + Math.max(0, 65 - p.f.height) * 0.38) *
+        (ease(after) - ease(before));
       p.dashTime = Math.max(0, p.dashTime - dt);
       if (after >= 1 - 1e-8 && (p.buffer || c.guard || c.move)) p.dashTime = 0;
       if (p.dashTime <= 1e-8) {
@@ -1160,7 +1128,22 @@
         c = { ...c, ...p.buffer };
       p.buffer = null;
     }
+    if (
+      c.charge &&
+      p.y === GROUND &&
+      !p.vy &&
+      !c.attack &&
+      !c.jump &&
+      !c.dash
+    ) {
+      p.energy = Math.min(100, p.energy + dt * 30);
+      p.charging = true;
+      p.guard = false;
+      change(p, "idle");
+      return;
+    }
     if (c.dash && !p.dashCooldown && (!p.airDash || p.y >= GROUND - 0.1)) {
+      if (mode === "challenge" && p === players[0]) modes.run.dashes++;
       p.dashDir = c.dash;
       p.comboTime = 0;
       p.dashElapsed = 0;
@@ -1191,6 +1174,7 @@
     else if (c.attack) attack(p, c.attack, c.variant);
     if (p.lock > 0) return;
     if (c.jump && grounded && p.vy === 0) {
+      if (mode === "challenge" && p === players[0]) modes.run.jumps++;
       p.vy = -570;
       if (players.includes(p)) addFx("XG_jump", p.x, p.y, p.dir);
       p.anim = p.f.actions.jumpStart ? "jumpStart" : "jump";
@@ -1212,7 +1196,7 @@
     } else if (p.anim === "land" && !c.move && p.t < duration(p, "land"))
       return;
     else if (c.move) {
-      p.x += c.move * 205 * dt;
+      p.x += c.move * (205 + (56 - p.f.height) * 0.55) * dt;
       change(p, "walk");
       p.stepClock += dt;
       if (p.stepClock > 0.28) {
@@ -1259,56 +1243,16 @@
             ? -1
             : 0,
       attack: ak === a[6] ? "i" : ak === a[5] ? "u" : ak === a[4] ? "j" : null,
+      tag: pressed.has(n ? "8" : "e"),
+      assist: pressed.has(n ? "9" : "o"),
+      charge: keys.has(n ? "0" : "r") || (keys.has(a[3]) && keys.has(a[8])),
       transform: pressed.has(n === 0 ? "t" : "7"),
       jump: pressed.has(a[7]),
       guard: keys.has(a[8]) || pressed.has(a[8]),
     };
   }
-  function cpu(p, q, dt) {
-    const level = +$("level").value;
-    aiTimer -= dt;
-    const dist = Math.abs(p.x - q.x),
-      direction = Math.sign(q.x - p.x);
-    if (aiTimer <= 0) {
-      aiTimer =
-        [0.34, 0.19, 0.14, 0.1][level] +
-        Math.random() * [0.35, 0.23, 0.16, 0.11][level];
-      const punish = q.lock > 0 && q.lock < 0.26 && dist < 85;
-      const chain = p.link && p.hit && p.lock > 0;
-      const danger = q.lock > 0.26 && dist < 145;
-      const guard =
-        !punish &&
-        !chain &&
-        danger &&
-        Math.random() < [0.12, 0.3, 0.48, 0.64][level];
-      aiIntent = {
-        move: guard
-          ? 0
-          : dist > pushRadius(p) + pushRadius(q) + 0.5
-            ? direction
-            : 0,
-        dash: dist > 285 && !p.lock && Math.random() < 0.38 ? direction : 0,
-        variant: Math.random() < 0.24 ? (Math.random() < 0.5 ? 1 : -1) : 0,
-        attack: guard
-          ? null
-          : (chain || punish) && level > 0
-            ? "j"
-            : dist < 270
-              ? p.energy > 65 && Math.random() < 0.1
-                ? "i"
-                : dist < 200 && Math.random() < 0.34
-                  ? "u"
-                  : dist < 115
-                    ? "j"
-                    : null
-              : null,
-        guard,
-        jump: !guard && !punish && !chain && Math.random() < 0.045,
-      };
-    }
-    let c = aiIntent;
-    aiIntent = { ...c, attack: null, jump: false, dash: 0 };
-    return c;
+  function cpu(p, q, dt, side) {
+    return Tactics.decide(p, q, dt, modes.level(), +$("ai" + side).value);
   }
   function frameAudio(p) {
     const ev = p.f.actions[p.anim]?.soundEvents || [];
@@ -1446,7 +1390,23 @@
       }
       window = 0;
     }
-    return { areas, count, window, overlap: areas.some(intersects) };
+    let overlap = areas.some(intersects);
+    if (overlap && !count && !p.layers && p.frameImage) {
+      const actor = {
+        x: p.x,
+        y: p.y,
+        scale: p.scale,
+        dir: p.dir,
+        foot: p.f.foot,
+      };
+      overlap = SpriteContact.visibleContact(
+        p.frameImage,
+        animationFrame(p),
+        actor,
+        target,
+      );
+    }
+    return { areas, count, window, overlap };
   }
   // Short fighters should not be separated by an adult-sized body.
   // Cap the radius at the previous value to keep existing reach intact.
@@ -1492,17 +1452,29 @@
     ctx.restore();
   }
   function resolveHit(p, q, a, direction, base, lastWindow) {
+    if (q.escapeTime > 0) return;
     if (!q.guard) {
       p.hits++;
       p.hitTimer = 0.68;
       q.hits = 0;
     }
 
-    let dmg = q.guard ? Math.max(1, Math.round(base * 0.16)) : base;
+    if (mode === "challenge" && q === players[0] && q.guard) modes.run.blocks++;
+    const scaling = Math.max(0.45, 1 - 0.065 * Math.max(0, p.hits - 2));
+    let dmg = q.guard
+      ? Math.max(1, Math.round(base * 0.16))
+      : Math.max(1, Math.round(base * scaling));
     if (!q.guard) p.damage = (p.hits === 1 ? 0 : p.damage) + dmg;
     if (players.includes(p))
       impact = Math.max(impact, q.guard ? 1 : normal(a) ? 2 : 3);
     if (q.guard) q.block = 0.14;
+    if (mode !== "training")
+      q.energy = Math.min(100, q.energy + (q.guard ? 1 : 2));
+    if (!q.guard && p.hits >= 12 && mode !== "training") {
+      q.escapeTime = 0.6;
+      q.x = Math.max(30, Math.min(W - 30, q.x + direction * 85));
+      p.hits = 0;
+    }
     if (mode === "training" && players.includes(q)) q.hp = 1000;
     else q.hp = Math.max(0, q.hp - dmg);
     q.x = Math.max(
@@ -1591,7 +1563,7 @@
           f: p.f,
           im: p.im,
           dir: p.dir,
-          x: p.x + x * p.scale,
+          x: p.x + p.dir * x * p.scale,
           y: p.y + (y - p.f.foot) * p.scale,
           age: 0,
           burst: false,
@@ -1640,6 +1612,7 @@
   }
   function tick(p, q, dt) {
     p.t += dt;
+    p.escapeTime = Math.max(0, (p.escapeTime || 0) - dt);
     p.block = Math.max(0, p.block - dt);
     p.dashCooldown = Math.max(0, p.dashCooldown - dt);
     p.hitTimer = Math.max(0, p.hitTimer - dt);
@@ -1856,6 +1829,23 @@
       ctx.fillText(p.f.name.slice(0, 35), tx, 17);
       ctx.fillStyle = "#ffdf65";
       ctx.fillText("●".repeat(p.wins), tx, 65);
+      if (p.transforming) {
+        const progress = Math.min(1, p.t / duration(p, "transform"));
+        ctx.fillRect(i ? tx - 130 : tx, 68, 130 * progress, 4);
+      }
+      const info = [];
+      if (mode === "team") {
+        const team = teams[i];
+        info.push(
+          ...team.bench.map(
+            (a) => a.f.name.split(" ")[0] + " " + Math.ceil(a.hp / 10) + "%",
+          ),
+        );
+        info.push(team.cool > 0 ? "APOIO " + Math.ceil(team.cool) : "APOIO ✓");
+      }
+      if (p.charging) info.push("CARGA");
+      if (p.nextForm) info.push("FORMA");
+      if (info.length) ctx.fillText(info.join(" · "), tx, 80, 270);
       if (p.hits > 1) {
         ctx.font = "italic 900 30px Arial";
         ctx.lineWidth = 5;
@@ -1863,7 +1853,8 @@
         ctx.fillText(p.hits + " HITS", tx, 110);
       }
     }
-    if (mode === "training") tex("infinite", 379, 22, 42, 26);
+    if (!Number.isFinite(clock) || mode === "training")
+      tex("infinite", 379, 22, 42, 26);
     else {
       const txt = String(Math.ceil(clock)).padStart(2, "0");
       for (let i = 0; i < txt.length; i++)
@@ -1871,6 +1862,7 @@
     }
   }
   let camZoom = 1,
+    camRise = 0,
     camCenter = 400;
   function draw(dt = 1 / 60) {
     ctx.clearRect(0, 0, W, H);
@@ -1885,7 +1877,14 @@
     camCenter += (target - camCenter) * (1 - Math.exp(-7 * dt));
     const cx = Math.max(half, Math.min(W - half, camCenter));
     ctx.save();
-    ctx.translate(W / 2 - cx * camZoom, H - H * camZoom);
+    const lift = Math.max(0, GROUND - Math.min(players[0].y, players[1].y));
+    camRise +=
+      (Math.min(H * (camZoom - 1), lift * 0.35) - camRise) *
+      (1 - Math.exp(-6 * dt));
+    ctx.translate(
+      W / 2 - cx * camZoom,
+      H - H * camZoom + Math.min(camRise, H * (camZoom - 1)),
+    );
     ctx.scale(camZoom, camZoom);
     if (bg) ctx.drawImage(bg, 0, 0, W, H);
     for (let p of players) {
@@ -1894,6 +1893,8 @@
       ctx.ellipse(p.x, GROUND + 2, 21, 5, 0, 0, Math.PI * 2);
       ctx.fill();
     }
+    if (mode === "team")
+      for (const team of teams) if (team.guest) drawFighter(team.guest);
     players.forEach((p) => drawFighter(p));
     for (const p of players)
       for (const shot of p.shots) {
@@ -1908,6 +1909,21 @@
     if (mode === "training" && $("boxes").checked) drawBoxes();
     ctx.restore();
     drawHUD();
+    if (
+      mode === "challenge" ||
+      watching() ||
+      mode === "arcade" ||
+      mode === "survival"
+    ) {
+      ctx.save();
+      ctx.font = "bold italic 15px Arial";
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#100f16ce";
+      ctx.fillRect(240, 87, 320, 25);
+      ctx.fillStyle = "#ffdb57";
+      ctx.fillText(modes.progress(), 400, 105, 310);
+      ctx.restore();
+    }
     if (mode === "training") {
       const p = players[0],
         a = p.f.actions[p.anim],
@@ -1938,6 +1954,19 @@
           (1 + Math.floor(p.t * fps)) +
           "  Início " +
           startup +
+          "  Ativos " +
+          (markers?.length
+            ? Math.round(
+                a.hitFrames.reduce(
+                  (sum, [t, b], i, rows) =>
+                    sum +
+                    (b.length
+                      ? (rows[i + 1]?.[0] ?? duration(p, p.anim)) - t
+                      : 0),
+                  0,
+                ) * fps,
+              )
+            : "—") +
           "  Recup. " +
           recovery,
         24,
@@ -1975,7 +2004,7 @@
               ? over === 1
                 ? "YOU WIN"
                 : "YOU LOSE"
-              : "P" + over + " VENCEU"),
+              : Picker.sides()[over - 1] + " VENCEU"),
           W / 2,
           H / 2 - 76,
         );
@@ -2012,27 +2041,66 @@
     }
     if (!p.lock && !p.dashTime && !p.dashFinish) p.dir = p.x <= q.x ? 1 : -1;
     if (!q.lock && !q.dashTime && !q.dashFinish) q.dir = q.x <= p.x ? 1 : -1;
-    control(p, human(0), dt);
-    if (mode === "local") control(q, human(1), dt);
-    else if (mode === "cpu" || $("dummy").value === "cpu")
-      control(q, cpu(q, p, dt), dt);
-    else control(q, { guard: $("dummy").value === "guard" }, dt);
+    const one = watching() ? cpu(p, q, dt, 0) : human(0);
+    const two =
+      mode === "local"
+        ? human(1)
+        : mode === "training"
+          ? modes.training(one, q, p, () => cpu(q, p, dt, 1))
+          : cpu(q, p, dt, 1);
+    if (mode === "team") {
+      teamStep(0, one, dt);
+      teamStep(1, two, dt);
+      [p, q] = players;
+    }
+    control(p, one, dt);
+    control(q, two, dt);
     tick(p, q, dt);
     tick(q, p, dt);
     separate(p, q);
+    if (mode === "team") {
+      $("assist").disabled = !teams[0].bench.length || teams[0].cool > 0;
+      $("tag").disabled =
+        !teams[0].bench.length || teams[0].tag > 0 || !!teams[0].guest;
+    }
     if (mode !== "training") clock = Math.max(0, clock - dt);
     flash = Math.max(0, flash - dt);
     for (const v of vfx) v.age += dt;
-    vfx = vfx.filter((v) => v.age < v.f.rects.length / (v.f.fps || 25));
-    if (((p.hp <= 0 || q.hp <= 0) && !p.lock && !q.lock) || clock <= 0) {
-      over = p.hp === q.hp ? 3 : p.hp > q.hp ? 1 : 2;
+    vfx = vfx.filter((v) => v.age < EffectTimeline.duration(v.f));
+    if (mode === "team") {
+      for (const i of [0, 1])
+        if (!players[i].hp && teams[i].bench.length) swap(i, true);
+      [p, q] = players;
+    }
+    const goal = mode === "challenge" && modes.goal(p);
+    if (
+      goal ||
+      ((p.hp <= 0 || q.hp <= 0) && !p.lock && !q.lock) ||
+      clock <= 0
+    ) {
+      const total = (a, i) =>
+        a.hp +
+        (mode === "team" ? teams[i].bench.reduce((n, r) => n + r.hp, 0) : 0);
+      const diff = total(p, 0) - total(q, 1);
+      over =
+        mode === "challenge"
+          ? goal
+            ? 1
+            : 2
+          : diff === 0
+            ? 3
+            : diff > 0
+              ? 1
+              : 2;
       if (over !== 3) {
         players[over - 1].wins++;
         change(players[over - 1], "win");
         change(players[2 - over], "lose");
       }
       $("status").textContent = "Fim do round";
+      $("pause").hidden = true;
       if (inCup) scoreRound();
+      else modes.finish(over, players, clock);
     }
   }
   function loop(now, gen) {
@@ -2089,7 +2157,99 @@
     }
     requestAnimationFrame((t) => loop(t, gen));
   }
-  async function start() {
+  function swap(i, ko) {
+    const team = teams[i],
+      old = players[i];
+    const next = team.bench.shift();
+    if (!next) return;
+    if (!ko) team.bench.push(old);
+    silenceActor(old);
+    if (team.shared) next.energy = old.energy;
+    old.shots = [];
+    old.buffer = null;
+    old.guard = false;
+    old.combo = old.comboTime = old.hits = 0;
+    Object.assign(next, {
+      x: old.x,
+      dir: old.dir,
+      y: GROUND,
+      vy: 0,
+      escapeTime: ko ? 0.45 : 0.12,
+      wins: old.wins,
+    });
+    change(next, "idle");
+    players[i] = next;
+    team.tag = 2;
+    team.guest = null;
+    if (!i) updateFormButton();
+  }
+  function teamStep(i, c, dt) {
+    const team = teams[i],
+      p = players[i],
+      q = players[1 - i];
+    team.cool = Math.max(0, team.cool - dt);
+    team.tag = Math.max(0, team.tag - dt);
+    if (team.guest) {
+      tick(team.guest, q, dt);
+      if (!team.guest.lock) team.guest = null;
+    }
+    if (
+      !team.bench.length ||
+      p.hp <= 0 ||
+      p.lock ||
+      p.stun ||
+      p.block ||
+      p.dashTime ||
+      p.vy ||
+      p.y !== GROUND
+    )
+      return;
+    if (c.tag && !team.tag && !team.guest) {
+      swap(i, false);
+      return;
+    }
+    if (c.assist && !team.cool) {
+      const a = team.bench[0];
+      const guest = fighter(
+        a.f,
+        Math.max(30, Math.min(W - 30, p.x + 42 * p.dir)),
+        p.dir,
+        a.im,
+      );
+      for (const k of ["recoveredIm", "motionIm", "bonusIm"]) guest[k] = a[k];
+      attack(guest, "j", 0);
+      if (guest.lock) {
+        team.guest = guest;
+        team.cool = 8;
+      }
+    }
+  }
+  function billboard(groups, paths) {
+    const panel = $("bill");
+    panel.replaceChildren();
+    groups.forEach((g, i) => {
+      if (i) {
+        const vs = document.createElement("b");
+        vs.textContent = "VS";
+        panel.append(vs);
+      }
+      const card = document.createElement("div"),
+        pic = new Image();
+      pic.src = g[0].portrait;
+      card.append(
+        pic,
+        document.createElement("br"),
+        g.map((f) => f.name).join(" / "),
+      );
+      panel.append(card);
+    });
+    $("venue").textContent = R.stages[+$("stage").value].name;
+    $("loadingBar").max = paths.size;
+    $("loadingBar").value = 0;
+    $("loadingText").textContent = "Carregando…";
+    $("matchIntro").hidden = false;
+  }
+  async function start(continuing = false) {
     if (loading) return;
     clearTouch();
     $("commandStatus").textContent = "";
@@ -2097,7 +2257,7 @@
     stopAudio();
     loading = true;
     $("back").disabled = $("pause").disabled = true;
-    $("menu").inert = true;
+    $("topbar").inert = $("menu").inert = true;
     $("loadStatus").textContent = "Carregando lutadores e arena…";
     $("start").disabled = true;
     $("reset").disabled = true;
@@ -2107,38 +2267,50 @@
       assetLoads.clear();
       fxImages.clear();
       vfx = [];
-      const fs = slots.map((i, n) =>
-        !inCup && $("form" + n).value
-          ? R.forms[$("form" + n).value]
-          : R.fighters[i],
-      );
-      const forms = await Promise.all(
-        fs.map(async (f) => {
-          const form = R.forms?.[f.nextForm];
-          if (!form || !f.actions.transform) return null;
-          const im = await load(form.atlas);
-          return { f: form, im, face: img(form.barPortrait || form.portrait) };
-        }),
-      );
-      let loaded = await Promise.all([
-        ...fs.map((f) => load(f.atlas)),
-        load(R.stages[+$("stage").value].image),
-        ...fs.map((f) =>
-          f.recoveredAtlas ? load(f.recoveredAtlas) : Promise.resolve(null),
-        ),
-        ...fs.map((f) => (f.motionAtlas ? load(f.motionAtlas) : null)),
-        ...fs.map((f) => (f.bonusAtlas ? load(f.bonusAtlas) : null)),
+      mode = $("mode").value;
+      const groups = inCup
+        ? slots.map((i) => [R.fighters[i]])
+        : modes.begin(mode, continuing === true);
+      const fs = groups.flat();
+      const stage = R.stages[+$("stage").value];
+      const paths = new Set([
+        stage.image,
+        ...Object.values(R.effects).map((f) => f.atlas),
       ]);
-      $("loadStatus").textContent = "Preparando efeitos…";
+      if (stage.front) paths.add(stage.front);
+      for (const f of fs) {
+        for (const key of [
+          "atlas",
+          "bonusAtlas",
+          "motionAtlas",
+          "recoveredAtlas",
+        ])
+          if (f[key]) paths.add(f[key]);
+        if (f.nextForm) paths.add(R.forms[f.nextForm].atlas);
+      }
+      billboard(groups, paths);
+      const until =
+        performance.now() + (watching() || mode === "arcade" ? 900 : 260);
+      let count = 0;
       await Promise.all(
-        Object.keys(R.effects).map(async (name) => {
-          const f = R.effects?.[name];
-          if (f)
-            try {
-              fxImages.set(name, await load(f.atlas));
-            } catch {}
+        [...paths].map(async (path) => {
+          await load(path);
+          $("loadingBar").value = ++count;
+          $("loadingText").textContent = count + " / " + paths.size;
         }),
       );
+      for (const [name, f] of Object.entries(R.effects))
+        fxImages.set(name, img(f.atlas));
+      const forms = fs.map((f) => {
+        const form = R.forms[f.nextForm];
+        return form
+          ? {
+              f: form,
+              im: img(form.atlas),
+              face: img(form.barPortrait || form.portrait),
+            }
+          : null;
+      });
       if (audioCtx) {
         const common = new Set(Object.values(sounds));
         for (const f of [...fs, ...forms.filter(Boolean).map((v) => v.f)]) {
@@ -2157,38 +2329,48 @@
       }
       camZoom = 1;
       camCenter = 400;
+      camRise = 0;
       accumulator = 0;
-      aiTimer = 0;
-      aiIntent = {};
-      bg = loaded[2];
-      foreground = null;
-      const stage = R.stages[+$("stage").value];
-      if (stage.front)
-        try {
-          foreground = await load(stage.front);
-        } catch {}
-      players = [
-        fighter(fs[0], 230, 1, loaded[0]),
-        fighter(fs[1], 570, -1, loaded[1]),
-      ];
-      players.forEach((p, i) => {
-        p.nextForm = forms[i];
-        p.recoveredIm = loaded[3 + i];
-        p.motionIm = loaded[5 + i];
-        p.bonusIm = loaded[7 + i];
-      });
-      mode = $("mode").value;
+      bg = img(stage.image);
+      foreground = stage.front ? img(stage.front) : null;
+      await new Promise((r) =>
+        setTimeout(r, Math.max(0, until - performance.now())),
+      );
+      teams = groups.map((group, i) => ({
+        bench: group.map((f) => {
+          const p = fighter(f, i ? 570 : 230, i ? -1 : 1, img(f.atlas));
+          p.nextForm = forms[fs.indexOf(f)];
+          for (const k of ["motion", "bonus", "recovered"])
+            if (f[k + "Atlas"]) p[k + "Im"] = img(f[k + "Atlas"]);
+          return p;
+        }),
+        tag: 0,
+        cool: 0,
+        guest: null,
+        shared: $("share")?.value === "1",
+      }));
+      players = teams.map((t) => t.bench.shift());
+      $("pause").hidden = false;
+      if (!inCup) {
+        players.forEach((p, i) => (p.wins = modes.run.wins[i]));
+        players[0].hp = modes.run.hp;
+      }
+      $("battle").classList.toggle("watch", watching());
+      $("outcome").hidden = true;
       if (inCup) players.forEach((p, i) => (p.wins = cup.score[i]));
       $("reset").textContent = inCup ? "Reiniciar" : "Revanche";
       $("practice").hidden = mode !== "training";
       freeze = advance = false;
       $("freeze").checked = false;
       $("step").disabled = true;
-      history.length = impact = accumulator = aiTimer = 0;
-      aiIntent = {};
+      history.length = impact = accumulator = 0;
       entrance = mode === "cpu" && !playing;
       if (entrance) players.forEach((p) => change(p, "intro"));
-      clock = 99;
+      clock = inCup
+        ? 99
+        : mode === "challenge"
+          ? Infinity
+          : +$("limit").value || Infinity;
       over = 0;
       paused = false;
       $("pause").textContent = "Pausa";
@@ -2202,8 +2384,7 @@
       $("battle").hidden = false;
       updateFormButton();
       window.scrollTo(0, 0);
-      $("status").textContent =
-        mode === "training" ? "Treino" : mode === "cpu" ? "CPU" : "2 jogadores";
+      $("status").textContent = inCup ? "Torneio" : modes.progress();
       $("loadStatus").textContent = "";
       playMusic("battle");
       last = performance.now();
@@ -2215,11 +2396,12 @@
     } catch (e) {
       $("loadStatus").textContent = e.message + " — tente novamente.";
       $("status").textContent = e.message + " — tente novamente.";
-      console.error(e);
+      console.warn(e);
     } finally {
+      $("matchIntro").hidden = true;
       loading = false;
       $("back").disabled = $("pause").disabled = false;
-      $("menu").inert = false;
+      $("topbar").inert = $("menu").inert = false;
       $("reset").disabled = false;
       $("start").disabled = false;
       $("start").textContent = "LUTAR";
@@ -2228,6 +2410,27 @@
   // Local single elimination. Save the series after each completed round.
   let cup = read("cup", null),
     inCup = false;
+  const validEntry = (entry) =>
+    typeof entry?.name === "string" &&
+    R.fighters.some((f) => f.id === entry.id);
+  if (
+    cup &&
+    !(
+      Array.isArray(cup.round) &&
+      [1, 2, 4, 8, 16, 32].includes(cup.round.length) &&
+      cup.round.every(validEntry) &&
+      Array.isArray(cup.next) &&
+      cup.next.length < cup.round.length / 2 &&
+      cup.next.every(validEntry) &&
+      [3, 5].includes(cup.best) &&
+      Array.isArray(cup.results) &&
+      cup.results.every((x) => typeof x === "string") &&
+      Array.isArray(cup.score) &&
+      cup.score.length === 2 &&
+      cup.score.every((n) => Number.isInteger(n) && n >= 0 && n <= cup.best / 2)
+    )
+  )
+    cup = null;
   function registration() {
     const list = $("entries");
     list.replaceChildren();
@@ -2363,10 +2566,31 @@
   $("step").onclick = () => {
     advance = true;
   };
-  $("start").onclick = start;
+  $("start").onclick = () => start();
+  $("quickReset").onclick = () => {
+    if (mode !== "training" || loading || paused) return;
+    players.forEach((p, i) => {
+      const f = fighter(p.f, i ? 570 : 230, i ? -1 : 1, p.im);
+      silenceActor(p);
+      Object.assign(p, {
+        ...f,
+        nextForm: p.nextForm,
+        knocked: false,
+        escapeTime: 0,
+        brain: null,
+      });
+    });
+    vfx = [];
+    history.length = impact = 0;
+    camRise = 0;
+    camZoom = 1;
+    camCenter = 400;
+    clearTouch();
+    updateFormButton();
+  };
   $("reset").onclick = () => {
     if (inCup && over) $("back").click();
-    else start();
+    else start(!over);
   };
   $("back").onclick = () => {
     clearTouch();
@@ -2382,6 +2606,9 @@
     $("topbar").hidden = false;
     $("menu").hidden = false;
     players = [];
+    teams = [];
+    $("outcome").hidden = true;
+    if (!inCup) modes.options();
     bg = null;
     foreground = null;
     assets.clear();
@@ -2462,7 +2689,7 @@
   let slotVersion = 0;
   function previewSlots() {
     const version = ++slotVersion;
-    if (portraitLayout.matches || $("menu").hidden) return;
+    if ($("menu").hidden) return;
     slots.forEach(async (index, n) => {
       const surface = $(n ? "p2Idle" : "p1Idle");
       surface.hidden = true;
@@ -2478,7 +2705,10 @@
         let previous = -100;
         function animate(now) {
           if (version !== slotVersion || $("menu").hidden) return;
-          if (now - previous >= 32 && !$("lab").open) {
+          if (
+            now - previous >= (portraitLayout.matches ? 50 : 32) &&
+            !$("lab").open
+          ) {
             previous = now;
             p.t = (now / 1000) % duration(p, "idle");
             paintPreview(p, surface);
@@ -2635,7 +2865,46 @@
   $("prevFrame").onclick = () => seek(Math.floor(position) - 1);
   $("nextFrame").onclick = () => seek(Math.floor(position) + 1);
 
+  modes = createModes({
+    R,
+    read,
+    save,
+    slots: () => slots,
+    start,
+    back: () => $("back").click(),
+    stage: () => {
+      $("stage").selectedIndex =
+        (+$("stage").value +
+          1 +
+          Math.floor(Math.random() * (R.stages.length - 1))) %
+        R.stages.length;
+      $("stage").onchange();
+    },
+  });
+  const nav = Picker.init(
+    portraitButtons,
+    () => slots,
+    () => slot,
+    select,
+    modes.options,
+    openSelect,
+  );
+  inputs = connectInputs({
+    down,
+    up,
+    nav,
+    playing: () => playing,
+    otherHeld: (k) => [...touchKeys.values(), ...keyboard.values()].includes(k),
+    pause: () => $("pause").click(),
+    reset: clearTouch,
+  });
   window.__game = {
+    get teams() {
+      return teams;
+    },
+    get clock() {
+      return clock;
+    },
     get players() {
       return players;
     },

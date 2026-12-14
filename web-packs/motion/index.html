@@ -6,34 +6,61 @@
       name="viewport"
       content="width=device-width,initial-scale=1,viewport-fit=cover"
     />
-    <title>Jump Mugen — Web Arcade</title>
-    <link rel="stylesheet" href="style.css?v=arcade14b" />
+    <title>Jump Mugen — Arcade 15</title>
+    <link rel="stylesheet" href="style.css?v=a15c" />
+    <link rel="stylesheet" href="arcade15/arcade.css?v=a15c" />
+    <meta name="theme-color" content="#121114" />
+    <link rel="icon" href="data:," />
   </head>
   <body>
     <main>
-      <section id="titleScreen" class="title-screen">
-        <div class="poster" role="img" aria-label="Jump Mugen"></div>
-        <div class="title-bottom">
-          <small class="serial">対戦 / ARCADE SERIES &nbsp; 14</small>
-          <div class="edition">JUMP <em>MUGEN</em></div>
-          <div class="strips" aria-hidden="true">
-            <img src="assets/face/tanjiro_b.png" alt="" /><img
-              src="assets/face/zoro_b.png"
-              alt=""
-            /><img src="assets/face/kakashi_b.png" alt="" />
+      <section id="titleScreen" aria-label="Menu principal">
+        <div class="splash"></div>
+        <div class="cabinet">
+          <div class="brand" aria-label="Jump Mugen">
+            <span>JUMP</span> <b>MUGEN</b>
           </div>
-          <button id="enter">INICIAR JOGO <b>▶</b></button>
-          <div class="quick">
-            <button id="vs">Versus local</button
-            ><button id="tournament">Torneio</button
-            ><button id="train">Treino</button>
+          <div class="serial">
+            ★ &nbsp; ARCADE SERIES &nbsp; / &nbsp; VOL. 15 &nbsp; ★
           </div>
-          <small id="total"></small>
+          <nav id="modes" aria-label="Modos de jogo">
+            <button id="enter" class="hot">Versus CPU</button>
+            <button id="watch">CPU vs CPU</button>
+            <button id="vs">Versus local</button>
+            <button id="arcade">Arcade</button>
+            <button id="team">Equipe</button>
+            <button id="tournament">Torneio</button>
+            <button id="survival">Sobrevivência</button>
+            <button id="train">Treinamento</button>
+            <button id="challenge">Desafios</button>
+          </nav>
+          <div class="subnav">
+            <button id="gallery">
+              <svg viewBox="0 0 24 24">
+                <path d="M3 4H21V20H3Z M3 17L10 10L14 14L16 12L21 17 M16 8h2" />
+              </svg>
+              Galeria
+            </button>
+            <button id="config">
+              <svg viewBox="0 0 24 24">
+                <path d="M2 6H22M2 12H22M2 18H22 M7 3V9M16 9V15M10 15V21" />
+              </svg>
+              Configurações
+            </button>
+          </div>
         </div>
+        <footer>
+          <small id="total"></small
+          ><span
+            ><kbd>↑</kbd><kbd>↓</kbd> NAVEGAR　<kbd>ENTER</kbd> CONFIRMAR</span
+          >
+        </footer>
       </section>
       <header id="topbar" hidden>
-        <button id="home" aria-label="Voltar à capa">JUMP <b>MUGEN</b></button>
-        <button id="openLab">Ver golpes</button>
+        <button id="home" aria-label="Voltar à capa">
+          ‹　JUMP <b>MUGEN</b>
+        </button>
+        <button id="openLab">Galeria</button>
         <div class="audio-controls">
           <select id="score" aria-label="Escolher trilha sonora">
             <option value="neon">Neon</option>
@@ -49,28 +76,34 @@
             max="100"
             value="30"
           />
-          <button id="help">Comandos</button><button id="mix">Áudio</button>
+          <button id="help">Comandos</button><button id="mix">Áudio</button
+          ><button id="rules">Ajustes</button>
         </div>
       </header>
       <section id="menu" hidden>
         <div class="head">
-          <h1>Escolha seu lutador</h1>
+          <h1>Seleção de lutadores</h1>
           <div class="search">
             <input
               id="filter"
               type="search"
-              placeholder="Buscar lutador"
+              placeholder="Buscar"
               aria-label="Buscar lutador"
             />
             <select id="series" aria-label="Filtrar por anime">
-              <option value="">Todos os animes</option>
+              <option value="">Animes</option>
             </select>
-            <button id="random">Aleatório</button>
+            <button id="favs" aria-pressed="false" aria-label="Só favoritos">
+              ★
+            </button>
+            <button id="random">Aleatório</button
+            ><button id="grid">Grade</button>
           </div>
         </div>
         <div class="selection">
           <button id="p1slot" class="slot active">
-            <strong>P1</strong><img id="p1Banner" class="slot-banner" alt="" />
+            <strong id="side1">P1</strong
+            ><img id="p1Banner" class="slot-banner" alt="" />
             <div class="slot-face"><img id="p1Portrait" alt="" /></div>
             <canvas
               class="stand"
@@ -79,12 +112,19 @@
               height="220"
               hidden
             ></canvas
-            ><span id="p1Name">P1</span>
+            ><small id="style1"></small><span id="p1Name">P1</span>
           </button>
           <div class="center">
-            <div id="roster" class="roster"></div>
+            <div id="ring">
+              <b class="versus">VS</b>
+              <div id="roster" class="roster"></div>
+            </div>
             <p id="empty" hidden>Nenhum lutador encontrado.</p>
-            <div id="hint" aria-live="polite"></div>
+            <div class="wheelbar">
+              <button id="prev" aria-label="Anterior">◀</button>
+              <div id="hint" aria-live="polite"></div>
+              <button id="next" aria-label="Próximo">▶</button>
+            </div>
           </div>
           <button id="p2slot" class="slot">
             <strong id="side2">CPU</strong
@@ -97,26 +137,54 @@
               height="220"
               hidden
             ></canvas
-            ><span id="p2Name">P2 / CPU</span>
+            ><small id="style2"></small><span id="p2Name">P2 / CPU</span>
           </button>
         </div>
         <div class="variants">
+          <button id="fav0" aria-label="Favorito da esquerda">☆</button>
           <select id="form0" aria-label="Forma inicial de P1" hidden></select
           ><select id="form1" aria-label="Forma inicial de P2" hidden></select>
+          <button id="fav1" aria-label="Favorito da direita">☆</button>
         </div>
+        <div id="extras" hidden></div>
         <div class="options">
           <img id="stagePreview" alt="Cenário escolhido" /><label
             >ARENA<select id="stage"></select></label
           ><label
             >MODO<select id="mode">
-              <option value="cpu">Contra a CPU</option>
+              <option value="cpu">Versus CPU</option>
+              <option value="watch">CPU vs CPU</option>
+              <option value="arcade">Arcade</option>
+              <option value="survival">Sobrevivência</option>
+              <option value="team">Equipe</option>
+              <option value="challenge">Desafios</option>
               <option value="local">Versus local</option>
               <option value="training">Treino</option>
             </select></label
-          ><button id="start">LUTAR</button>
+          ><label id="roundField"
+            >MELHOR DE<select id="rounds">
+              <option>1</option>
+              <option>3</option>
+              <option>5</option>
+            </select></label
+          >
+          <label id="timeField"
+            >TEMPO<select id="limit">
+              <option>99</option>
+              <option>60</option>
+              <option>30</option>
+              <option value="0">∞</option>
+            </select></label
+          >
+          <button id="start">LUTAR</button>
         </div>
         <p id="loadStatus" role="status" aria-live="polite"></p>
       </section>
+      <div id="matchIntro" hidden role="status">
+        <div id="bill"></div>
+        <h2 id="venue"></h2>
+        <progress id="loadingBar"></progress><output id="loadingText"></output>
+      </div>
       <dialog id="lab" aria-labelledby="labTitle">
         <div class="labrow">
           <h2 id="labTitle">Animações</h2>
@@ -180,13 +248,14 @@
       </dialog>
       <dialog id="mixer" class="panel">
         <h2>Mesa de som</h2>
+        <label>Música<input type="range" id="musicMix" value="30" /></label>
+        <label>Geral<input id="master" type="range" value="100" /></label>
+        <label>Interface<input id="uiVol" type="range" value="100" /></label>
         <label
           >Vozes e sons dos lutadores
           <input id="voice" type="range" value="100"
         /></label>
-        <label
-          >Efeitos e interface <input id="effects" type="range" value="100"
-        /></label>
+        <label>Efeitos <input id="effects" type="range" value="100" /></label>
         <label
           >Trilha pessoal
           <input type="file" id="songs" accept="audio/*" multiple
@@ -199,7 +268,14 @@
         <form method="dialog"><button>Voltar</button></form>
       </dialog>
       <dialog id="settings" class="panel">
-        <h2>Controles</h2>
+        <h2>Configurações</h2>
+        <button id="bind">Teclado e controle</button>
+        <button id="openAudio">Áudio</button>
+        <label
+          >Zona morta<input type="range" id="dead" min="5" max="85" value="22"
+        /></label>
+        <label>Estilo da CPU 1<select id="ai0"></select></label>
+        <label>Estilo da CPU 2<select id="ai1"></select></label>
         <label
           >CPU
           <select id="level">
@@ -207,6 +283,7 @@
             <option value="1" selected>Normal</option>
             <option value="2">Difícil</option>
             <option value="3">Especialista</option>
+            <option value="4">Mestre</option>
           </select></label
         >
 
@@ -224,73 +301,46 @@
         <form method="dialog"><button>Pronto</button></form>
       </dialog>
       <button id="saveKeys" hidden>Salvar posições</button>
+      <dialog id="bindings" class="panel">
+        <h2>Mapear controles</h2>
+        <p id="bindingHint">
+          Selecione um comando para trocar a tecla ou o botão.
+        </p>
+        <table id="keyList"></table>
+        <button id="clearBinds">Restaurar padrão</button>
+        <form method="dialog"><button>Pronto</button></form>
+      </dialog>
       <dialog id="guide">
         <button id="closeGuide">Fechar</button>
         <h2>Comandos</h2>
         <p>
-          Transformar • P1 usa T, P2 usa 7. Disponível em pé, fora de outro
-          golpe. A forma dura até o fim do round.
+          Transformação disponível para cinco lutadores. Ative em pé, fora de
+          outro golpe. A forma dura até o fim do round.
         </p>
-        <table>
-          <thead>
-            <tr>
-              <th>Ação</th>
-              <th>P1</th>
-              <th>P2</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>Mover</td>
-              <td>A / D</td>
-              <td>← / →</td>
-            </tr>
-            <tr>
-              <td>Variação + golpe</td>
-              <td>W / S</td>
-              <td>↑ / ↓</td>
-            </tr>
-            <tr>
-              <td>Ataque</td>
-              <td>J</td>
-              <td>1</td>
-            </tr>
-            <tr>
-              <td>Especial · 12</td>
-              <td>U</td>
-              <td>2</td>
-            </tr>
-            <tr>
-              <td>Super · 45</td>
-              <td>I</td>
-              <td>3</td>
-            </tr>
-            <tr>
-              <td>Pular</td>
-              <td>K / Espaço</td>
-              <td>4</td>
-            </tr>
-            <tr>
-              <td>Defender</td>
-              <td>L</td>
-              <td>5</td>
-            </tr>
-            <tr>
-              <td>Dash</td>
-              <td>Shift</td>
-              <td>6</td>
-            </tr>
-          </tbody>
-        </table>
+        <table id="guideKeys"></table>
+        <p>
+          Em equipe, chame um aliado pronto para atacar ou troque de lutador no
+          chão. Mantenha a carga pressionada para recuperar energia. No celular,
+          segure baixo e defesa para carregar.
+        </p>
         <p>
           Toque duas vezes na direção para dar um dash. Para continuar o combo,
-          aperte ataque de novo durante o golpe. Esc pausa a partida.
+          aperte ataque de novo durante o golpe. Esc pausa a partida. Na
+          seleção, use as setas e Enter para escolher. F2 inicia a luta. No
+          controle, use o direcional, A para escolher, os ombros para mudar de
+          lado e Start para lutar ou pausar.
         </p>
         <small
           >Projeto de fã com trilha alternativa de menu e batalha. O combate foi
           adaptado para o navegador.
           <a href="conversion-audit.json" target="_blank" rel="noopener"
             >Ver conversões</a
+          >
+          ·
+          <a href="inventory.json" target="_blank" rel="noopener">Inventário</a>
+          ·
+          <a href="fidelity-report.json" target="_blank" rel="noopener"
+            >Auditoria</a
           ></small
         >
       </dialog>
@@ -315,6 +365,9 @@
           <select id="dummy" aria-label="Adversário de treino">
             <option value="idle">Parado</option>
             <option value="guard">Defesa</option>
+            <option value="auto">Defesa automática</option>
+            <option value="record">Gravar P1</option>
+            <option value="loop">Repetir</option>
             <option value="cpu">CPU</option>
           </select>
           <label><input type="checkbox" id="boxes" />Caixas</label>
@@ -324,9 +377,15 @@
             <option value=".25">¼×</option>
           </select>
           <label><input type="checkbox" id="freeze" />Passo</label>
+          <button id="quickReset" aria-label="Repor posições">↺</button>
           <button id="step" aria-label="Avançar um passo de simulação" disabled>
             +1
           </button>
+        </div>
+        <div id="outcome" hidden>
+          <strong id="summary"></strong><button id="forward">Continuar</button
+          ><button id="changePick">Trocar lutadores</button
+          ><button id="leave">Menu</button>
         </div>
         <canvas id="arena" width="800" height="600"></canvas>
         <div class="touch">
@@ -400,7 +459,23 @@
                   d="M16 0 20 10 30 4 24 15 32 19 21 21 22 31 15 24 6 30 9 20 0 15 11 12 5 2 14 8Z M16 10 12 16 16 22 20 16Z"
                 /></svg
               ><span>SUPER</span></button
-            ><button id="transform" hidden data-key="t" aria-label="Forma">
+            ><button id="tag" hidden data-key="e" aria-label="Trocar">
+              <svg viewBox="0 0 32 32">
+                <path
+                  fill="currentColor"
+                  d="M1 7H21V2L31 10L21 18V13H1ZM31 25H11V30L1 22L11 14V19H31Z"
+                /></svg
+              ><span>TROCA</span>
+            </button>
+            <button id="assist" hidden data-key="o" aria-label="Assistência">
+              <svg viewBox="0 0 32 32">
+                <path
+                  fill="currentColor"
+                  d="M12 2H20V12H30V20H20V30H12V20H2V12Z"
+                /></svg
+              ><span>APOIO</span>
+            </button>
+            <button id="transform" hidden data-key="t" aria-label="Forma">
               <svg viewBox="0 0 32 32" aria-hidden="true" fill="currentColor">
                 <path
                   fill-rule="evenodd"
@@ -416,7 +491,13 @@
         </p>
       </section>
     </main>
-    <script src="roster.js?v=arcade14b"></script>
-    <script src="game.js?v=arcade14b"></script>
+    <script src="roster.js?v=a15c"></script>
+    <script src="arcade15/effect-timeline.js?v=a15c"></script>
+    <script src="arcade15/sprite-contact.js?v=a15c"></script>
+    <script src="arcade15/ai.js?v=a15c"></script>
+    <script src="arcade15/input.js?v=a15c"></script>
+    <script src="arcade15/selection.js?v=a15c"></script>
+    <script src="arcade15/modes.js?v=a15c"></script>
+    <script src="game.js?v=a15c"></script>
   </body>
 </html>

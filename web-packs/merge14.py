@@ -141,3 +141,10 @@ if __name__ == "__main__":
         f["id"]: f["nextForm"] for f in r["fighters"] if f.get("nextForm")
     }
     audit_file.write_text(json.dumps(audit, ensure_ascii=False, indent=2))
+
+    # Runtime modules are shipped as source, without patching generated JS.
+    from shutil import copytree, copyfile
+    packs = Path(__file__).parent
+    copytree(packs / "arcade15", site / "arcade15", dirs_exist_ok=True)
+    for module in ("effect-timeline", "sprite-contact"):
+        copyfile(packs / "recovery" / (module + ".cjs"), site / "arcade15" / (module + ".js"))
