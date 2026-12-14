@@ -3,18 +3,20 @@ on:
   push:
     branches: [main]
     paths: ['web-packs/**','index.html','.github/workflows/web-first.yml']
+  pull_request:
+    paths: ['web-packs/**','.github/workflows/web-first.yml']
   workflow_dispatch:
 permissions:
   contents: read
   pages: write
   id-token: write
 concurrency:
-  group: anime-pages
+  group: arcade-pages-${{ github.ref }}
   cancel-in-progress: false
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 22
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -47,8 +49,19 @@ jobs:
           unzip -oq "$RUNNER_TEMP/expansion.zip" -d "$RUNNER_TEMP/site"
           python3 web-packs/merge-expansion.py "$RUNNER_TEMP/site"
           python3 web-packs/merge14.py "$RUNNER_TEMP/site"
+          python3 web-packs/recovery/restore-chrollo-audio.py "$RUNNER_TEMP/site"
+          node --test web-packs/fidelity-audit.test.cjs web-packs/recovery/*.test.cjs
+          node web-packs/fidelity-audit.cjs "$RUNNER_TEMP/site" "$RUNNER_TEMP/site/fidelity-report.json"
+          python3 web-packs/inventory.py "$RUNNER_TEMP/site"
+          for module in "$RUNNER_TEMP"/site/arcade15/*.js; do node --check "$module"; done
           node web-packs/validate-quality.cjs "$RUNNER_TEMP/site" 40
           node --check "$RUNNER_TEMP/site/game.js"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: quality-audit
+          path: |
+            ${{ runner.temp }}/site/fidelity-report.json
+            ${{ runner.temp }}/site/inventory.json
       - name: Verify actual combat and controls
         run: |
           npm install --prefix "$RUNNER_TEMP/browser-test" playwright
@@ -61,11 +74,19 @@ jobs:
           NODE_PATH="$RUNNER_TEMP/browser-test/node_modules" node web-packs/controls.cjs
           NODE_PATH="$RUNNER_TEMP/browser-test/node_modules" node web-packs/tournament.cjs
           NODE_PATH="$RUNNER_TEMP/browser-test/node_modules" node web-packs/arcade14.cjs
+          NODE_PATH="$RUNNER_TEMP/browser-test/node_modules" node web-packs/recovery/chrollo-audio-smoke.cjs
+          CAPTURE="$RUNNER_TEMP/evidence" NODE_PATH="$RUNNER_TEMP/browser-test/node_modules" node web-packs/arcade15.cjs
           NODE_PATH="$RUNNER_TEMP/browser-test/node_modules" node web-packs/smoke.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: browser-evidence
+          path: ${{ runner.temp }}/evidence/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: ${{ runner.temp }}/site
   deploy:
+    if: github.ref == 'refs/heads/main'
     needs: build
     runs-on: ubuntu-latest
     environment:
