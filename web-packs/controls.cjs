@@ -94,6 +94,10 @@ const { chromium } = require("playwright"),
     for (const [width, height] of [
       [320, 640],
       [360, 740],
+      [360, 800],
+      [412, 915],
+      [844, 390],
+      [915, 412],
       [390, 844],
       [640, 360],
       [800, 360],
@@ -130,7 +134,7 @@ const { chromium } = require("playwright"),
     }
     assert.deepEqual(errors, []);
     console.log(
-      "PASS local music, series, control editor, frame step, auto guard, diagonal special, cancel and 7 viewports",
+      "PASS local music, series, control editor, frame step, auto guard, diagonal special, cancel and 11 viewports",
     );
   } finally {
     await browser.close();

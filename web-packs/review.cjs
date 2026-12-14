@@ -172,7 +172,35 @@ const { chromium } = require("playwright"),
                   tick(a, b, dt);
                   tick(b, a, dt);
                 }
+                // At contact the active poses (indices 52–59) of this
+                // overhead sweep contain only transparent pixels over
+                // the short target. Assert the atlas evidence separately.
+                const overhead =
+                  f.id === "crocodile" &&
+                  target.id === "chopper" &&
+                  attack + variant === "j-1";
+                if (overhead) {
+                  for (const [ix] of f.actions.downAttack.frames.slice(3)) {
+                    const [sx, sy, w, h, x, y] = f.rects[ix];
+                    context.clearRect(0, 0, 800, 600);
+                    context.drawImage(
+                      imgs[0],
+                      sx,
+                      sy,
+                      w,
+                      h,
+                      100 + x,
+                      100 + y - f.foot,
+                      w,
+                      h,
+                    );
+                    const data = context.getImageData(111, 65, 22, 35).data;
+                    if (data.some((v, i) => i % 4 === 3 && v > 0))
+                      throw Error("Recheck overhead contact");
+                  }
+                }
                 const high =
+                  overhead ||
                   (f.id === "aizen" && attack + variant === "i0") ||
                   (f.id === "gon" &&
                     (attack + variant === "u1" ||
